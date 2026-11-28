@@ -234,18 +234,29 @@
       background: var(--card-border);
     }
 
-    /* SEASON 1: 8개 정식 프로젝트 (상단 4개 + 하단 4개 균형 배치) */
+    /* 정식 공개 9개 프로젝트 (상단 5개 + 하단 4개 균형 배치) */
     .s1-wrapper {
       display: flex;
       flex-direction: column;
       gap: 1.8rem;
-      margin-bottom: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modules-row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.5rem 1.25rem;
+      justify-items: center;
+      align-items: start;
     }
 
     .modules-row-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 1.5rem 2rem;
+      gap: 1.5rem 1.5rem;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
       justify-items: center;
       align-items: start;
     }
@@ -418,6 +429,11 @@
         padding: 2rem 1.5rem;
       }
 
+      .modules-row-5 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem 1rem;
+      }
+
       .modules-row-4,
       .s2-wrapper {
         gap: 1.5rem 1rem;
@@ -490,6 +506,7 @@
         font-size: 0.82rem;
       }
 
+      .modules-row-5,
       .modules-row-4,
       .s2-wrapper {
         grid-template-columns: repeat(2, 1fr);
@@ -549,21 +566,21 @@
         <span class="notice-tag">NOTICE</span>
         <div class="notice-list">
           <span>1. 기본 모듈은 PC(1920×1080) 해상도에 최적화되어 있으며, (Mobile) 표기 모듈은 iPhone 14 Pro 화면 해상도에 최적화되어 있습니다.</span>
-          <span>2. <strong>SEASON 1 (8개 프로젝트)</strong>는 정식 버전으로 공개되며(<strong>원점보정 Eye_Correct</strong> 신규 추가), <strong>SEASON 2 (매뉴얼·필드 툴킷·로그 진단)</strong>는 <strong>BETA TEST 중</strong>이고, <strong>SEASON 3 (직무 형성평가)</strong>가 신규 추가되었습니다.</span>
+          <span>2. <strong>정식 교육 포털(9종)</strong>이 공개되어 있습니다. 상단은 PC 정밀 시뮬레이터·좌표계 모듈(5종), 하단은 현장 통신·모바일·사용자설명서(4종)로 구성되어 있습니다.</span>
         </div>
       </div>
     </section>
 
-    <!-- 3. SEASON 1: 8개 정식 프로젝트 (4 × 2 그리드 배치) -->
+    <!-- 3. 정식 공개: 9개 프로젝트 (5 × 4 그리드 배치) -->
     <div class="section-divider">
-      <span class="season-pill">SEASON 1 · 정식 공개</span>
-      <span class="section-label">기초 이론 · 좌표계 · 공정 시뮬레이터 (8종)</span>
+      <span class="season-pill">정식 공개</span>
+      <span class="section-label">이론 · 좌표계 · 공정 시뮬레이터 · 사용자설명서 (9종)</span>
       <span class="divider-line"></span>
     </div>
 
     <nav class="s1-wrapper">
-      <!-- 상단 행: 4개 모듈 -->
-      <div class="modules-row-4">
+      <!-- 상단 행: 5개 모듈 (PC 시뮬레이터 & 좌표계 이론) -->
+      <div class="modules-row-5">
         <!-- ① UF6 3D -->
         <a href="uf6_pc.html" class="module-item">
           <div class="circle-btn">
@@ -584,7 +601,7 @@
           <div class="module-desc">포인트클라우드 정합</div>
         </a>
 
-        <!-- ③ 원점보정 (Eye Calibration) - 신규 추가 -->
+        <!-- ③ 원점보정 (Eye Calibration) -->
         <a href="eye_correct.html" class="module-item">
           <div class="circle-btn">
             <span class="new-badge">NEW</span>
@@ -604,41 +621,8 @@
           <div class="module-title">구조광 3D Scan[축좌표계JOG]</div>
           <div class="module-desc">Pointcloud 생성</div>
         </a>
-      </div>
 
-      <!-- 하단 행: 4개 모듈 -->
-      <div class="modules-row-4">
-        <!-- ⑤ PLC-Robot 통신 -->
-        <a href="net_comm.html" class="module-item">
-          <div class="circle-btn">
-            <span class="btn-icon">🔌</span>
-            <span class="btn-code">net_comm</span>
-          </div>
-          <div class="module-title">PLC-Robot 통신</div>
-          <div class="module-desc">3D Vision IP</div>
-        </a>
-
-        <!-- ⑥ UF6 3D (Mobile) -->
-        <a href="uf6_mo.html" class="module-item">
-          <div class="circle-btn">
-            <span class="btn-icon">📱</span>
-            <span class="btn-code">uf6_mo</span>
-          </div>
-          <div class="module-title">UF6 3D (Mobile)</div>
-          <div class="module-desc">현장 터치 최적화 뷰어</div>
-        </a>
-
-        <!-- ⑦ FOV-WD (Mobile) -->
-        <a href="fov_mo.html" class="module-item">
-          <div class="circle-btn">
-            <span class="btn-icon">📐</span>
-            <span class="btn-code">fov_mo</span>
-          </div>
-          <div class="module-title">FOV-WD (Mobile)</div>
-          <div class="module-desc">3D & 2D FOV-WD</div>
-        </a>
-
-        <!-- ⑧ 공통좌표(CC) -->
+        <!-- ⑤ 공통좌표(CC) -->
         <a href="comm_uf.html" class="module-item">
           <div class="circle-btn">
             <span class="btn-icon">🧭</span>
@@ -648,79 +632,49 @@
           <div class="module-desc">다중 로봇 공통 좌표계 이해</div>
         </a>
       </div>
-    </nav>
 
-    <!-- 4. SEASON 2: BETA -->
-    <div class="section-divider">
-      <span class="season-pill s2-beta">SEASON 2  [BETA]</span>
-      <span class="section-label">통합 매뉴얼 · 현장 필드 툴킷 · 로그 진단 훈련</span>
-      <span class="divider-line"></span>
-    </div>
+      <!-- 하단 행: 4개 모듈 (현장 통신 · Mobile · 사용자설명서) -->
+      <div class="modules-row-4">
+        <!-- ⑥ PLC-Robot 통신 -->
+        <a href="net_comm.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">🔌</span>
+            <span class="btn-code">net_comm</span>
+          </div>
+          <div class="module-title">PLC-Robot 통신</div>
+          <div class="module-desc">3D Vision IP</div>
+        </a>
 
-    <nav class="s2-wrapper">
-      <!-- ⑨ ATM 사용자설명서 -->
-      <a href="manual.html" class="module-item is-s2">
-        <div class="circle-btn">
-          <span class="beta-badge">BETA</span>
-          <span class="btn-icon">📘</span>
-          <span class="btn-code">manual</span>
-        </div>
-        <div class="module-title">ATM 사용자설명서</div>
-        <div class="module-desc">사내 표준 매뉴얼 22종 포털</div>
-      </a>
+        <!-- ⑦ UF6 3D (Mobile) -->
+        <a href="uf6_mo.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">📱</span>
+            <span class="btn-code">uf6_mo</span>
+          </div>
+          <div class="module-title">UF6 3D (Mobile)</div>
+          <div class="module-desc">현장 터치 최적화 뷰어</div>
+        </a>
 
-      <!-- ⑩ 현장 필드 툴킷 -->
-      <a href="field_kit.html" class="module-item is-s2">
-        <div class="circle-btn">
-          <span class="beta-badge">BETA</span>
-          <span class="btn-icon">🧰</span>
-          <span class="btn-code">field_kit</span>
-        </div>
-        <div class="module-title">현장 필드 툴킷</div>
-        <div class="module-desc">V2.0 · IP·시운전 체크 · 6-DOF</div>
-      </a>
+        <!-- ⑧ FOV-WD (Mobile) -->
+        <a href="fov_mo.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">📐</span>
+            <span class="btn-code">fov_mo</span>
+          </div>
+          <div class="module-title">FOV-WD (Mobile)</div>
+          <div class="module-desc">3D & 2D FOV-WD</div>
+        </a>
 
-      <!-- ⑪ 로그·알람 진단 훈련 -->
-      <a href="log_diag.html" class="module-item is-s2">
-        <div class="circle-btn">
-          <span class="beta-badge">BETA</span>
-          <span class="btn-icon">🩺</span>
-          <span class="btn-code">log_diag</span>
-        </div>
-        <div class="module-title">로그·알람 진단 훈련</div>
-        <div class="module-desc">현장 에러 역추적 12종</div>
-      </a>
-    </nav>
-
-    <!-- 5. SEASON 3: 직무 형성평가 (신입/재교육 및 향후 설문 확장) -->
-    <div class="section-divider">
-      <span class="season-pill s3-exam">SEASON 3 · 형성평가</span>
-      <span class="section-label">직무 형성평가 · 자동 채점 · A4 결과지 출력 (30분 제한)</span>
-      <span class="divider-line"></span>
-    </div>
-
-    <nav class="s3-wrapper">
-      <!-- ⑫ 신입사원 형성평가 -->
-      <a href="test_new.html" class="module-item is-s3">
-        <div class="circle-btn">
-          <span class="new-badge">NEW</span>
-          <span class="btn-icon">📝</span>
-          <span class="btn-code">test_new</span>
-        </div>
-        <div class="module-title">신입사원 형성평가</div>
-        <div class="module-desc">객관식 10 · 주관식 10 (30분)</div>
-      </a>
-
-      <!-- ⑬ 사원 재교육 형성평가 -->
-      <a href="test_old.html" class="module-item is-s3">
-        <div class="circle-btn">
-          <span class="new-badge">NEW</span>
-          <span class="btn-icon">📋</span>
-          <span class="btn-code">test_old</span>
-        </div>
-        <div class="module-title">사원 재교육 형성평가</div>
-        <div class="module-desc">객관식 10 · 주관식 4 (30분)</div>
-      </a>
+        <!-- ⑨ ATM 사용자설명서 -->
+        <a href="manual.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">📘</span>
+            <span class="btn-code">manual</span>
+          </div>
+          <div class="module-title">ATM 사용자설명서</div>
+          <div class="module-desc">사내 표준 매뉴얼 22종 포털</div>
+        </a>
+      </div>
     </nav>
   </main>
 

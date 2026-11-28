@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ATM 신입 직원 교육 시스템</title>
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --accent-blue: #38bdf8;
+      --accent-green: #4ade80;
+      --accent-amber: #f59e0b;
+      --accent-teal: #2dd4bf;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.5rem;
+      padding: 2.5rem 3rem;
+      max-width: 1120px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 헤더 영역: ATM 로고 이미지(홈페이지 링크) 및 실시간 접속 일시 + 문의자 박스 */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .brand-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      width: fit-content;
+    }
+
+    .brand-link:hover {
+      transform: scale(1.03);
+      opacity: 0.92;
+    }
+
+    .brand-logo {
+      height: 46px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .brand-sub {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    /* 우측 정렬 컨테이너 */
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.5rem;
+    }
+
+    .date-badge {
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 0.5rem 1.05rem;
+      border-radius: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-green);
+      letter-spacing: 0.02em;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contact-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 0.42rem 1.05rem;
+      border-radius: 0.55rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .contact-box:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-blue);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    /* 인사말 및 메인 타이틀 */
+    .greeting-section {
+      text-align: center;
+      margin-bottom: 2.2rem;
+    }
+
+    .welcome-text {
+      font-size: 1.15rem;
+      color: var(--text-sub);
+      margin-bottom: 0.5rem;
+      font-weight: 400;
+    }
+
+    .main-title {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 1.25rem;
+    }
+
+    /* 안내 공지 배너 */
+    .notice-banner {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fde68a;
+      padding: 0.8rem 1.35rem;
+      border-radius: 0.9rem;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      text-align: left;
+      max-width: 920px;
+    }
+
+    .notice-tag {
+      background: var(--accent-amber);
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.18rem 0.5rem;
+      border-radius: 0.3rem;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+    }
+
+    .notice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    /* 시즌 구분선 */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .season-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.28rem 0.8rem;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent-blue);
+      white-space: nowrap;
+    }
+
+    .season-pill.s2-beta {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+    }
+
+    .season-pill.s3-exam {
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: var(--accent-green);
+    }
+
+    .section-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    /* SEASON 1: 8개 정식 프로젝트 (상단 4개 + 하단 4개 균형 배치) */
+    .s1-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .modules-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem 2rem;
+      justify-items: center;
+      align-items: start;
+    }
+
+    /* SEASON 2: BETA 중 3개 프로젝트 */
+    .s2-wrapper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem 2rem;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto 2.5rem;
+      justify-items: center;
+      align-items: start;
+    }
+
+    /* SEASON 3: 형성평가 (향후 설문 등 확장 가능) */
+    .s3-wrapper {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.5rem 2.5rem;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .module-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      width: 100%;
+      max-width: 175px;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .module-item:hover {
+      transform: translateY(-6px);
+    }
+
+    /* 원형 버튼 디자인 (시즌 1 정식 파란색) */
+    .circle-btn {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid var(--accent-blue);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.15);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .module-item:hover .circle-btn {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.55);
+    }
+
+    /* SEASON 2 원형 버튼 디자인 */
+    .module-item.is-s2 .circle-btn {
+      border-color: var(--accent-teal);
+      box-shadow: 0 4px 16px rgba(45, 212, 191, 0.18);
+    }
+
+    .module-item.is-s2:hover .circle-btn {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 24px rgba(45, 212, 191, 0.55);
+    }
+
+    /* SEASON 3 원형 버튼 디자인 */
+    .module-item.is-s3 .circle-btn {
+      border-color: var(--accent-green);
+      box-shadow: 0 4px 16px rgba(74, 222, 128, 0.18);
+    }
+
+    .module-item.is-s3:hover .circle-btn {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.55);
+    }
+
+    .module-item.is-s3 .btn-icon {
+      color: var(--accent-green);
+    }
+
+    .btn-icon {
+      font-size: 1.65rem;
+      margin-bottom: 0.22rem;
+      color: var(--accent-blue);
+      transition: color 0.25s ease;
+    }
+
+    .module-item.is-s2 .btn-icon {
+      color: var(--accent-teal);
+    }
+
+    .btn-code {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: color 0.25s ease;
+      letter-spacing: 0.02em;
+    }
+
+    .module-item:hover .btn-icon,
+    .module-item:hover .btn-code {
+      color: #0f172a;
+    }
+
+    /* NEW / BETA 뱃지 */
+    .beta-badge {
+      position: absolute;
+      top: 0px;
+      right: 2px;
+      background: var(--accent-amber);
+      color: #0f172a;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.15rem 0.42rem;
+      border-radius: 0.35rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .new-badge {
+      position: absolute;
+      top: 0px;
+      right: 2px;
+      background: var(--accent-green);
+      color: #0f172a;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.15rem 0.42rem;
+      border-radius: 0.35rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 버튼 하단 텍스트 */
+    .module-title {
+      margin-top: 0.85rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .module-desc {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      text-align: center;
+      margin-top: 0.28rem;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    /* 태블릿 반응형 */
+    @media (max-width: 880px) {
+      .container {
+        padding: 2rem 1.5rem;
+      }
+
+      .modules-row-4,
+      .s2-wrapper {
+        gap: 1.5rem 1rem;
+      }
+    }
+
+    /* iPhone 14 Pro (393 x 852pt) 및 모바일 화면 최적화 */
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem 0.85rem;
+        align-items: flex-start;
+      }
+
+      .container {
+        padding: 1.4rem 1.1rem;
+        border-radius: 1.2rem;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.85rem;
+        padding-bottom: 1rem;
+        margin-bottom: 1.4rem;
+      }
+
+      .brand-logo {
+        height: 40px;
+      }
+
+      .brand-sub {
+        font-size: 0.8rem;
+      }
+
+      .header-right {
+        align-items: flex-end;
+        width: 100%;
+      }
+
+      .date-badge {
+        font-size: 0.8rem;
+        padding: 0.45rem 0.85rem;
+      }
+
+      .contact-box {
+        font-size: 0.78rem;
+        padding: 0.4rem 0.85rem;
+      }
+
+      .greeting-section {
+        margin-bottom: 1.75rem;
+      }
+
+      .welcome-text {
+        font-size: 0.98rem;
+      }
+
+      .main-title {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .notice-banner {
+        font-size: 0.77rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: 0.75rem;
+      }
+
+      .section-label {
+        font-size: 0.82rem;
+      }
+
+      .modules-row-4,
+      .s2-wrapper {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem 0.75rem;
+      }
+
+      .circle-btn {
+        width: 90px;
+        height: 90px;
+      }
+
+      .btn-icon {
+        font-size: 1.45rem;
+      }
+
+      .btn-code {
+        font-size: 0.73rem;
+      }
+
+      .module-title {
+        font-size: 0.86rem;
+      }
+
+      .module-desc {
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- 1. 헤더: ATM 로고(홈페이지 새창 링크) 및 실시간 접속 일시 + 문의자 메일 링크 박스 -->
+    <header class="header">
+      <div class="brand-wrap">
+        <a href="http://www.atmc.co.kr/" target="_blank" rel="noopener noreferrer" class="brand-link" title="(주)에이티엠 공식 홈페이지 새 창으로 열기">
+          <img src="./image/atm_red.png" alt="ATM 로고" class="brand-logo">
+        </a>
+        <div class="brand-sub">(주)에이티엠 산업용 로보틱스 & 3D 비전 교육 포털</div>
+      </div>
+
+      <div class="header-right">
+        <div class="date-badge" id="currentDateTime">접속 일시 확인 중...</div>
+        <a href="mailto:jaekwang.yoo@atmc.co.kr" class="contact-box" title="jaekwang.yoo@atmc.co.kr 로 문의 메일 보내기">
+          <span>✉️ 문의자 : 교육관 유재광</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 2. 중앙 타이틀 및 안내 -->
+    <section class="greeting-section">
+      <p class="welcome-text">신입 연구원 및 엔지니어 여러분, 환영합니다.</p>
+      <h1 class="main-title">ATM 직무 기술 교육 시스템</h1>
+      
+      <!-- 안내 공지 배너 -->
+      <div class="notice-banner">
+        <span class="notice-tag">NOTICE</span>
+        <div class="notice-list">
+          <span>1. 기본 모듈은 PC(1920×1080) 해상도에 최적화되어 있으며, (Mobile) 표기 모듈은 iPhone 14 Pro 화면 해상도에 최적화되어 있습니다.</span>
+          <span>2. <strong>SEASON 1 (8개 프로젝트)</strong>는 정식 버전으로 공개되며(<strong>원점보정 Eye_Correct</strong> 신규 추가), <strong>SEASON 2 (매뉴얼·필드 툴킷·로그 진단)</strong>는 <strong>BETA TEST 중</strong>이고, <strong>SEASON 3 (직무 형성평가)</strong>가 신규 추가되었습니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SEASON 1: 8개 정식 프로젝트 (4 × 2 그리드 배치) -->
+    <div class="section-divider">
+      <span class="season-pill">SEASON 1 · 정식 공개</span>
+      <span class="section-label">기초 이론 · 좌표계 · 공정 시뮬레이터 (8종)</span>
+      <span class="divider-line"></span>
+    </div>
+
+    <nav class="s1-wrapper">
+      <!-- 상단 행: 4개 모듈 -->
+      <div class="modules-row-4">
+        <!-- ① UF6 3D -->
+        <a href="uf6_pc.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">🖥️</span>
+            <span class="btn-code">uf6_pc</span>
+          </div>
+          <div class="module-title">UF6 3D</div>
+          <div class="module-desc">데스크톱 정밀 시뮬레이터</div>
+        </a>
+
+        <!-- ② ICP 매칭 -->
+        <a href="icp_pc.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">🎯</span>
+            <span class="btn-code">icp_pc</span>
+          </div>
+          <div class="module-title">ICP 매칭</div>
+          <div class="module-desc">포인트클라우드 정합</div>
+        </a>
+
+        <!-- ③ 원점보정 (Eye Calibration) - 신규 추가 -->
+        <a href="eye_correct.html" class="module-item">
+          <div class="circle-btn">
+            <span class="new-badge">NEW</span>
+            <span class="btn-icon">📡</span>
+            <span class="btn-code">eye_correct</span>
+          </div>
+          <div class="module-title">원점보정(Eye Calib)</div>
+          <div class="module-desc">스캐너 위치변동 [R|T] 교정</div>
+        </a>
+
+        <!-- ④ 구조광 3D Scan -->
+        <a href="3D_scan.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">📸</span>
+            <span class="btn-code">3D_scan</span>
+          </div>
+          <div class="module-title">구조광 3D Scan[축좌표계JOG]</div>
+          <div class="module-desc">Pointcloud 생성</div>
+        </a>
+      </div>
+
+      <!-- 하단 행: 4개 모듈 -->
+      <div class="modules-row-4">
+        <!-- ⑤ PLC-Robot 통신 -->
+        <a href="net_comm.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">🔌</span>
+            <span class="btn-code">net_comm</span>
+          </div>
+          <div class="module-title">PLC-Robot 통신</div>
+          <div class="module-desc">3D Vision IP</div>
+        </a>
+
+        <!-- ⑥ UF6 3D (Mobile) -->
+        <a href="uf6_mo.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">📱</span>
+            <span class="btn-code">uf6_mo</span>
+          </div>
+          <div class="module-title">UF6 3D (Mobile)</div>
+          <div class="module-desc">현장 터치 최적화 뷰어</div>
+        </a>
+
+        <!-- ⑦ FOV-WD (Mobile) -->
+        <a href="fov_mo.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">📐</span>
+            <span class="btn-code">fov_mo</span>
+          </div>
+          <div class="module-title">FOV-WD (Mobile)</div>
+          <div class="module-desc">3D & 2D FOV-WD</div>
+        </a>
+
+        <!-- ⑧ 공통좌표(CC) -->
+        <a href="comm_uf.html" class="module-item">
+          <div class="circle-btn">
+            <span class="btn-icon">🧭</span>
+            <span class="btn-code">comm_uf</span>
+          </div>
+          <div class="module-title">공통좌표(CC)</div>
+          <div class="module-desc">다중 로봇 공통 좌표계 이해</div>
+        </a>
+      </div>
+    </nav>
+
+    <!-- 4. SEASON 2: BETA -->
+    <div class="section-divider">
+      <span class="season-pill s2-beta">SEASON 2  [BETA]</span>
+      <span class="section-label">통합 매뉴얼 · 현장 필드 툴킷 · 로그 진단 훈련</span>
+      <span class="divider-line"></span>
+    </div>
+
+    <nav class="s2-wrapper">
+      <!-- ⑨ ATM 사용자설명서 -->
+      <a href="manual.html" class="module-item is-s2">
+        <div class="circle-btn">
+          <span class="beta-badge">BETA</span>
+          <span class="btn-icon">📘</span>
+          <span class="btn-code">manual</span>
+        </div>
+        <div class="module-title">ATM 사용자설명서</div>
+        <div class="module-desc">사내 표준 매뉴얼 22종 포털</div>
+      </a>
+
+      <!-- ⑩ 현장 필드 툴킷 -->
+      <a href="field_kit.html" class="module-item is-s2">
+        <div class="circle-btn">
+          <span class="beta-badge">BETA</span>
+          <span class="btn-icon">🧰</span>
+          <span class="btn-code">field_kit</span>
+        </div>
+        <div class="module-title">현장 필드 툴킷</div>
+        <div class="module-desc">V2.0 · IP·시운전 체크 · 6-DOF</div>
+      </a>
+
+      <!-- ⑪ 로그·알람 진단 훈련 -->
+      <a href="log_diag.html" class="module-item is-s2">
+        <div class="circle-btn">
+          <span class="beta-badge">BETA</span>
+          <span class="btn-icon">🩺</span>
+          <span class="btn-code">log_diag</span>
+        </div>
+        <div class="module-title">로그·알람 진단 훈련</div>
+        <div class="module-desc">현장 에러 역추적 12종</div>
+      </a>
+    </nav>
+
+    <!-- 5. SEASON 3: 직무 형성평가 (신입/재교육 및 향후 설문 확장) -->
+    <div class="section-divider">
+      <span class="season-pill s3-exam">SEASON 3 · 형성평가</span>
+      <span class="section-label">직무 형성평가 · 자동 채점 · A4 결과지 출력 (30분 제한)</span>
+      <span class="divider-line"></span>
+    </div>
+
+    <nav class="s3-wrapper">
+      <!-- ⑫ 신입사원 형성평가 -->
+      <a href="test_new.html" class="module-item is-s3">
+        <div class="circle-btn">
+          <span class="new-badge">NEW</span>
+          <span class="btn-icon">📝</span>
+          <span class="btn-code">test_new</span>
+        </div>
+        <div class="module-title">신입사원 형성평가</div>
+        <div class="module-desc">객관식 10 · 주관식 10 (30분)</div>
+      </a>
+
+      <!-- ⑬ 사원 재교육 형성평가 -->
+      <a href="test_old.html" class="module-item is-s3">
+        <div class="circle-btn">
+          <span class="new-badge">NEW</span>
+          <span class="btn-icon">📋</span>
+          <span class="btn-code">test_old</span>
+        </div>
+        <div class="module-title">사원 재교육 형성평가</div>
+        <div class="module-desc">객관식 10 · 주관식 4 (30분)</div>
+      </a>
+    </nav>
+  </main>
+
+  <script>
+    // 접속 일자 및 실시간 시:분:초 표기 (YYYY. MM. DD (요일) HH:MM:SS)
+    function updateAccessDateTime() {
+      const dateElement = document.getElementById('currentDateTime');
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      const weekday = weekdays[now.getDay()];
+
+      dateElement.textContent = `접속 일시 : ${year}. ${month}. ${day} (${weekday}) ${hours}:${minutes}:${seconds}`;
+    }
+
+    updateAccessDateTime();
+    setInterval(updateAccessDateTime, 1000);
+  </script>
+</body>
+</html>
