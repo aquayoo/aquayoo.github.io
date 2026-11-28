@@ -879,10 +879,10 @@
         <div class="card-title-row">
           <span class="card-title">1. 표준 포트 원클릭 프리셋 & 서브넷 판정</span>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="preset-btn" onclick="applyIpPreset('10.10.10.100','10.10.10.55','24',5020)">LAN1 로봇</button>
-            <button class="preset-btn" onclick="applyIpPreset('192.168.0.111','192.168.0.1','24',5020)">LAN2 PLC</button>
-            <button class="preset-btn" onclick="applyIpPreset('192.168.10.100','192.168.10.135','24',5020)">LAN3 S0</button>
-            <button class="preset-btn" onclick="applyIpPreset('192.168.11.100','192.168.11.135','24',5020)">LAN4 S1</button>
+            <button class="preset-btn" onclick="applyIpPreset('10.10.10.100','10.10.10.55','24','ROBOT')">LAN1 로봇</button>
+            <button class="preset-btn" onclick="applyIpPreset('192.168.0.111','192.168.0.1','24','PLC')">LAN2 PLC</button>
+            <button class="preset-btn" onclick="applyIpPreset('192.168.10.100','192.168.10.135','24','SCANNER')">LAN3 S0</button>
+            <button class="preset-btn" onclick="applyIpPreset('192.168.11.100','192.168.11.135','24','SCANNER')">LAN4 S1</button>
           </div>
         </div>
         <div class="ip-calc-grid">
@@ -1004,7 +1004,8 @@
 
       <!-- 서브모드 A: 긴급 조치 -->
       <div id="subpane-emerg">
-        <input type="text" id="trouble-search" class="search-input" placeholder="🔍 에러 로그·증상 검색 (예: physically removed, LC4500, 1111, Swap, FIT, MKUCRD)..." oninput="filterTroubleButtons()">
+        <input type="text" id="trouble-search" class="search-input" placeholder="🔍 에러 로그 한 줄 붙여넣기 또는 키워드 검색 (예: physically removed, LC4500Bridge, Received time out!, Invalid PLC)..." oninput="filterTroubleButtons()">
+        <div id="log-auto-hint" class="calc-result warn" style="margin-top:0; margin-bottom:10px; display:none;"></div>
         <div class="symptom-grid" id="symptom-buttons"></div>
         <div class="card" id="action-detail-card"></div>
       </div>
@@ -1215,8 +1216,8 @@
           <span class="card-title">2. 6-DOF 보정 측정값 & Shift Limit 자동 판정</span>
           <div style="display:flex; gap:6px; align-items:center; font-size:11px; color:var(--text-muted);">
             허용한계 ±
-            <input type="number" id="lim-mm" value="15" step="1" style="width:48px; background:#070c11; border:1px solid var(--border-color); color:#fff; padding:2px 4px; border-radius:4px; font-family:var(--font-mono);" oninput="evaluate6Dof()"> mm /
-            <input type="number" id="lim-deg" value="5" step="0.5" style="width:44px; background:#070c11; border:1px solid var(--border-color); color:#fff; padding:2px 4px; border-radius:4px; font-family:var(--font-mono);" oninput="evaluate6Dof()"> deg
+            <input type="number" id="lim-mm" value="15" step="1" style="width:48px; background:#070c11; border:1px solid var(--border-color); color:#fff; padding:2px 4px; border-radius:4px; font-family:var(--font-mono);" oninput="saveMemo(); evaluate6Dof();"> mm /
+            <input type="number" id="lim-deg" value="5" step="0.5" style="width:44px; background:#070c11; border:1px solid var(--border-color); color:#fff; padding:2px 4px; border-radius:4px; font-family:var(--font-mono);" oninput="saveMemo(); evaluate6Dof();"> deg
           </div>
         </div>
 
@@ -1314,7 +1315,10 @@
       return map[cidr] || '255.255.255.0';
     }
 
-    function applyIpPreset(pcIp, devIp, cidr) {
+    let currentPortRole = 'SCANNER';
+
+    function applyIpPreset(pcIp, devIp, cidr, role) {
+      currentPortRole = role || 'SCANNER';
       document.getElementById('chk-pc-ip').value = pcIp;
       document.getElementById('chk-dev-ip').value = devIp;
       document.getElementById('chk-cidr').value = cidr;
@@ -1359,11 +1363,17 @@
       const mask = cidrToMaskStr(cidr);
 
       const cmds = [
-        { label: '연속 핑 테스트', cmd: `ping -t ${devIp}` },
-        { label: 'PLC/로봇 포트 확인 (PS)', cmd: `Test-NetConnection -ComputerName ${devIp} -Port 5020` },
-        { label: 'PC 이더넷 고정 IP 설정 (관리자 CMD)', cmd: `netsh interface ip set address name="이더넷" static ${pcIp} ${mask}` },
-        { label: 'ARP 충돌/MAC 확인', cmd: `arp -a | findstr ${devIp}` }
+        { label: '연속 핑 테스트', cmd: `ping -t ${devIp}` }
       ];
+      if (currentPortRole === 'PLC') {
+        cmds.push({ label: 'PLC 통신 포트(5020) 확인 (PowerShell)', cmd: `Test-NetConnection -ComputerName ${devIp} -Port 5020` });
+      } else if (currentPortRole === 'ROBOT') {
+        cmds.push({ label: '로봇 연결 경로 확인 (ICMP / 라우팅)', cmd: `tracert -d ${devIp}` });
+      } else {
+        cmds.push({ label: '스캐너 링크 속도(1.0Gbps) 확인 (PowerShell)', cmd: `Get-NetAdapter | Select Name, Status, LinkSpeed` });
+      }
+      cmds.push({ label: 'PC 이더넷 고정 IP 설정 (관리자 CMD)', cmd: `netsh interface ip set address name="이더넷" static ${pcIp} ${mask}` });
+      cmds.push({ label: 'ARP 충돌/MAC 확인', cmd: `arp -a | findstr ${devIp}` });
 
       document.getElementById('net-cmd-list').innerHTML = cmds.map((c, idx) => `
         <div class="cmd-box">
@@ -1376,9 +1386,29 @@
       `).join('');
     }
 
+    function copyToClipboard(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    }
+
     function copyTextValue(elId, btn) {
       const txt = document.getElementById(elId).textContent;
-      navigator.clipboard.writeText(txt).then(() => {
+      copyToClipboard(txt, () => {
         const orig = btn.textContent;
         btn.textContent = '✓ 복사됨';
         setTimeout(() => { btn.textContent = orig; }, 1200);
@@ -1481,11 +1511,34 @@
 
     let activeTroubleIdx = 0;
 
+    const logSignatures = [
+      { pat: /physically removed/i, idx: 0, msg: '⚡ 로그 판독: "physically removed" → 99% LAN 케이블/RJ45 잭 접촉 불량입니다. (1.0Gbps 확인)' },
+      { pat: /lc4500|event_disconnected/i, idx: 1, msg: '⚡ 로그 판독: 프로젝터 연결 해제 → SW 재연결 불가. PC 랙 후면 CP 전원을 20초 이상 차단 후 재투입하세요.' },
+      { pat: /received time out/i, idx: 0, msg: '⚡ 로그 판독: "Received time out!" 단독 발생(DISCONNECTED 없음) 시 일시적 keep-alive 지연입니다. 재시도/케이블 확인.' },
+      { pat: /hr-rpc|hyundairpc|robot/i, idx: 2, msg: '⚡ 로그 판독: 로봇 통신 이상 → TP [HR-RPC → 초기화 범용] 및 AUTO 모드/LAN1 확인.' },
+      { pat: /invalid plc|5020|d300|d400|swap/i, idx: 3, msg: '⚡ 로그 판독: PLC 주소/포트 이상 → Port 5020, D300/D400 번지, Byte/Word Swap 확인.' },
+      { pat: /fit|ovl|overlap|fitness/i, idx: 4, msg: '⚡ 로그 판독: 정합 불량 → LPF 렌즈 와이프 세척, 8,333μs 플리커 방지 노출 및 차종 비트(R8~R11) 확인.' },
+      { pat: /limit|shift/i, idx: 5, msg: '⚡ 로그 판독: Shift Limit 초과 → 작업물 정위치 안착 및 WJ.ply 원점 보정 상태 확인.' }
+    ];
+
     function filterTroubleButtons() {
       const q = (document.getElementById('trouble-search')?.value || '').trim().toLowerCase();
+      const hintBox = document.getElementById('log-auto-hint');
+      const sig = q ? logSignatures.find(s => s.pat.test(q)) : null;
+
+      if (hintBox) {
+        if (sig) {
+          hintBox.style.display = 'block';
+          hintBox.innerHTML = sig.msg;
+        } else {
+          hintBox.style.display = 'none';
+        }
+      }
+
       const btnWrap = document.getElementById('symptom-buttons');
       const matched = troubleCases.map((c, i) => ({ ...c, idx: i })).filter(c => {
         if (!q) return true;
+        if (sig && c.idx === sig.idx) return true;
         return c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.keys.toLowerCase().includes(q);
       });
 
@@ -1493,7 +1546,9 @@
         btnWrap.innerHTML = `<div style="grid-column:1/-1; padding:10px; text-align:center; color:var(--text-muted); font-size:12px;">검색어와 일치하는 증상이 없습니다.</div>`;
         return;
       }
-      if (!matched.some(m => m.idx === activeTroubleIdx)) {
+      if (sig) {
+        activeTroubleIdx = sig.idx;
+      } else if (!matched.some(m => m.idx === activeTroubleIdx)) {
         activeTroubleIdx = matched[0].idx;
       }
 
@@ -1670,7 +1725,7 @@
     /* =====================================================================
        4. Tab 4: 6-DOF Limit 판정기 & 현장 메모/리포트 연동
        ===================================================================== */
-    const memoIds = ['m-site', 'm-cat', 'm-log', 'm-dx', 'm-dy', 'm-dz', 'm-rx', 'm-ry', 'm-rz', 'm-note'];
+    const memoIds = ['m-site', 'm-cat', 'm-log', 'lim-mm', 'lim-deg', 'm-dx', 'm-dy', 'm-dz', 'm-rx', 'm-ry', 'm-rz', 'm-note'];
     const MEMO_KEY = 'atm_field_memo_v20';
     const ARCHIVE_KEY = 'atm_field_archive_v20';
 
@@ -1778,8 +1833,17 @@
       setTimeout(() => { t.style.display = 'none'; }, 2600);
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function copyMemoText() {
-      navigator.clipboard.writeText(buildFormattedReport()).then(() => {
+      copyToClipboard(buildFormattedReport(), () => {
         showToast('✓ 보고용 포맷이 클립보드에 복사되었습니다!');
       });
     }
@@ -1815,13 +1879,13 @@
       box.innerHTML = list.map((item, i) => `
         <div class="saved-log-item">
           <div class="saved-log-top">
-            <span style="color:var(--accent-cyan); font-weight:800;">[${item.time}] ${item.site} · ${item.cat}</span>
+            <span style="color:var(--accent-cyan); font-weight:800;">[${escapeHtml(item.time)}] ${escapeHtml(item.site)} · ${escapeHtml(item.cat)}</span>
             <div style="display:flex; gap:5px;">
               <button class="mini-btn" onclick="copySingleArchive(${i})">복사</button>
               <button class="mini-btn" style="color:#ff8792;" onclick="deleteSingleArchive(${i})">삭제</button>
             </div>
           </div>
-          <pre style="white-space:pre-wrap; font-family:inherit; font-size:12px; color:#d5e3ed; line-height:1.45;">${item.report}</pre>
+          <pre style="white-space:pre-wrap; font-family:inherit; font-size:12px; color:#d5e3ed; line-height:1.45;">${escapeHtml(item.report)}</pre>
         </div>
       `).join('');
     }
@@ -1829,7 +1893,7 @@
     function copySingleArchive(idx) {
       const list = getArchiveList();
       if (!list[idx]) return;
-      navigator.clipboard.writeText(list[idx].report).then(() => showToast('✓ 선택한 사례가 복사되었습니다.'));
+      copyToClipboard(list[idx].report, () => showToast('✓ 선택한 사례가 복사되었습니다.'));
     }
 
     function deleteSingleArchive(idx) {
@@ -1842,7 +1906,7 @@
     function copyAllArchived() {
       const list = getArchiveList();
       if (list.length === 0) { showToast('⚠️ 저장된 사례가 없습니다.'); return; }
-      navigator.clipboard.writeText(list.map(x => x.report).join('\n\n------------------------------\n\n')).then(() => {
+      copyToClipboard(list.map(x => x.report).join('\n\n------------------------------\n\n'), () => {
         showToast(`✓ 저장된 ${list.length}건의 사례가 모두 복사되었습니다.`);
       });
     }
