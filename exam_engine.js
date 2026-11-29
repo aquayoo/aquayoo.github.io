@@ -694,7 +694,133 @@ const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYpDEHr2-m-Zn4
       }
     }
 
+    function renderGateLoading() {
+      root.innerHTML = `
+        <div class="exam-card gate-card">
+          <div class="gate-icon">🔐</div>
+          <h1>${escapeHtml(config.title)}</h1>
+          <p class="gate-desc">평가 접속 상태를 확인하고 있습니다. 잠시만 기다려 주세요...</p>
+        </div>
+      `;
+    }
+
+    function renderGateClosed(notice, isSetupNeeded) {
+      root.innerHTML = `
+        <div class="exam-card gate-card">
+          <div class="gate-icon">${isSetupNeeded ? "⚙️" : "🔒"}</div>
+          <span class="season-badge gate-badge-warn">${isSetupNeeded ? "설정 확인 필요" : "평가 대기 / 종료"}</span>
+          <h1>${escapeHtml(config.title)}</h1>
+          <p class="gate-desc">${escapeHtml(notice || "현재 평가 진행 시간이 아닙니다. 교육관의 안내 후 다시 접속해 주세요.")}</p>
+          <div class="gate-actions">
+            <button type="button" class="btn btn-primary" id="btnGateRetry">🔄 상태 다시 확인</button>
+            <a href="index.html" class="btn btn-ghost">← 교육 포털(메인)</a>
+          </div>
+        </div>
+      `;
+      document.getElementById("btnGateRetry").addEventListener("click", checkExamGate);
+    }
+
+    function renderGatePin(notice, errorMsg) {
+      root.innerHTML = `
+        <div class="exam-card gate-card">
+          <div class="gate-icon">🔑</div>
+          <span class="season-badge">입장 코드 확인</span>
+          <h1>${escapeHtml(config.title)}</h1>
+          <p class="gate-desc">${escapeHtml(notice || "교육관님이 안내한 입장 코드를 입력해 주세요.")}</p>
+          <form id="gatePinForm" class="gate-form">
+            <input
+              type="password"
+              inputmode="numeric"
+              id="gatePinInput"
+              class="gate-input"
+              placeholder="입장 코드 입력"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="btnGateSubmit">입장하기 →</button>
+          </form>
+          ${errorMsg ? `<p class="gate-error">${escapeHtml(errorMsg)}</p>` : ""}
+          <div class="gate-actions">
+            <button type="button" class="btn btn-ghost" id="btnGateRefresh">🔄 상태 새로고침</button>
+          </div>
+        </div>
+      `;
+
+      const input = document.getElementById("gatePinInput");
+      if (input) input.focus();
+
+      document.getElementById("btnGateRefresh").addEventListener("click", checkExamGate);
+
+      document.getElementById("gatePinForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pin = String(input.value || "").trim();
+        if (!pin) return;
+
+        const btn = document.getElementById("btnGateSubmit");
+        btn.disabled = true;
+        btn.textContent = "확인 중...";
+
+        try {
+          const url = `${(GAS_WEB_APP_URL || "").trim()}?action=verifyGate&testType=${encodeURIComponent(config.testType)}&pin=${encodeURIComponent(pin)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+
+          if (json && json.allowed) {
+            renderIntro(false);
+            return;
+          }
+          if (json && json.status && json.status !== "OPEN") {
+            renderGateClosed(json.message);
+            return;
+          }
+          renderGatePin(notice, (json && json.message) || "입장 코드가 일치하지 않습니다.");
+        } catch (err) {
+          renderGatePin(notice, `서버 확인 중 오류가 발생했습니다. (${err.message})`);
+        }
+      });
+    }
+
+    async function checkExamGate() {
+      const baseUrl = (GAS_WEB_APP_URL || "").trim();
+      if (!baseUrl) {
+        renderIntro(false);
+        return;
+      }
+
+      renderGateLoading();
+      try {
+        const res = await fetch(`${baseUrl}?action=gateStatus&testType=${encodeURIComponent(config.testType)}`);
+        const json = await res.json();
+
+        if (!json || !json.gateSupported) {
+          renderGateClosed(
+            "Google Apps Script에 최신 게이트 기능이 아직 배포되지 않았습니다. (구글 시트 → 확장 프로그램 → Apps Script에 최신 코드를 반영 후 [새 배포]를 진행해 주세요.)",
+            true
+          );
+          return;
+        }
+
+        if (json.status !== "OPEN") {
+          renderGateClosed(json.notice || "현재 평가가 대기 또는 종료 상태입니다. 교육관 안내를 기다려 주세요.", false);
+          return;
+        }
+
+        if (json.requirePin) {
+          renderGatePin(json.notice, "");
+          return;
+        }
+
+        renderIntro(false);
+      } catch (err) {
+        renderGateClosed(`평가 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요. (${err.message})`, false);
+      }
+    }
+
     const hasResume = loadState();
-    renderIntro(hasResume);
+    if (hasResume) {
+      renderIntro(true);
+    } else {
+      checkExamGate();
+    }
   };
 })();

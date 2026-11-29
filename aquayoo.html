@@ -517,6 +517,141 @@
         font-size: 0.72rem;
       }
     }
+
+    /* 관리용: 형성평가 카드 하단 배포 도구 (링크 복사 / QR) */
+    .exam-card-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 195px;
+    }
+
+    .card-tools {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      justify-content: center;
+    }
+
+    .tool-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.34rem 0.62rem;
+      border-radius: 0.45rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      background: rgba(74, 222, 128, 0.1);
+    }
+
+    .tool-btn.copied {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    /* QR 코드 모달 */
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1.25rem;
+      z-index: 9999;
+    }
+
+    .qr-modal-backdrop.open {
+      display: flex;
+    }
+
+    .qr-modal {
+      background: var(--card-bg);
+      border: 1px solid #475569;
+      border-radius: 1.2rem;
+      padding: 1.75rem 2rem;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .qr-modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .qr-modal-sub {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-bottom: 1.1rem;
+    }
+
+    .qr-img-box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 0.9rem;
+      display: inline-block;
+      margin-bottom: 0.9rem;
+    }
+
+    .qr-img-box img {
+      display: block;
+      width: 240px;
+      height: 240px;
+    }
+
+    .qr-url-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.55rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.74rem;
+      color: var(--accent-blue);
+      word-break: break-all;
+      margin-bottom: 1.1rem;
+    }
+
+    .qr-modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .qr-btn-primary {
+      background: var(--accent-green);
+      color: #0f172a;
+      border: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.55rem 1.1rem;
+      border-radius: 0.55rem;
+      cursor: pointer;
+    }
+
+    .qr-btn-close {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.55rem 1.1rem;
+      border-radius: 0.55rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -701,28 +836,56 @@
 
     <nav class="s3-wrapper">
       <!-- ⑫ 신입사원 형성평가 -->
-      <a href="test_new.html" class="module-item is-s3">
-        <div class="circle-btn">
-          <span class="new-badge">NEW</span>
-          <span class="btn-icon">📝</span>
-          <span class="btn-code">test_new</span>
+      <div class="exam-card-wrap">
+        <a href="test_new.html" class="module-item is-s3">
+          <div class="circle-btn">
+            <span class="new-badge">NEW</span>
+            <span class="btn-icon">📝</span>
+            <span class="btn-code">test_new</span>
+          </div>
+          <div class="module-title">신입사원 형성평가</div>
+          <div class="module-desc">객관식 10 · 주관식 10 (30분)</div>
+        </a>
+        <div class="card-tools">
+          <button type="button" class="tool-btn js-copy-link" data-file="test_new.html">📋 링크 복사</button>
+          <button type="button" class="tool-btn js-open-qr" data-file="test_new.html" data-title="신입사원 형성평가">📱 QR 띄우기</button>
         </div>
-        <div class="module-title">신입사원 형성평가</div>
-        <div class="module-desc">객관식 10 · 주관식 10 (30분)</div>
-      </a>
+      </div>
 
       <!-- ⑬ 사원 재교육 형성평가 -->
-      <a href="test_old.html" class="module-item is-s3">
-        <div class="circle-btn">
-          <span class="new-badge">NEW</span>
-          <span class="btn-icon">📋</span>
-          <span class="btn-code">test_old</span>
+      <div class="exam-card-wrap">
+        <a href="test_old.html" class="module-item is-s3">
+          <div class="circle-btn">
+            <span class="new-badge">NEW</span>
+            <span class="btn-icon">📋</span>
+            <span class="btn-code">test_old</span>
+          </div>
+          <div class="module-title">사원 재교육 형성평가</div>
+          <div class="module-desc">객관식 10 · 주관식 4 (30분)</div>
+        </a>
+        <div class="card-tools">
+          <button type="button" class="tool-btn js-copy-link" data-file="test_old.html">📋 링크 복사</button>
+          <button type="button" class="tool-btn js-open-qr" data-file="test_old.html" data-title="사원 재교육 형성평가">📱 QR 띄우기</button>
         </div>
-        <div class="module-title">사원 재교육 형성평가</div>
-        <div class="module-desc">객관식 10 · 주관식 4 (30분)</div>
-      </a>
+      </div>
     </nav>
   </main>
+
+  <!-- QR 코드 배포 모달 -->
+  <div class="qr-modal-backdrop" id="qrModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-modal">
+      <div class="qr-modal-title" id="qrModalTitle">형성평가 접속 QR</div>
+      <div class="qr-modal-sub">스마트폰 카메라로 스캔하여 바로 입장하세요.</div>
+      <div class="qr-img-box">
+        <img id="qrModalImg" src="" alt="형성평가 QR 코드" />
+      </div>
+      <div class="qr-url-box" id="qrModalUrl"></div>
+      <div class="qr-modal-actions">
+        <button type="button" class="qr-btn-primary" id="qrModalCopyBtn">📋 주소 복사</button>
+        <button type="button" class="qr-btn-close" id="qrModalCloseBtn">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // 접속 일자 및 실시간 시:분:초 표기 (YYYY. MM. DD (요일) HH:MM:SS)
@@ -744,6 +907,82 @@
 
     updateAccessDateTime();
     setInterval(updateAccessDateTime, 1000);
+
+    // 형성평가 링크 복사 및 QR 모달 배포 도우미
+    (function () {
+      const PRODUCTION_BASE = 'https://aquayoo.github.io/';
+      function getTargetUrl(fileName) {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          return new URL(fileName, window.location.href).href;
+        }
+        return PRODUCTION_BASE + fileName;
+      }
+
+      async function copyText(text, btn, defaultLabel) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        if (btn) {
+          btn.classList.add('copied');
+          btn.textContent = '✅ 복사됨!';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.textContent = defaultLabel;
+          }, 1800);
+        }
+      }
+
+      document.querySelectorAll('.js-copy-link').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const url = getTargetUrl(btn.dataset.file);
+          copyText(url, btn, '📋 링크 복사');
+        });
+      });
+
+      const backdrop = document.getElementById('qrModalBackdrop');
+      const titleEl = document.getElementById('qrModalTitle');
+      const imgEl = document.getElementById('qrModalImg');
+      const urlEl = document.getElementById('qrModalUrl');
+      const copyBtn = document.getElementById('qrModalCopyBtn');
+      const closeBtn = document.getElementById('qrModalCloseBtn');
+      let currentQrUrl = '';
+
+      document.querySelectorAll('.js-open-qr').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const url = getTargetUrl(btn.dataset.file);
+          currentQrUrl = url;
+          titleEl.textContent = btn.dataset.title || '형성평가 접속 QR';
+          urlEl.textContent = url;
+          imgEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data=' + encodeURIComponent(url);
+          backdrop.classList.add('open');
+        });
+      });
+
+      copyBtn.addEventListener('click', () => {
+        if (currentQrUrl) copyText(currentQrUrl, copyBtn, '📋 주소 복사');
+      });
+
+      function closeModal() {
+        backdrop.classList.remove('open');
+      }
+
+      closeBtn.addEventListener('click', closeModal);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
+      });
+    })();
   </script>
 </body>
 </html>

@@ -88,8 +88,117 @@ function doPost(e) {
   }
 }
 
-function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ready', service: 'ATM_Edu_Test_Result' }))
-    .setMimeType(ContentService.MimeType.JSON);
+function getOrCreateGateSheet_(ss) {
+  var sheetName = '평가설정';
+  var sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    var headers = ['시험유형', '시험명', '상태(OPEN/CLOSE)', '입장코드(PIN)', '안내메시지'];
+    sheet.appendRow(headers);
+    var headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setFontWeight('bold');
+    headerRange.setBackground('#1e293b');
+    headerRange.setFontColor('#ffffff');
+    sheet.setFrozenRows(1);
+
+    sheet.appendRow(['new', '신입사원 형성평가', 'OPEN', '1129', '교육관 안내 후 입장 코드를 입력하세요.']);
+    sheet.appendRow(['old', '사원 재교육 형성평가', 'OPEN', '1129', '교육관 안내 후 입장 코드를 입력하세요.']);
+  }
+  return sheet;
+}
+
+function findGateConfig_(testType) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getOrCreateGateSheet_(ss);
+  var values = sheet.getDataRange().getValues();
+  var target = String(testType || 'new').trim().toLowerCase();
+
+  for (var i = 1; i < values.length; i++) {
+    var rowType = String(values[i][0] || '').trim().toLowerCase();
+    if (rowType === target) {
+      var rawStatus = String(values[i][2] || 'CLOSE').trim().toUpperCase();
+      var status = rawStatus === 'OPEN' ? 'OPEN' : 'CLOSE';
+      var pin = String(values[i][3] || '').trim();
+      var notice = String(values[i][4] || '').trim();
+      return {
+        found: true,
+        status: status,
+        pin: pin,
+        requirePin: pin.length > 0,
+        notice: notice
+      };
+    }
+  }
+
+  return {
+    found: false,
+    status: 'CLOSE',
+    pin: '',
+    requirePin: false,
+    notice: '평가 설정 정보를 찾을 수 없습니다.'
+  };
+}
+
+function doGet(e) {
+  try {
+    var params = (e && e.parameter) ? e.parameter : {};
+    var action = String(params.action || '').trim();
+    var testType = String(params.testType || 'new').trim();
+
+    if (action === 'gateStatus') {
+      var cfg = findGateConfig_(testType);
+      return ContentService
+        .createTextOutput(JSON.stringify({
+          gateSupported: true,
+          status: cfg.status,
+          requirePin: cfg.requirePin,
+          notice: cfg.notice
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === 'verifyGate') {
+      var cfgVerify = findGateConfig_(testType);
+      var inputPin = String(params.pin || '').trim();
+
+      if (cfgVerify.status !== 'OPEN') {
+        return ContentService
+          .createTextOutput(JSON.stringify({
+            gateSupported: true,
+            allowed: false,
+            status: cfgVerify.status,
+            message: '현재 평가가 종료되었거나 대기 상태(CLOSE)입니다.'
+          }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+
+      if (!cfgVerify.requirePin || inputPin === cfgVerify.pin) {
+        return ContentService
+          .createTextOutput(JSON.stringify({
+            gateSupported: true,
+            allowed: true,
+            status: 'OPEN',
+            message: '입장이 확인되었습니다.'
+          }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+
+      return ContentService
+        .createTextOutput(JSON.stringify({
+          gateSupported: true,
+          allowed: false,
+          status: 'OPEN',
+          message: '입장 코드가 일치하지 않습니다. 다시 확인해 주세요.'
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ready', service: 'ATM_Edu_Test_Result' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
