@@ -101,8 +101,8 @@ function getOrCreateGateSheet_(ss) {
     headerRange.setFontColor('#ffffff');
     sheet.setFrozenRows(1);
 
-    sheet.appendRow(['new', '신입사원 형성평가', 'OPEN', '1129', '교육관 안내 후 입장 코드를 입력하세요.']);
-    sheet.appendRow(['old', '사원 재교육 형성평가', 'OPEN', '1129', '교육관 안내 후 입장 코드를 입력하세요.']);
+    sheet.appendRow(['new', '신입사원 형성평가', 'OPEN', '1022', '교육관 안내 후 입장 코드를 입력하세요.']);
+    sheet.appendRow(['old', '사원 재교육 형성평가', 'OPEN', '1022', '교육관 안내 후 입장 코드를 입력하세요.']);
   }
   return sheet;
 }
