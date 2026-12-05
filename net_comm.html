@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Vision - PLC - Robot 통신 Simulator | V2.0 (Dec.06)</title>
+  <title>3D Vision - PLC - Robot 통신 Simulator | V2.5 (Dec.06)</title>
   <style>
     :root {
       --bg-dark: #0a1117;
@@ -904,7 +904,7 @@
   <!-- 상단 헤더 -->
   <header>
     <div class="title-box">
-      <span class="ver-badge" onclick="cheatAutoVerifyNetworks()" title="V2.0 (Dec.06) — 교육관용 빠른 IP 일치 치트">V2.0 (Dec.06)</span>
+      <span class="ver-badge" onclick="cheatAutoVerifyNetworks()" title="V2.5 (Dec.06) — 교육관용 빠른 IP 일치 치트">V2.5 (Dec.06)</span>
       <span class="title">3D Vision - PLC - Robot 통신 Simulator</span>
     </div>
 
@@ -2734,6 +2734,7 @@
       autoCycleRemaining = 0;
       isModelSwapping = false;
       carRailSlideOffsetX = 0;
+      document.getElementById('sel-model').value = 'MODEL_A';
       updateMonitorScreenState();
       randomizeNetInputs(false);
       resetSequenceOnly();
@@ -2769,6 +2770,7 @@
 
       skewedCarPos.set(carMasterPos.x - 14, 0, carMasterPos.z + 15);
       skewedCarRot.set(0, -0.11, 0);
+      carReal.root.visible = isNetworkVerified;
       carReal.root.position.copy(skewedCarPos);
       carReal.root.rotation.copy(skewedCarRot);
       carReal.roofOpening.material.color.setHex(0xf1c40f);
@@ -3052,18 +3054,31 @@
             if (autoInterval) {
               clearInterval(autoInterval);
               autoInterval = null;
-              if (isInfiniteDemo || autoCycleRemaining > 1) {
-                if (!isInfiniteDemo) autoCycleRemaining--;
-                subTimers.push(setTimeout(() => transitionToNextModel(true), 1700));
-              } else {
-                autoCycleRemaining = 0;
-                document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
-              }
             }
+            autoCycleRemaining = 0;
+            if (isInfiniteDemo) {
+              isInfiniteDemo = false;
+              updateMonitorScreenState();
+            }
+            document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
+
+            const ejectCarOnS0Ng = () => {
+              carRailSlideOffsetX = 185;
+              subTimers.push(setTimeout(() => {
+                if (currentStep === 6 && isSequenceEnded) {
+                  carReal.root.visible = false;
+                }
+              }, 950));
+            };
+
             if (!instant) {
               activateWireSignal('VPC_ROB', false, 0xff4757, 0xf1c40f, () => {
-                if (currentStep === 6) activateWireSignal('PLC_VPC', true, 0xff4757, 0xffffff);
+                if (currentStep === 6) {
+                  activateWireSignal('PLC_VPC', true, 0xff4757, 0xffffff, ejectCarOnS0Ng);
+                }
               });
+            } else {
+              carReal.root.visible = false;
             }
           } else {
             ioState.W2 = 1; ioState.DI11 = 1;
@@ -3178,6 +3193,18 @@
             document.getElementById('overlay-state').textContent = '(10-1) PC → Robot: INSTALL_NG 반납 지령 송신 중 (수신 후 로봇 이동)';
             if (!instant) addLog('(10-1) [S1 → PC] 차체 위치 한계 초과! Robot에 부품 회수 지령 송신 중...', 'err');
 
+            // NG 시 자동 루틴 즉시 정지 (다음 모델 투입 안 함)
+            if (autoInterval) {
+              clearInterval(autoInterval);
+              autoInterval = null;
+            }
+            autoCycleRemaining = 0;
+            if (isInfiniteDemo) {
+              isInfiniteDemo = false;
+              updateMonitorScreenState();
+            }
+            document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
+
             const startNgReturnMotion = () => {
               if (currentStep !== 10) return;
               ioState.DO13 = 0;
@@ -3196,6 +3223,21 @@
                 padMat.color.setHex(0x64748b);
                 carGhost.root.visible = false;
                 syncIoLeds();
+
+                if (!instant) {
+                  // 글라스 반납 후 NG 차체 반출 → 오류 메시지 출력 및 Step 1 첫 상태로 복귀
+                  showPlcResultBanner(false, '[PLC 결과 알림 : NG] 차체 위치 한계 초과(INSTALL_NG) — 부품 회수 및 NG 차체 반출 후 첫 상태로 복귀');
+                  addLog('(10-3) [라인 인터록 정지] NG 차체 반출 완료 → 오류 경보 출력 및 Step 1 대기 상태로 복귀합니다.', 'err');
+                  carRailSlideOffsetX = 185;
+                  subTimers.push(setTimeout(() => {
+                    if (currentStep !== 10) return;
+                    resetSequenceOnly(true);
+                    carRailSlideOffsetX = 0;
+                    showPlcResultBanner(false, '[PLC 결과 알림 : NG] 직전 사이클 차체 오차 초과(INSTALL_NG)로 중단됨 — 첫 상태(Step 1) 대기 중');
+                    document.getElementById('overlay-state').style.color = '#ff4757';
+                    document.getElementById('overlay-state').textContent = 'ALARM STOP: 직전 차체 NG로 라인 정지 후 Step 1 대기 상태 복귀';
+                  }, 1250));
+                }
               };
               if (instant) {
                 releasePartOnRack();
@@ -3719,8 +3761,26 @@
         pill.textContent = 'NET OK';
 
         if (fromUserClick) {
-          showPlcResultBanner(true, '[Network OK] 4개 랜 포트 검증 통과! 1.2초 후 [1. 11단계 공정 핸드셰이크] 화면으로 자동 전환됩니다.');
-          addLog('[Network OK] 4-Port 네트워크 검증 통과! 1번 탭(11단계 공정 핸드셰이크)으로 자동 이동합니다.', 'ok');
+          showPlcResultBanner(true, '[Network OK] 4개 랜 포트 검증 통과! 세단 차량 진입 후 1단계(READY=1)를 준비합니다.');
+          addLog('[Network OK] 4-Port 네트워크 검증 통과! 기본 차종(세단)이 라인에 진입합니다.', 'ok');
+
+          if (!wasVerified) {
+            document.getElementById('sel-model').value = 'MODEL_A';
+            onModelChange();
+            carReal.root.visible = true;
+            carRailSlideOffsetX = -150;
+            carReal.root.position.x = skewedCarPos.x + carRailSlideOffsetX;
+            setTimeout(() => { carRailSlideOffsetX = 0; }, 50);
+
+            // 차량 진입 약 1초 후 PLC → Vision PC 초기 차량 정보 신호 전달
+            setTimeout(() => {
+              if (!isNetworkVerified) return;
+              activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f);
+              addLog('(1) [PLC → Vision PC] 세단(Bit 8) 진입 확인 및 초기 정보 전달 완료 → READY = 1', 'ok');
+            }, 1000);
+          } else {
+            carReal.root.visible = true;
+          }
 
           if (autoSwitchSeqTimer) clearTimeout(autoSwitchSeqTimer);
           autoSwitchSeqTimer = setTimeout(() => {
