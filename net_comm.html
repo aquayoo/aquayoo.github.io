@@ -1541,7 +1541,39 @@
     vpcLabelMesh.position.set(0, 92, 24.3);
     vpcGroup.add(vpcLabelMesh);
 
-    const monScreen = new THREE.Mesh(new THREE.PlaneGeometry(38, 24), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+    function createMonitorTexture(isDemoOn = false) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = isDemoOn ? '#064e3b' : '#0c4a6e';
+      ctx.fillRect(0, 0, 256, 160);
+      ctx.strokeStyle = isDemoOn ? '#2ed573' : '#38bdf8';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 248, 152);
+      ctx.fillStyle = isDemoOn ? '#86efac' : '#e0f2fe';
+      ctx.font = 'bold 28px Consolas, "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (isDemoOn) {
+        ctx.fillText('DEMO LOOP ON', 128, 56);
+        ctx.font = 'bold 20px Consolas, "Noto Sans KR", sans-serif';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText('(Click to Stop)', 128, 108);
+      } else {
+        ctx.fillText('Monitoring', 128, 56);
+        ctx.fillText('Display', 128, 104);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const monTexNormal = createMonitorTexture(false);
+    const monTexDemo   = createMonitorTexture(true);
+    const monScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(38, 24),
+      new THREE.MeshBasicMaterial({ map: monTexNormal })
+    );
     monScreen.position.set(0, 66, 24.3);
     vpcGroup.add(monScreen);
     scene.add(vpcGroup);
@@ -2698,6 +2730,11 @@
 
     /* 상단 [🔄 완전 초기화] 버튼 클릭 시: 페이지 첫 로딩과 동일하게 네트워크 설정부터 초기화 */
     function fullReset() {
+      isInfiniteDemo = false;
+      autoCycleRemaining = 0;
+      isModelSwapping = false;
+      carRailSlideOffsetX = 0;
+      updateMonitorScreenState();
       randomizeNetInputs(false);
       resetSequenceOnly();
       const netTabBtn = document.getElementById('tab-net');
@@ -2872,13 +2909,66 @@
     }
 
     // (2) ~ (11) 단계별 시퀀스 진행 (인터록 체크 포함)
+    let autoCycleRemaining = 0;
+    let isInfiniteDemo = false;
+    let isModelSwapping = false;
+    let carRailSlideOffsetX = 0;
+
+    function updateMonitorScreenState() {
+      monScreen.material.map = isInfiniteDemo ? monTexDemo : monTexNormal;
+      monScreen.material.needsUpdate = true;
+    }
+
+    function getOppositeModel(curModel) {
+      return curModel === 'MODEL_A' ? 'MODEL_B' : 'MODEL_A';
+    }
+
+    /* 11단계 완료 후 다음 차종(세단 ↔ SUV)으로 레일 교체 연출 후 Step 1 진입 */
+    function transitionToNextModel(autoContinue = false) {
+      if (isModelSwapping) return;
+      isModelSwapping = true;
+      cancelPendingMotionAndSignals();
+
+      const selModel = document.getElementById('sel-model');
+      const nextModel = getOppositeModel(selModel.value);
+      const nextLabel = nextModel === 'MODEL_A' ? '세단 파노라마 (Bit 8)' : 'SUV 파노라마 (Bit 9)';
+
+      showPlcResultBanner(true, `[PLC 혼류 제어] 완료 차체 반출 → 다음 차종 투입: ${nextLabel}`);
+      document.getElementById('step-text').textContent = `[차종 자동 전환] 레일을 따라 다음 차종(${nextLabel})이 진입 중입니다...`;
+      document.getElementById('overlay-state').style.color = '#38bdf8';
+      document.getElementById('overlay-state').textContent = `NEXT MODEL: ${nextLabel} — 스키드 차체 교체 중`;
+      addLog(`[PLC 혼류 투입] 1사이클 완료 → 다음 차종 ${nextLabel} 자동 전환 중...`, 'info');
+
+      // 1) 완료된 차체를 오른쪽(+X)으로 반출
+      carRailSlideOffsetX = 160;
+      subTimers.push(setTimeout(() => {
+        // 2) 차종 변경 및 왼쪽(-X)에서 진입 준비
+        selModel.value = nextModel;
+        resetSequenceOnly(true);
+        carRailSlideOffsetX = -140;
+        carReal.root.position.x = skewedCarPos.x + carRailSlideOffsetX;
+
+        subTimers.push(setTimeout(() => {
+          // 3) 정위치 안착
+          carRailSlideOffsetX = 0;
+          isModelSwapping = false;
+          addLog(`[PLC 혼류 완료] ${nextLabel} 진입 및 대기 완료 (READY = 1).`, 'ok');
+
+          if (autoContinue && (isInfiniteDemo || autoCycleRemaining > 0)) {
+            startAutoStepTimer();
+          }
+        }, 650));
+      }, 650));
+    }
+
     function nextStep() {
       if (!isNetworkVerified) {
         triggerNetworkInterlockError();
         return;
       }
+      if (isModelSwapping) return;
       if (isSequenceEnded || currentStep >= 11) {
-        resetSequenceOnly();
+        transitionToNextModel(false);
         return;
       }
       executeStep(currentStep + 1, false);
@@ -2959,7 +3049,17 @@
             showPlcResultBanner(false, '[PLC 결과 알림 : NG] S0 [3DM] 부품 위치 한계 초과 (PICK_NG) — 로봇 정지 및 작업 종료');
             if (!instant) addLog('(6) [S0 → PC → Robot/PLC] 허용 공차 초과! 로봇 정지 및 Pick_NG 작업 종료 선언.', 'err');
             isSequenceEnded = true;
-            if (autoInterval) { clearInterval(autoInterval); autoInterval = null; document.getElementById('btn-auto').textContent = '⏩ 자동 연속'; }
+            if (autoInterval) {
+              clearInterval(autoInterval);
+              autoInterval = null;
+              if (isInfiniteDemo || autoCycleRemaining > 1) {
+                if (!isInfiniteDemo) autoCycleRemaining--;
+                subTimers.push(setTimeout(() => transitionToNextModel(true), 1700));
+              } else {
+                autoCycleRemaining = 0;
+                document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
+              }
+            }
             if (!instant) {
               activateWireSignal('VPC_ROB', false, 0xff4757, 0xf1c40f, () => {
                 if (currentStep === 6) activateWireSignal('PLC_VPC', true, 0xff4757, 0xffffff);
@@ -3205,11 +3305,32 @@
         if (autoInterval) {
           clearInterval(autoInterval);
           autoInterval = null;
-          document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
+          if (isInfiniteDemo || autoCycleRemaining > 1) {
+            if (!isInfiniteDemo) autoCycleRemaining--;
+            subTimers.push(setTimeout(() => transitionToNextModel(true), 1800));
+          } else {
+            autoCycleRemaining = 0;
+            document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
+            addLog('[2차종 풀 사이클 완주] 세단 ↔ SUV 혼류 연속 공정 시연이 완료되었습니다.', 'ok');
+          }
         }
       }
 
       syncIoLeds();
+    }
+
+    function startAutoStepTimer() {
+      if (autoInterval) clearInterval(autoInterval);
+      document.getElementById('btn-auto').textContent = isInfiniteDemo ? '⏸ 데모 정지' : '⏸ 일시 정지';
+      executeStep(currentStep + 1, false);
+      autoInterval = setInterval(() => {
+        if (isSequenceEnded || currentStep >= 11) {
+          clearInterval(autoInterval);
+          autoInterval = null;
+        } else {
+          executeStep(currentStep + 1, false);
+        }
+      }, 2350);
     }
 
     function toggleAuto() {
@@ -3217,26 +3338,57 @@
         triggerNetworkInterlockError();
         return;
       }
+      if (isModelSwapping) return;
 
       const btn = document.getElementById('btn-auto');
-      if (autoInterval) {
+      if (autoInterval || isInfiniteDemo) {
         clearInterval(autoInterval);
         autoInterval = null;
+        autoCycleRemaining = 0;
+        if (isInfiniteDemo) {
+          isInfiniteDemo = false;
+          updateMonitorScreenState();
+          addLog('[전시회 데모 종료] 무한 반복 루프가 정지되었습니다.', 'info');
+        }
         btn.textContent = '⏩ 자동 연속';
       } else {
-        if (currentStep >= 11) resetSequenceOnly();
-        btn.textContent = '⏸ 일시 정지';
-        nextStep();
-        autoInterval = setInterval(() => {
-          if (currentStep >= 11) {
-            clearInterval(autoInterval);
-            autoInterval = null;
-            btn.textContent = '⏩ 자동 연속';
-          } else {
-            nextStep();
-          }
-        }, 2350);
+        if (isSequenceEnded || currentStep >= 11) resetSequenceOnly();
+        isInfiniteDemo = false;
+        autoCycleRemaining = 2; // 방안 A: 세단 ↔ SUV 2차종 풀 사이클 완주 후 정지
+        updateMonitorScreenState();
+        addLog('[자동 연속 시작] 세단 ↔ SUV 2차종 혼류 풀 사이클을 연속 실행합니다.', 'ok');
+        startAutoStepTimer();
       }
+    }
+
+    /* 비밀 치트 버튼: 3D Vision PC 모니터('Monitoring Display') 클릭 시 전시회용 무한 데모 토글 */
+    function toggleInfiniteDemoMode() {
+      if (isInfiniteDemo) {
+        isInfiniteDemo = false;
+        autoCycleRemaining = 0;
+        if (autoInterval) {
+          clearInterval(autoInterval);
+          autoInterval = null;
+        }
+        clearSubTimers();
+        isModelSwapping = false;
+        updateMonitorScreenState();
+        document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
+        addLog('[비밀 데모 종료] Vision PC 모니터 클릭으로 무한 반복 루프를 종료했습니다.', 'info');
+        return;
+      }
+
+      if (!isNetworkVerified) {
+        cheatAutoVerifyNetworks();
+      }
+      if (isSequenceEnded || currentStep >= 11) {
+        resetSequenceOnly();
+      }
+      isInfiniteDemo = true;
+      autoCycleRemaining = Infinity;
+      updateMonitorScreenState();
+      addLog('[전시회 무한 데모 시작] Vision PC 모니터 클릭! 세단 ↔ SUV 무한 반복 루프를 실행합니다. (재클릭 시 종료)', 'ok');
+      startAutoStepTimer();
     }
 
     /* =========================================================
@@ -3609,6 +3761,10 @@
        ========================================================= */
     function animate() {
       requestAnimationFrame(animate);
+      // 레일 위 차체 반출/입장 슬라이드 보간
+      const targetCarX = skewedCarPos.x + carRailSlideOffsetX;
+      carReal.root.position.x += (targetCarX - carReal.root.position.x) * 0.12;
+
       updateKinematics();
       updateWireAnimations();
       updateScanAnimations();
@@ -3616,6 +3772,37 @@
       controls.update();
       renderer.render(scene, camera);
     }
+
+    // 3D Vision PC 모니터('Monitoring Display') 클릭 감지 Raycaster
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObject(monScreen, false);
+      renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return; // 카메라 회전 드래그 무시
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObject(monScreen, false);
+      if (hits.length > 0) {
+        toggleInfiniteDemoMode();
+      }
+    });
 
     window.addEventListener('resize', () => {
       camera.aspect = vpContainer.clientWidth / vpContainer.clientHeight;
