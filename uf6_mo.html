@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="application-version" content="3.5">
+  <meta name="application-version" content="3.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>UF5 & UF6 위치보정 3D Simulator (Mobile V3.5)</title>
+  <title>UF5 & UF6 위치보정 3D Simulator (Mobile V3.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -144,8 +144,8 @@
       <!-- 2행 최소폭 콤팩트 버전 뱃지 + 1행 타이틀 -->
       <div class="bg-white/95 backdrop-blur-md px-2 py-1 rounded-2xl shadow-md border border-slate-200/80 flex items-center gap-1.5 min-w-0">
         <div class="bg-blue-600 text-white rounded-lg px-1.5 py-0.5 flex flex-col items-center justify-center leading-none shrink-0 shadow-2xs">
-          <span class="text-[9px] font-black tracking-tight">V3.5</span>
-          <span class="text-[7.5px] font-bold text-blue-100 font-mono tracking-tighter">(Nov.28)</span>
+          <span class="text-[9px] font-black tracking-tight">V3.0</span>
+          <span class="text-[7.5px] font-bold text-blue-100 font-mono tracking-tighter">(Dec.05)</span>
         </div>
         <span class="text-xs font-black text-slate-900 tracking-tight whitespace-nowrap truncate">UF6 3D Simulator</span>
       </div>
@@ -418,25 +418,24 @@
       </div>
 
       <div class="pt-2 border-t border-slate-200 text-center text-slate-400 text-[11px]">
-        ATM Robot Automation • 유재광 교육관 (Mobile V3.5)
+        ATM Robot Automation • 유재광 교육관 (Mobile V3.0)
       </div>
     </div>
   </div>
 
   <script>
-    /* [V3.0] PC V9.2 11단계 시나리오 (Point C 포함 3점 입체 경로 + 구조광 위상천이) */
+    /* [V3.0] 10단계 시나리오 (Point C 포함 3점 입체 경로 + 3DU 절곡 사각뿔대 스캔) */
     const stepData = [
       { badge: "STEP 1", heading: "1. Base 좌표계 및 로봇/스캐너 준비", body: "정반 Base 원점에 6축 로봇과 AITZ 3DU[3DM] 구조광 스캐너가 배치됩니다." },
       { badge: "STEP 2", heading: "2. 부품 마스터 기준점 Org(U5) 정의", body: "작업 테이블 위에 마스터 지그와 기준 원점 Org(U5) 직교 3축이 형성됩니다." },
       { badge: "STEP 3", heading: "3. U6 시트 중첩 Org'(U6) & 대기 진입", body: "Org'(U6) 프레임 중첩과 동시에 로봇이 시야 간섭 없는 대기 위치로 진입합니다." },
       { badge: "STEP 4", heading: "4. A/B/C(U5) (B: X+0.3m, Z+0.4m) 지정", body: "A(U5), B(U5) 및 B에서 XX(U5)+0.3m, Z(U5)+0.4m 떨어진 C(U5)가 정의됩니다." },
-      { badge: "STEP 5", heading: "5. A(U5) → B(U5) → C(U5) 3점 티칭 & 복귀", body: "A(U5) ➔ B(U5) ➔ C(U5) 3점 티칭을 수행한 뒤 C(U5) 상공을 거쳐 대기 위치로 복귀합니다." },
-      { badge: "STEP 6", heading: "6. A(U5) → B(U5) → C(U5) 선형 검증", body: "대기 위치에서 출발해 A→B→C(50cm 사선 상승) 검증 주행 후 대기 위치로 복귀합니다." },
-      { badge: "STEP 7", heading: "7. 부품 변위 인입 (3점 변위 화살표)", body: "부품이 3D 변위로 인입되며 A/B/C(U5)에서 A'/B'/C'(U6)까지 점선 화살표가 연장됩니다." },
-      { badge: "STEP 8", heading: "8. 구조광 교대점멸 위상천이 스캔 (3회)", body: "프로젝터 사각뿔과 카메라 사각뿔대가 0.45s 주기로 3회 교대 점멸하며 스캔합니다." },
-      { badge: "STEP 9", heading: "9. ICP 정합 수렴 & A'-B'-C'(U6) 확정", body: "측정 점군이 ICP 정합 수렴하며 [R:T] 행렬 및 U6 보정 경로가 확정됩니다." },
-      { badge: "STEP 10", heading: "10. 6자유도 보정 주행 (실링 & 대기 복귀)", body: "대기 위치에서 출발해 A'➔B'➔C' 실링 도포 후 U6 +Z'(+0.8m) 상승을 거쳐 대기 위치로 복귀합니다." },
-      { badge: "STEP 11", heading: "11. 작업 완료 및 안전 홈 원점 복귀", body: "대기 위치에서 홈으로 안전 복귀하며 꺾인 3차원 보라색 실링 비드는 완제품으로 보존됩니다." }
+      { badge: "STEP 5", heading: "5. A(U5) → B(U5) → C(U5) 선형 검증", body: "대기 위치에서 출발해 A→B→C(50cm 사선 상승) 검증 주행 후 대기 위치로 복귀합니다." },
+      { badge: "STEP 6", heading: "6. 부품 변위 인입 (3점 변위 화살표)", body: "부품이 3D 변위로 인입되며 A/B/C(U5)에서 A'/B'/C'(U6)까지 점선 화살표가 연장됩니다." },
+      { badge: "STEP 7", heading: "7. AITZ 3DU 구조광 3D 스캔", body: "듀얼 점선 가이드와 유효 측정 볼륨이 활성화되며 작업물 3D 점군을 스캔합니다." },
+      { badge: "STEP 8", heading: "8. ICP 정합 수렴 & A'-B'-C'(U6) 확정", body: "측정 점군이 ICP 정합 수렴하며 [R:T] 행렬 및 U6 보정 경로가 확정됩니다." },
+      { badge: "STEP 9", heading: "9. 6자유도 보정 주행 (실링 & 대기 복귀)", body: "대기 위치에서 출발해 A'➔B'➔C' 실링 도포 후 U6 +Z'(+0.8m) 상승을 거쳐 대기 위치로 복귀합니다." },
+      { badge: "STEP 10", heading: "10. 작업 완료 및 안전 홈 원점 복귀", body: "대기 위치에서 홈으로 안전 복귀하며 꺾인 3차원 보라색 실링 비드는 완제품으로 보존됩니다." }
     ];
 
     let currentStep = 0, isAutoPlaying = false, autoPlayTimeoutId = null, animProgress = 0, isAnimating = false;
@@ -450,15 +449,15 @@
     const ROBOT_DH = { d1: 1.50, a1: 0.35, L2: 4.20, L3: 3.80, toolX: 0.24, toolY: 0.56 };
 
     // Point A, B, C 인스턴스
-    let masterPointA, masterPointB, masterPointC, masterSealingLine;
-    let sheetPointA, sheetPointB, sheetPointC, sheetSealingLine;
+    let masterPointA, masterPointB, masterPointC, masterSealingLine, masterBlockMesh, masterBlockEdges;
+    let sheetPointA, sheetPointB, sheetPointC, sheetSealingLine, sheetBlockMesh, sheetBlockEdges;
     let dispGroupA, dispGroupB, dispGroupC;
     let lockOnBeam, standMesh, standEdge;
 
-    // 구조광 광학계 Frustum 인스턴스 (라인 레이저 완전 제거)
-    let scannerGroup, projectorFrustumMesh, cameraFrustumMesh, cameraFlashMesh;
-    let projectorEdges, cameraEdges;
-    const SCANNER_HEIGHT_Y = 3.15;
+    // 구조광 광학계 Frustum 인스턴스 (fov_mo.html 스타일 절곡 교집합 Frustum + 점선 가이드 + SCANNING 박스)
+    let scannerGroup, scanVisualGroup, projGuideLines, camGuideLines, centerAxisLine, scanValidVolumeMesh, scanValidVolumeEdges, scanSweepPlaneMesh, scanningBadgeSprite, cameraFlashMesh;
+    let fringeTexture = null;
+    const SCANNER_HEIGHT_Y = 3.85;
 
     let uf5AxesGroup, uf5OrgLabel, uf5OrgMesh, uf6DashedAxesGroup, uf6SolidAxesGroup;
     let sheetMeshRef, sheetEdgeLinesRef, sheetBadgeSprite, orgPrimeSprite, sheetPointASprite, sheetPointBSprite, sheetPointCSprite;
@@ -472,7 +471,7 @@
     // PC V9.2 파라미터 동기화 (Point C 오프셋 포함)
     const ufParams = {
       uf5_x: 4.0, uf5_y: 2.5, uf5_z: 1.5, uf5_rz: 0,
-      pta_x: 0.8, pta_y: 0.4, pta_z: 0.0, pt_len: 1.6, pt_ang: 30, ptb_x: 2.19, ptb_y: 1.20, ptb_z: 0.0,
+      pta_x: 0.8, pta_y: 0.4, pta_z: 0.2, pt_len: 1.6, pt_ang: 30, ptb_x: 2.19, ptb_y: 1.20, ptb_z: 0.2,
       ptc_x_offset: 0.30,
       ptc_z_offset: 0.40,
       dx: 0.00, dy: 0.00, dz: 0.00, rx: 0, ry: 0, rz: 0
@@ -612,17 +611,27 @@
       });
     }
 
+    function updateWorkpieceBlockMesh(mesh, edges, pA, pB, pC) {
+      if (!mesh || !edges) return;
+      const newGeo = buildWorkpieceBlockGeometry(pA, pB, pC);
+      mesh.geometry.dispose(); mesh.geometry = newGeo;
+      edges.geometry.dispose(); edges.geometry = new THREE.EdgesGeometry(newGeo, 24);
+      if (edges.computeLineDistances) edges.computeLineDistances();
+    }
+
     function refreshAllPointGeometries() {
       const ptaVec = getPointALocalVector(), ptbVec = getPointBLocalVector(), ptcVec = getPointCLocalVector();
       if (masterPointA) masterPointA.position.copy(ptaVec);
       if (masterPointB) masterPointB.position.copy(ptbVec);
       if (masterPointC) masterPointC.position.copy(ptcVec);
       if (masterSealingLine) update3DSealingLineGeometry(masterSealingLine, ptaVec, ptbVec, ptcVec, 1.0);
+      updateWorkpieceBlockMesh(masterBlockMesh, masterBlockEdges, ptaVec, ptbVec, ptcVec);
 
       if (sheetPointA) sheetPointA.position.copy(ptaVec);
       if (sheetPointB) sheetPointB.position.copy(ptbVec);
       if (sheetPointC) sheetPointC.position.copy(ptcVec);
       if (sheetSealingLine) update3DSealingLineGeometry(sheetSealingLine, ptaVec, ptbVec, ptcVec, 1.0);
+      updateWorkpieceBlockMesh(sheetBlockMesh, sheetBlockEdges, ptaVec, ptbVec, ptcVec);
 
       if (errorCompareLineMesh) {
         errorCompareLineMesh.geometry.setFromPoints([ptaVec, ptbVec, ptcVec]);
@@ -906,7 +915,7 @@
     }
 
     function recordMoveMotionTrails(pos, mode) {
-      if (currentStep !== 4 && currentStep !== 5) return;
+      if (currentStep !== 4) return;
       if (mode === 'P') {
         movePPoints.push(pos.clone());
         if (movePPoints.length >= 2) {
@@ -1023,10 +1032,75 @@
       masterPointC.add(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.03, 16), new THREE.MeshBasicMaterial({ color: 0x4338ca, transparent: true, opacity: 1.0 })));
       const pLabelC = createTextSprite("C(U5)", "#3730a3", 24, "#ffffff"); pLabelC.position.set(-0.26, 0.24, 0.10); masterPointC.add(pLabelC); masterGroup.add(masterPointC);
 
-      // A-B-C 3차원 입체 실링 선
+      // A-B-C 3차원 입체 실링 선 + 자동차 곡면 부품 (UF5 마스터 잔상)
       masterSealingLine = create3DSealingTubeMesh(0x64748b, 0.022);
-      masterGroup.add(masterSealingLine); scene.add(masterGroup);
+      masterGroup.add(masterSealingLine);
+      const mBlockGeo = buildWorkpieceBlockGeometry(getPointALocalVector(), getPointBLocalVector(), getPointCLocalVector());
+      masterBlockMesh = new THREE.Mesh(mBlockGeo, new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false }));
+      masterBlockEdges = new THREE.LineSegments(new THREE.EdgesGeometry(mBlockGeo, 24), new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 0.12, gapSize: 0.08, transparent: true, opacity: 0.32 }));
+      masterBlockEdges.computeLineDistances();
+      masterGroup.add(masterBlockMesh); masterGroup.add(masterBlockEdges);
+      scene.add(masterGroup);
       buildIndustrial3DScanner();
+    }
+
+    function buildWorkpieceBlockGeometry(pA, pB, pC) {
+      const abPlanar = new THREE.Vector3(pB.x - pA.x, 0, pB.z - pA.z);
+      if (abPlanar.lengthSq() < 1e-6) abPlanar.set(1, 0, 0);
+      abPlanar.normalize();
+      let backDir = new THREE.Vector3(-abPlanar.z, 0, abPlanar.x);
+      if (backDir.z > 0) backDir.negate();
+
+      const minH = 0.02;
+      const tA = new THREE.Vector3(pA.x, Math.max(minH, pA.y), pA.z);
+      const tB = new THREE.Vector3(pB.x, Math.max(minH, pB.y), pB.z);
+      const tC = new THREE.Vector3(pC.x, Math.max(minH, pC.y), pC.z);
+
+      const spinePts = [];
+      const segAB = 8, segBC = 6;
+      for (let i = 0; i < segAB; i++) spinePts.push(new THREE.Vector3().lerpVectors(tA, tB, i / segAB));
+      for (let i = 0; i <= segBC; i++) spinePts.push(new THREE.Vector3().lerpVectors(tB, tC, i / segBC));
+
+      const CURVE_SEGS = 7, WIDTH = 0.56, grid = [];
+      for (let i = 0; i < spinePts.length; i++) {
+        const sp = spinePts[i], row = [];
+        const tLen = i / (spinePts.length - 1);
+        const edgeArch = 0.88 + 0.12 * Math.sin(tLen * Math.PI);
+        for (let j = 0; j <= CURVE_SEGS; j++) {
+          const u = j / CURVE_SEGS;
+          const offsetDist = Math.sin(u * Math.PI * 0.5) * WIDTH * edgeArch;
+          const yVal = sp.y * Math.cos(u * Math.PI * 0.5);
+          row.push(new THREE.Vector3(sp.x + backDir.x * offsetDist, Math.max(0, yVal), sp.z + backDir.z * offsetDist));
+        }
+        grid.push(row);
+      }
+
+      const verts = [];
+      const addTri = (a, b, c) => verts.push(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z);
+      const addQuad = (p0, p1, p2, p3) => { addTri(p0, p1, p2); addTri(p0, p2, p3); };
+      for (let i = 0; i < grid.length - 1; i++) {
+        for (let j = 0; j < CURVE_SEGS; j++) addQuad(grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]);
+      }
+      for (let i = 0; i < grid.length - 1; i++) {
+        const top0 = grid[i][0], top1 = grid[i + 1][0];
+        addQuad(new THREE.Vector3(top0.x, 0, top0.z), new THREE.Vector3(top1.x, 0, top1.z), top1, top0);
+      }
+      for (let i = 0; i < grid.length - 1; i++) {
+        addQuad(grid[i][CURVE_SEGS], grid[i + 1][CURVE_SEGS], new THREE.Vector3(grid[i + 1][0].x, 0, grid[i + 1][0].z), new THREE.Vector3(grid[i][0].x, 0, grid[i][0].z));
+      }
+      const capFan = (row, reverse) => {
+        const origin = new THREE.Vector3(row[0].x, 0, row[0].z);
+        for (let j = 0; j < CURVE_SEGS; j++) {
+          if (reverse) addTri(origin, row[j + 1], row[j]);
+          else addTri(origin, row[j], row[j + 1]);
+        }
+      };
+      capFan(grid[0], true); capFan(grid[grid.length - 1], false);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      geo.computeVertexNormals();
+      return geo;
     }
 
     function updateMasterStandHeight() {
@@ -1042,7 +1116,25 @@
       return new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.20), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, side: THREE.DoubleSide }));
     }
 
-    /* [V3.0] 라인 레이저 제거 및 사각뿔(프로젝터) / 유효심도 사각뿔대(에어리어 카메라) Frustum 빌더 */
+    function createFringePatternTexture() {
+      const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(512, 512);
+      const data = imgData.data;
+      for (let y = 0; y < 512; y++) {
+        for (let x = 0; x < 512; x++) {
+          const idx = (y * 512 + x) * 4;
+          const val = Math.floor((Math.sin(x * 0.12) + 1.0) * 127.5);
+          data[idx] = val; data[idx + 1] = val; data[idx + 2] = val; data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    /* [V3.0] fov_mo.html 스타일 절곡 교집합 Frustum + 점선 가이드 + SCANNING 박스 */
     function buildIndustrial3DScanner() {
       scannerGroup = new THREE.Group();
       const SCALE_75 = 0.75;
@@ -1078,32 +1170,87 @@
       const scannerTag = createTextSprite("📷 AITZ 3DU[3DM] (구조광)", "#0f172a", 24, "#ffffff");
       scannerTag.scale.set(1.60, 0.44, 1); scannerTag.position.set(0, hTop * SCALE_75 + 0.15, 0); scannerGroup.add(scannerTag);
 
-      const scaledLensX = 0.48 * SCALE_75, scaledBotY = (hBot - 0.06) * SCALE_75, beamHeight = SCANNER_HEIGHT_Y + 0.85;
+      fringeTexture = createFringePatternTexture();
+      const scaledLensX = 0.48 * SCALE_75, scaledBotY = (hBot - 0.06) * SCALE_75;
+      const farY = -(SCANNER_HEIGHT_Y + 1.40);
+      const nearY = scaledBotY - 1.35;
+      const centerY = scaledBotY - 2.85;
 
-      // 1. 프로젝터 투사광 Frustum (꼭짓점 사각뿔)
-      const projGeo = new THREE.CylinderGeometry(0.03, 2.60, beamHeight, 4, 1, true);
-      projGeo.rotateY(Math.PI / 4);
-      projectorFrustumMesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({
-        color: 0x60a5fa, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false
-      }));
-      projectorFrustumMesh.position.set(-scaledLensX, -beamHeight / 2 + scaledBotY, 0);
-      scannerGroup.add(projectorFrustumMesh);
+      const halfB = scaledLensX, tanX = 0.55, tanZ = 0.40;
+      const depthAt = (yVal) => Math.max(0.1, scaledBotY - yVal);
+      const centerDepth = depthAt(centerY);
+      const calcPlane = (yVal) => {
+        const d = depthAt(yVal);
+        const camCx = halfB * (1 - d / centerDepth);
+        const projCx = -halfB * (1 - d / centerDepth);
+        const hw = d * tanX, hd = d * tanZ;
+        const left = Math.max(camCx - hw, projCx - hw);
+        const right = Math.min(camCx + hw, projCx + hw);
+        return { y: yVal, left, right, w: Math.max(0.05, right - left), hd, camLeft: camCx - hw, camRight: camCx + hw, projLeft: projCx - hw, projRight: projCx + hw };
+      };
+      const nearDim = calcPlane(nearY), centerDim = calcPlane(centerY), farDim = calcPlane(farY);
+      const getCorners = (dim) => [
+        new THREE.Vector3(dim.left, dim.y, -dim.hd), new THREE.Vector3(dim.right, dim.y, -dim.hd),
+        new THREE.Vector3(dim.right, dim.y, dim.hd), new THREE.Vector3(dim.left, dim.y, dim.hd)
+      ];
+      const cNear = getCorners(nearDim), cCenter = getCorners(centerDim), cFar = getCorners(farDim);
 
-      projectorEdges = new THREE.LineSegments(new THREE.EdgesGeometry(projGeo), new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.0 }));
-      projectorFrustumMesh.add(projectorEdges);
+      scanVisualGroup = new THREE.Group();
+      scanVisualGroup.visible = false;
+      scannerGroup.add(scanVisualGroup);
 
-      // 2. 에어리어 카메라 FOV Frustum (유효 심도 DOF 하부 50% 사각뿔대)
-      const dofHeight = beamHeight * 0.50;
-      const camGeo = new THREE.CylinderGeometry(1.30, 2.60, dofHeight, 4, 1, true);
-      camGeo.rotateY(Math.PI / 4);
-      cameraFrustumMesh = new THREE.Mesh(camGeo, new THREE.MeshBasicMaterial({
-        color: 0x06b6d4, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false
-      }));
-      cameraFrustumMesh.position.set(scaledLensX, -beamHeight + (dofHeight / 2) + scaledBotY, 0);
-      scannerGroup.add(cameraFrustumMesh);
+      const pProjOrigin = new THREE.Vector3(-halfB, scaledBotY, 0);
+      const pCamOrigin = new THREE.Vector3(halfB, scaledBotY, 0);
+      const projPts = [], camPts = [];
+      [[farDim.projLeft, -farDim.hd], [farDim.projRight, -farDim.hd], [farDim.projRight, farDim.hd], [farDim.projLeft, farDim.hd]].forEach(([gx, gz]) => projPts.push(pProjOrigin, new THREE.Vector3(gx, farY, gz)));
+      [[farDim.camLeft, -farDim.hd], [farDim.camRight, -farDim.hd], [farDim.camRight, farDim.hd], [farDim.camLeft, farDim.hd]].forEach(([gx, gz]) => camPts.push(pCamOrigin, new THREE.Vector3(gx, farY, gz)));
 
-      cameraEdges = new THREE.LineSegments(new THREE.EdgesGeometry(camGeo), new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.0 }));
-      cameraFrustumMesh.add(cameraEdges);
+      projGuideLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(projPts), new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.45 }));
+      projGuideLines.computeLineDistances(); scanVisualGroup.add(projGuideLines);
+
+      camGuideLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(camPts), new THREE.LineDashedMaterial({ color: 0x0ea5e9, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.42 }));
+      camGuideLines.computeLineDistances(); scanVisualGroup.add(camGuideLines);
+
+      centerAxisLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, scaledBotY, 0), new THREE.Vector3(0, farY, 0)]), new THREE.LineDashedMaterial({ color: 0xf59e0b, dashSize: 0.14, gapSize: 0.10, transparent: true, opacity: 0.72 }));
+      centerAxisLine.computeLineDistances(); scanVisualGroup.add(centerAxisLine);
+
+      const volVerts = [];
+      const addQuad = (a, b, c, d) => { volVerts.push(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z); volVerts.push(a.x,a.y,a.z, c.x,c.y,c.z, d.x,d.y,d.z); };
+      for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        addQuad(cNear[i], cNear[next], cCenter[next], cCenter[i]);
+        addQuad(cCenter[i], cCenter[next], cFar[next], cFar[i]);
+      }
+      addQuad(cNear[0], cNear[1], cNear[2], cNear[3]); addQuad(cFar[0], cFar[1], cFar[2], cFar[3]);
+
+      const volGeo = new THREE.BufferGeometry();
+      volGeo.setAttribute('position', new THREE.Float32BufferAttribute(volVerts, 3));
+      volGeo.computeVertexNormals();
+      scanValidVolumeMesh = new THREE.Mesh(volGeo, new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
+      scanVisualGroup.add(scanValidVolumeMesh);
+
+      const edgePts = [];
+      for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        edgePts.push(cNear[i], cNear[next], cCenter[i], cCenter[next], cFar[i], cFar[next], cNear[i], cCenter[i], cCenter[i], cFar[i]);
+      }
+      scanValidVolumeEdges = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edgePts), new THREE.LineDashedMaterial({ color: 0x475569, dashSize: 0.13, gapSize: 0.08, transparent: true, opacity: 0.80 }));
+      scanValidVolumeEdges.computeLineDistances(); scanVisualGroup.add(scanValidVolumeEdges);
+
+      scanSweepPlaneMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: fringeTexture, color: 0xffffff, transparent: true, opacity: 0.40, side: THREE.DoubleSide, depthWrite: false }));
+      scanSweepPlaneMesh.rotation.x = -Math.PI / 2;
+      scanSweepPlaneMesh.userData = { nearDim, centerDim, farDim };
+      scanVisualGroup.add(scanSweepPlaneMesh);
+
+      const scanCanvas = document.createElement('canvas'); scanCanvas.width = 280; scanCanvas.height = 84;
+      const sCtx = scanCanvas.getContext('2d');
+      sCtx.fillStyle = 'rgba(74, 222, 128, 0.90)'; sCtx.strokeStyle = '#16a34a'; sCtx.lineWidth = 4;
+      sCtx.beginPath(); sCtx.roundRect(6, 6, 268, 72, 16); sCtx.fill(); sCtx.stroke();
+      sCtx.font = "900 32px 'Pretendard', sans-serif"; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+      sCtx.fillStyle = '#ffffff'; sCtx.fillText('SCANNING...', 140, 43);
+      scanningBadgeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(scanCanvas), depthTest: false, transparent: true }));
+      scanningBadgeSprite.scale.set(1.25, 0.38, 1); scanningBadgeSprite.position.set(1.38, 0.0, 0.0); scanningBadgeSprite.renderOrder = 1001;
+      scanVisualGroup.add(scanningBadgeSprite);
 
       scannerGroup.position.copy(masterOrigin).add(new THREE.Vector3(1.2, SCANNER_HEIGHT_Y, -0.6));
       scene.add(scannerGroup);
@@ -1114,14 +1261,14 @@
       const sW = 3.6, sH = 0.012, sD = 3.0;
       const sheetGeo = new THREE.BoxGeometry(sW, sH, sD); sheetGeo.translate(1.2, -sH / 2, -0.6);
       
-      sheetMeshRef = new THREE.Mesh(sheetGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.10, depthWrite: false })); 
+      sheetMeshRef = new THREE.Mesh(sheetGeo, new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.08, depthWrite: false })); 
       sheetGroup.add(sheetMeshRef);
       
-      sheetEdgeLinesRef = new THREE.LineSegments(new THREE.EdgesGeometry(sheetGeo), new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.22 }));
+      sheetEdgeLinesRef = new THREE.LineSegments(new THREE.EdgesGeometry(sheetGeo), new THREE.LineBasicMaterial({ color: 0x0f766e, transparent: true, opacity: 0.28 }));
       sheetEdgeLinesRef.position.copy(sheetMeshRef.position); 
       sheetGroup.add(sheetEdgeLinesRef);
 
-      sheetBadgeSprite = createTextSprite("🗂️ UF6_Work", "#0369a1", 26, "#ffffff"); 
+      sheetBadgeSprite = createTextSprite("🗂️ UF6_Work", "#0f766e", 26, "#ffffff"); 
       sheetBadgeSprite.position.set(1.2, 0.24, -2.1); 
       sheetGroup.add(sheetBadgeSprite);
 
@@ -1151,9 +1298,13 @@
       sheetPointCSprite = createTextSprite("C'(U6)", "#3730a3", 26, "#ffffff"); sheetPointCSprite.position.set(0.26, 0.44, -0.10); sheetPointC.add(sheetPointCSprite);
       sheetGroup.add(sheetPointC);
 
-      // A'-B'-C' 3차원 입체 실링 선
+      // A'-B'-C' 3차원 입체 실링 선 + 자동차 메탈 곡면 부품 (UF6 변위 동반)
       sheetSealingLine = create3DSealingTubeMesh(0xea580c, 0.026);
-      sheetGroup.add(sheetSealingLine); 
+      sheetGroup.add(sheetSealingLine);
+      const sBlockGeo = buildWorkpieceBlockGeometry(getPointALocalVector(), getPointBLocalVector(), getPointCLocalVector());
+      sheetBlockMesh = new THREE.Mesh(sBlockGeo, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.72, roughness: 0.28, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false }));
+      sheetBlockEdges = new THREE.LineSegments(new THREE.EdgesGeometry(sBlockGeo, 24), new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 }));
+      sheetGroup.add(sheetBlockMesh); sheetGroup.add(sheetBlockEdges);
 
       const errGeo = new THREE.BufferGeometry().setFromPoints([getPointALocalVector(), getPointBLocalVector(), getPointCLocalVector()]);
       errorCompareLineMesh = new THREE.Line(errGeo, new THREE.LineDashedMaterial({ color: 0xe11d48, dashSize: 0.12, gapSize: 0.06, linewidth: 2, transparent: true, opacity: 0 }));
@@ -1264,14 +1415,14 @@
     function initTrajectoryTrail() { resetTrajectoryTrail(); resetMoveMotionTrails(); }
 
     function recordTrajectoryPoint(newPos) {
-      if (!showTrail || (currentStep !== 5 && currentStep !== 9)) return;
+      if (!showTrail || (currentStep !== 4 && currentStep !== 8)) return;
       if (trajectoryPoints.length > 0 && trajectoryPoints[trajectoryPoints.length - 1].distanceTo(newPos) < 0.02) return;
       trajectoryPoints.push(newPos.clone());
       if (trajectoryPoints.length > MAX_TRAIL_POINTS) trajectoryPoints.shift();
 
       if (trajectoryPoints.length >= 2) {
         const curve = new THREE.CatmullRomCurve3(trajectoryPoints, false, 'catmullrom', 0.15);
-        const isCompStep = (currentStep === 9);
+        const isCompStep = (currentStep === 8);
         const radius = isCompStep ? 0.044 : 0.020;
         const tubeGeom = new THREE.TubeGeometry(curve, trajectoryPoints.length * 2, radius, 10, false);
         const mainColor = isCompStep ? 0x7c3aed : 0x10b981;
@@ -1314,7 +1465,7 @@
       demoModeType = type;
       setMasterRotation(0);
 
-      ufParams.pta_x = 0.8; ufParams.pta_y = 0.4; ufParams.pta_z = 0.0;
+      ufParams.pta_x = 0.8; ufParams.pta_y = 0.4; ufParams.pta_z = 0.2;
       ufParams.pt_len = 1.6; ufParams.pt_ang = 30;
       ufParams.ptb_x = 2.19; ufParams.ptb_y = 1.20; ufParams.ptb_z = 0.4;
 
@@ -1383,13 +1534,17 @@
       if (masterPointA) masterPointA.visible = showPoints;
       if (masterPointB) masterPointB.visible = showPoints;
       if (masterPointC) masterPointC.visible = showPoints;
+      if (masterBlockMesh) masterBlockMesh.visible = showPoints;
+      if (masterBlockEdges) masterBlockEdges.visible = showPoints;
       if (sheetPointA) sheetPointA.visible = showPoints;
       if (sheetPointB) sheetPointB.visible = showPoints;
       if (sheetPointC) sheetPointC.visible = showPoints;
+      if (sheetBlockMesh) sheetBlockMesh.visible = showPoints;
+      if (sheetBlockEdges) sheetBlockEdges.visible = showPoints;
 
       if (masterSealingLine && sheetSealingLine) {
-        if (currentStep < 3 || currentStep === 4) { masterSealingLine.visible = false; sheetSealingLine.visible = false; }
-        else if (currentStep === 5) {
+        if (currentStep < 3) { masterSealingLine.visible = false; sheetSealingLine.visible = false; }
+        else if (currentStep === 4) {
           const lp = (t <= 0.25) ? 0.0 : THREE.MathUtils.clamp((t - 0.25) / (0.82 - 0.25), 0.0, 1.0);
           masterSealingLine.visible = (lp > 0.01); sheetSealingLine.visible = (lp > 0.01);
           update3DSealingLineGeometry(masterSealingLine, ptaLocal, ptbLocal, ptcLocal, lp);
@@ -1402,7 +1557,7 @@
       }
 
       sheetGroup.visible = (currentStep >= 2);
-      if (currentStep >= 8) {
+      if (currentStep >= 7) {
         setGroupOpacity(uf5AxesGroup, 0.4);
         if (uf5OrgMesh) { uf5OrgMesh.material.transparent = true; uf5OrgMesh.material.opacity = 0.4; }
         if (uf5OrgLabel) uf5OrgLabel.material.opacity = 0.4;
@@ -1419,11 +1574,11 @@
       if (sheetBadgeSprite) sheetBadgeSprite.visible = (currentStep === 2);
 
       if (sheetMeshRef) {
-        sheetMeshRef.material.opacity = currentStep >= 8 ? THREE.MathUtils.lerp(0.10, 0.20, t) : 0.10;
-        if (sheetEdgeLinesRef) sheetEdgeLinesRef.material.opacity = currentStep >= 8 ? THREE.MathUtils.lerp(0.22, 0.45, t) : 0.22;
+        sheetMeshRef.material.opacity = currentStep >= 7 ? THREE.MathUtils.lerp(0.08, 0.14, t) : 0.08;
+        if (sheetEdgeLinesRef) sheetEdgeLinesRef.material.opacity = currentStep >= 7 ? THREE.MathUtils.lerp(0.28, 0.48, t) : 0.28;
       }
 
-      if (currentStep <= 5) {
+      if (currentStep <= 4) {
         sheetGroup.position.copy(masterOrigin); sheetGroup.rotation.set(0, masterRadY, 0);
         uf6DashedAxesGroup.visible = true; uf6SolidAxesGroup.visible = false;
         const dOp = (currentStep === 2) ? 0.65 : 0.95;
@@ -1433,48 +1588,59 @@
         if (sheetPointBSprite) sheetPointBSprite.material.opacity = (currentStep === 2) ? 0.65 : 1.0;
         if (sheetPointCSprite) sheetPointCSprite.material.opacity = (currentStep === 2) ? 0.65 : 1.0;
         if (sheetSealingLine) sheetSealingLine.material.opacity = dOp;
-      } else if (currentStep === 6) {
+      } else if (currentStep === 5) {
         sheetGroup.position.lerpVectors(masterOrigin, masterOrigin.clone().add(dynamicSheetShift.pos), t);
         sheetGroup.quaternion.copy(getUF6WorldQuaternion(t));
         uf6DashedAxesGroup.visible = true; uf6SolidAxesGroup.visible = false;
         setGroupOpacity(uf6DashedAxesGroup, THREE.MathUtils.lerp(0.95, 0.30, t));
-      } else if (currentStep === 7) {
+      } else if (currentStep === 6) {
         sheetGroup.position.copy(masterOrigin).add(dynamicSheetShift.pos);
         sheetGroup.quaternion.copy(getUF6WorldQuaternion(1.0));
         uf6DashedAxesGroup.visible = true; uf6SolidAxesGroup.visible = false;
         setGroupOpacity(uf6DashedAxesGroup, 0.30);
-      } else if (currentStep >= 8) {
+      } else if (currentStep >= 7) {
         sheetGroup.position.copy(masterOrigin).add(dynamicSheetShift.pos);
         sheetGroup.quaternion.copy(getUF6WorldQuaternion(1.0));
         uf6DashedAxesGroup.visible = false; uf6SolidAxesGroup.visible = true;
         setGroupOpacity(uf6SolidAxesGroup, 1.0);
       }
 
-      /* 교대 점멸 위상 천이(Phase Shifting) 동기 시퀀스 (Step 8 / 총 2700ms 동안 3사이클, T=0.9s) */
-      if (projectorFrustumMesh && cameraFrustumMesh && cameraFlashMesh) {
-        if (currentStep === 7) {
-          const totalCycles = 3.0;
-          const phaseProgress = (t * totalCycles) % 1.0;
-          const isProjectorPhase = (phaseProgress < 0.50);
+      /* 3DU 절곡 교집합 Frustum + 점선 외곽선 + 1회 Near->Far 흑백 웨이브 + 녹색 SCANNING 박스 */
+      if (scanVisualGroup && cameraFlashMesh) {
+        if (currentStep === 6) {
+          scanVisualGroup.visible = true;
+          const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI * 2.0);
+          if (scanValidVolumeMesh) scanValidVolumeMesh.material.opacity = 0.11 + 0.04 * pulse;
+          if (scanValidVolumeEdges) scanValidVolumeEdges.material.opacity = 0.78;
+          if (projGuideLines) projGuideLines.material.opacity = 0.45;
+          if (camGuideLines) camGuideLines.material.opacity = 0.42;
+          if (centerAxisLine) centerAxisLine.material.opacity = 0.72;
+          if (scanningBadgeSprite) scanningBadgeSprite.visible = isAnimating;
+          cameraFlashMesh.material.opacity = isAnimating ? (0.30 + 0.30 * pulse) : 0.0;
 
-          if (isProjectorPhase) {
-            projectorFrustumMesh.material.opacity = 0.55;
-            if (projectorEdges) projectorEdges.material.opacity = 0.85;
-            cameraFrustumMesh.material.opacity = 0.0;
-            if (cameraEdges) cameraEdges.material.opacity = 0.0;
-            cameraFlashMesh.material.opacity = 0.0;
-          } else {
-            projectorFrustumMesh.material.opacity = 0.0;
-            if (projectorEdges) projectorEdges.material.opacity = 0.0;
-            cameraFrustumMesh.material.opacity = 0.45;
-            if (cameraEdges) cameraEdges.material.opacity = 0.80;
-            cameraFlashMesh.material.opacity = 0.90;
+          if (scanSweepPlaneMesh) {
+            const ud = scanSweepPlaneMesh.userData;
+            const sweepT = THREE.MathUtils.clamp(t, 0.0, 1.0);
+            let curY, curW, curD, curCx;
+            if (sweepT <= 0.5) {
+              const s = sweepT / 0.5;
+              curY = THREE.MathUtils.lerp(ud.nearDim.y, ud.centerDim.y, s);
+              curW = THREE.MathUtils.lerp(ud.nearDim.w, ud.centerDim.w, s);
+              curD = THREE.MathUtils.lerp(ud.nearDim.hd * 2, ud.centerDim.hd * 2, s);
+              curCx = THREE.MathUtils.lerp((ud.nearDim.left + ud.nearDim.right) * 0.5, (ud.centerDim.left + ud.centerDim.right) * 0.5, s);
+            } else {
+              const s = (sweepT - 0.5) / 0.5;
+              curY = THREE.MathUtils.lerp(ud.centerDim.y, ud.farDim.y, s);
+              curW = THREE.MathUtils.lerp(ud.centerDim.w, ud.farDim.w, s);
+              curD = THREE.MathUtils.lerp(ud.centerDim.hd * 2, ud.farDim.hd * 2, s);
+              curCx = THREE.MathUtils.lerp((ud.centerDim.left + ud.centerDim.right) * 0.5, (ud.farDim.left + ud.farDim.right) * 0.5, s);
+            }
+            scanSweepPlaneMesh.position.set(curCx, curY, 0);
+            scanSweepPlaneMesh.scale.set(curW, curD, 1);
+            scanSweepPlaneMesh.material.opacity = isAnimating ? (0.42 * Math.sin(sweepT * Math.PI)) : 0.0;
           }
         } else {
-          projectorFrustumMesh.material.opacity = 0.0;
-          if (projectorEdges) projectorEdges.material.opacity = 0.0;
-          cameraFrustumMesh.material.opacity = 0.0;
-          if (cameraEdges) cameraEdges.material.opacity = 0.0;
+          scanVisualGroup.visible = false;
           cameraFlashMesh.material.opacity = 0.0;
         }
       }
@@ -1487,8 +1653,8 @@
       const sheetPointBWorld = new THREE.Vector3(); sheetPointB.getWorldPosition(sheetPointBWorld);
       const sheetPointCWorld = new THREE.Vector3(); sheetPointC.getWorldPosition(sheetPointCWorld);
 
-      const showDispArrows = (currentStep >= 6 && currentStep <= 9);
-      const arrowProgress = (currentStep === 6) ? t : 1.0;
+      const showDispArrows = (currentStep >= 5 && currentStep <= 8);
+      const arrowProgress = (currentStep === 5) ? t : 1.0;
       updateDisplacementDashedLines(masterPointAWorld, sheetPointAWorld, masterPointBWorld, sheetPointBWorld, masterPointCWorld, sheetPointCWorld, showDispArrows, arrowProgress);
 
       const homePos = baseOriginPos.clone().add(new THREE.Vector3(2.0, 2.8, -0.7));
@@ -1505,7 +1671,7 @@
       const cycleBanner = document.getElementById('cycleCompleteBanner'), bannerBox = document.getElementById('cycleBannerBox'), bannerIcon = document.getElementById('cycleBannerIcon'), bannerSub = document.getElementById('cycleBannerSub'), bannerTitle = document.getElementById('cycleBannerTitle');
       
       if (cycleBanner && bannerBox) {
-        if (currentStep === 10) {
+        if (currentStep === 9) {
           if (isToleranceError) {
             bannerBox.className = "bg-rose-50/95 backdrop-blur-md px-4 py-2 rounded-2xl border-2 border-rose-500 shadow-xl flex items-center gap-2.5";
             bannerIcon.className = "w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-black shrink-0"; bannerIcon.innerText = "✕";
@@ -1527,7 +1693,7 @@
       }
 
       if (errorCompareLineMesh) {
-        errorCompareLineMesh.material.opacity = (currentStep === 9 && !isToleranceError) ? 0.75 : 0.0;
+        errorCompareLineMesh.material.opacity = (currentStep === 8 && !isToleranceError) ? 0.75 : 0.0;
       }
 
       const elTool = document.getElementById('toolCoord');
@@ -1546,60 +1712,12 @@
         if (lockOnBeam) lockOnBeam.material.opacity = 0.0;
         if (elTarget) elTarget.innerText = "A/B/C(U5) 준비";
       } else if (currentStep === 4) {
-        // Step 5: A -> B -> C 3점 연속 티칭 후 Ready 복귀
-        targetQuat.copy(qMasterRadY);
-        if (t <= 0.10) {
-          interpolateMove(readyPos, aboveA_1m, t / 0.10, { mode: 'P_HOP', hopHeight: 0.35 }, targetPos);
-          lockOnBeam.material.opacity = 0; recordMoveMotionTrails(targetPos, 'P');
-          if (elTarget) elTarget.innerText = "A(U5) 상공 진입";
-        } else if (t <= 0.22) {
-          const st = (t - 0.10) / 0.12;
-          interpolateMove(aboveA_1m, masterPointAWorld, st, { mode: 'L' }, targetPos);
-          lockOnBeam.material.opacity = 0.6 * st; recordMoveMotionTrails(targetPos, 'L');
-          if (elTarget) elTarget.innerText = "A(U5) 하강 티칭";
-        } else if (t <= 0.30) {
-          targetPos.copy(masterPointAWorld); lockOnBeam.material.opacity = 1.0;
-          if (elTarget) elTarget.innerText = "📍 A(U5) 티칭 완료";
-        } else if (t <= 0.40) {
-          interpolateMove(masterPointAWorld, aboveB_1m, (t - 0.30) / 0.10, { mode: 'P_HOP', hopHeight: 0.35 }, targetPos);
-          lockOnBeam.material.opacity = 0; recordMoveMotionTrails(targetPos, 'P');
-          if (elTarget) elTarget.innerText = "B(U5) 상공 점프";
-        } else if (t <= 0.52) {
-          const st = (t - 0.40) / 0.12;
-          interpolateMove(aboveB_1m, masterPointBWorld, st, { mode: 'L' }, targetPos);
-          lockOnBeam.material.opacity = 0.6 * st; recordMoveMotionTrails(targetPos, 'L');
-          if (elTarget) elTarget.innerText = "B(U5) 하강 티칭";
-        } else if (t <= 0.60) {
-          targetPos.copy(masterPointBWorld); lockOnBeam.material.opacity = 1.0;
-          if (elTarget) elTarget.innerText = "📍 B(U5) 티칭 완료";
-        } else if (t <= 0.70) {
-          interpolateMove(masterPointBWorld, aboveC_1m, (t - 0.60) / 0.10, { mode: 'P_HOP', hopHeight: 0.35 }, targetPos);
-          lockOnBeam.material.opacity = 0; recordMoveMotionTrails(targetPos, 'P');
-          if (elTarget) elTarget.innerText = "C(U5) 상공 점프";
-        } else if (t <= 0.82) {
-          const st = (t - 0.70) / 0.12;
-          interpolateMove(aboveC_1m, masterPointCWorld, st, { mode: 'L' }, targetPos);
-          lockOnBeam.material.opacity = 0.7 * st; recordMoveMotionTrails(targetPos, 'L');
-          if (elTarget) elTarget.innerText = "C(U5) 하강 티칭";
-        } else if (t <= 0.88) {
-          targetPos.copy(masterPointCWorld); lockOnBeam.material.opacity = 1.0;
-          if (elTarget) elTarget.innerText = "📍 C(U5) 티칭 완료";
-        } else if (t <= 0.94) {
-          interpolateMove(masterPointCWorld, aboveC_1m, (t - 0.88) / 0.06, { mode: 'L' }, targetPos);
-          lockOnBeam.material.opacity = 0; recordMoveMotionTrails(targetPos, 'L');
-          if (elTarget) elTarget.innerText = "C(U5) 상공 상승";
-        } else {
-          interpolateMove(aboveC_1m, readyPos, (t - 0.94) / 0.06, { mode: 'P_HOP', hopHeight: 0.5 }, targetPos);
-          lockOnBeam.material.opacity = 0; recordMoveMotionTrails(targetPos, 'P');
-          if (elTarget) elTarget.innerText = "티칭 완료 (대기 복귀)";
-        }
-      } else if (currentStep === 5) {
-        // Step 6: Ready 출발 -> A -> B -> C 선형 검증 주행 -> Ready 복귀
+        // Step 5: Ready 출발 -> A -> B -> C 선형 검증 주행 -> Ready 복귀
         targetQuat.copy(qMasterRadY);
         if (t <= 0.12) {
           interpolateMove(readyPos, aboveA_1m, t / 0.12, { mode: 'P_HOP', hopHeight: 0.35 }, targetPos);
           lockOnBeam.material.opacity = 0; recordMoveMotionTrails(targetPos, 'P');
-          if (elTarget) elTarget.innerText = "A(U5) 상공 점프";
+          if (elTarget) elTarget.innerText = "A(U5) 상공 접근";
         } else if (t <= 0.25) {
           const st = (t - 0.12) / 0.13;
           interpolateMove(aboveA_1m, masterPointAWorld, st, { mode: 'L' }, targetPos);
@@ -1624,18 +1742,17 @@
           lockOnBeam.material.opacity = 0; recordMoveMotionTrails(targetPos, 'P');
           if (elTarget) elTarget.innerText = "대기 위치 복귀";
         }
-      } else if (currentStep >= 6 && currentStep <= 8) {
+      } else if (currentStep >= 5 && currentStep <= 7) {
         targetPos.copy(readyPos); targetQuat.copy(qMasterRadY); lockOnBeam.material.opacity = 0;
-        if (currentStep === 6) {
+        if (currentStep === 5) {
           if (elTarget) elTarget.innerText = "A/B/C 3점 변위 인입";
-        } else if (currentStep === 7) {
-          const cycleNum = Math.min(3, Math.floor(t * 3) + 1);
-          if (elTarget) elTarget.innerText = `위상천이 스캔 (${cycleNum}/3회)`;
+        } else if (currentStep === 6) {
+          if (elTarget) elTarget.innerText = `3DU 구조광 스캔 (${Math.min(100, Math.round(t * 100))}%)`;
         } else {
           if (elTarget) elTarget.innerText = isToleranceError ? "⚠️ 오차초과 비상복귀" : "ICP 정합 & A'B'C' 확정";
         }
-      } else if (currentStep === 9) {
-        // Step 10: Ready -> A' -> B' -> C' 6자유도 보정 입체 실링 -> UF6 +Z' 0.8m 상승 -> Ready 복귀
+      } else if (currentStep === 8) {
+        // Step 9: Ready -> A' -> B' -> C' 6자유도 보정 입체 실링 -> UF6 +Z' 0.8m 상승 -> Ready 복귀
         const qSheetFull = sheetGroup.quaternion.clone();
         const aboveA_Prime = sheetPointAWorld.clone().add(new THREE.Vector3(0, 0.9, 0).applyQuaternion(qSheetFull));
         const aboveC_Prime = sheetPointCWorld.clone().add(new THREE.Vector3(0, 0.8, 0).applyQuaternion(qSheetFull));
@@ -1679,7 +1796,7 @@
           lockOnBeam.material.opacity = 0;
           if (elTarget) elTarget.innerText = "보정 완료 (대기 복귀)";
         }
-      } else if (currentStep === 10) {
+      } else if (currentStep === 9) {
         const startPos = !isAnimating ? homePos : readyPos;
         interpolateMove(startPos, homePos, t, { mode: 'P_SWING', swingHeight: 1.0, swingOut: 0.8 }, targetPos);
         targetQuat.copy(qMasterRadY);
@@ -1724,16 +1841,15 @@
       let duration = 1000;
       if (currentStep === 0 || currentStep === 1) duration = 500;
       else if (currentStep === 2) duration = 1200;
-      else if (currentStep === 4) duration = 7800; 
-      else if (currentStep === 5) duration = 6000; 
-      else if (currentStep === 9) duration = 6000; 
-      else if (currentStep === 7) duration = 2700; 
-      else if (currentStep === 8) duration = 1800; 
-      else if (currentStep === 10) duration = 2400;
+      else if (currentStep === 4) duration = 6000; 
+      else if (currentStep === 6) duration = 1300; 
+      else if (currentStep === 7) duration = 1800; 
+      else if (currentStep === 8) duration = 6000; 
+      else if (currentStep === 9) duration = 2400;
       
       function stepAnim(now) {
         const linearT = Math.min(1, (now - startTime) / duration);
-        animProgress = (currentStep === 2 || currentStep === 10) ? (1 - Math.pow(1 - linearT, 3)) : linearT;
+        animProgress = (currentStep === 2 || currentStep === 9) ? (1 - Math.pow(1 - linearT, 3)) : linearT;
         applyStepTransforms(animProgress);
         if (linearT < 1) activeStepAnimationId = requestAnimationFrame(stepAnim);
         else { 
@@ -1764,13 +1880,13 @@
         targetCamPos.set(0.4, 7.8, 11.6); 
         targetLookAt.set(-0.8, 1.5, 0.6); 
       } else if (view === 'focus_ab') {
-        if (sheetGroup && masterGroup && currentStep >= 6) {
+        if (sheetGroup && masterGroup && currentStep >= 5) {
           sheetGroup.position.copy(masterOrigin).add(dynamicSheetShift.pos);
           sheetGroup.quaternion.copy(getUF6WorldQuaternion(1.0));
           scene.updateMatrixWorld(true);
         }
         const ptAWorld = new THREE.Vector3(), ptBWorld = new THREE.Vector3(), ptCWorld = new THREE.Vector3();
-        if (currentStep >= 6 && sheetPointA && sheetPointB && sheetPointC) { 
+        if (currentStep >= 5 && sheetPointA && sheetPointB && sheetPointC) { 
           sheetPointA.getWorldPosition(ptAWorld); 
           sheetPointB.getWorldPosition(ptBWorld);
           sheetPointC.getWorldPosition(ptCWorld);
@@ -1809,24 +1925,24 @@
       isAnimating = false; animProgress = 1;
       const tol = checkToleranceStatus();
 
-      if (tol.isOver && (idx === 8 || idx === 9)) {
-        idx = 10;
+      if (tol.isOver && (idx === 7 || idx === 8)) {
+        idx = 9;
       }
 
-      if (!(currentStep === 9 && idx === 10)) {
-        if (idx <= 5 || idx === 0) resetTrajectoryTrail();
+      if (!(currentStep === 8 && idx === 9)) {
+        if (idx <= 4 || idx === 0) resetTrajectoryTrail();
       }
 
-      if (idx === 0 || idx >= 6) {
+      if (idx === 0 || idx >= 5) {
         resetMoveMotionTrails();
       }
       
       currentStep = idx;
-      if (currentStep === 8) runPointCloudICP();
+      if (currentStep === 7) runPointCloudICP();
       updateStepUI();
 
-      if (currentStep === 9 && !isToleranceError) setCameraView('focus_ab');
-      else if (currentStep === 10) setCameraView('iso');
+      if (currentStep === 8 && !isToleranceError) setCameraView('focus_ab');
+      else if (currentStep === 9) setCameraView('iso');
     }
 
     function nextStep() { if (currentStep < stepData.length - 1) goToStep(currentStep + 1); }
@@ -1861,11 +1977,10 @@
       if (autoPlayTimeoutId !== null) clearTimeout(autoPlayTimeoutId);
       let waitTime = 4200;
       if (currentStep === 0 || currentStep === 1 || currentStep === 2) waitTime = 2100;
-      else if (currentStep === 4) waitTime = 8600; 
-      else if (currentStep === 5) waitTime = 6800; 
-      else if (currentStep === 7) waitTime = 3500; 
-      else if (currentStep === 9) waitTime = 6800; 
-      else if (currentStep === 10) waitTime = 3200;
+      else if (currentStep === 4) waitTime = 6800; 
+      else if (currentStep === 6) waitTime = 2100; 
+      else if (currentStep === 8) waitTime = 6800; 
+      else if (currentStep === 9) waitTime = 3200;
 
       const pWrap = document.getElementById('autoPlayProgressWrapper');
       const pBar = document.getElementById('autoPlayProgressBar');
@@ -2062,12 +2177,12 @@
       const rawDist = Math.hypot(ufParams.dx, ufParams.dy, ufParams.dz) + (Math.hypot(ufParams.rx, ufParams.ry, ufParams.rz) * 0.012);
       const rmseEl = document.getElementById('icpRmseVal');
 
-      if (currentStep === 7) {
+      if (currentStep === 6) {
         icpMeasuredGroup.position.copy(shiftVec); icpMeasuredGroup.quaternion.copy(qShifted);
         icpMeasuredPoints.material.opacity = THREE.MathUtils.clamp((t - 0.10) / 0.70, 0.20, 0.95);
         if (rmseEl) { rmseEl.innerText = rawDist.toFixed(3); rmseEl.className = 'text-orange-600 font-extrabold'; }
       } else {
-        const convT = (currentStep === 8) ? (1 - Math.pow(1 - THREE.MathUtils.clamp(t, 0, 1), 3)) : 1.0;
+        const convT = (currentStep === 7) ? (1 - Math.pow(1 - THREE.MathUtils.clamp(t, 0, 1), 3)) : 1.0;
         const rem = 1.0 - convT;
         icpMeasuredGroup.position.copy(shiftVec).multiplyScalar(rem);
         icpMeasuredGroup.quaternion.copy(qShifted).slerp(new THREE.Quaternion(), convT);
@@ -2089,7 +2204,7 @@
         if (rawT >= 1.0) camTransition.active = false;
       }
       if (controls) controls.update();
-      if (isAnimating && currentStep >= 7 && currentStep <= 10) updateICPMiniView(animProgress);
+      if (isAnimating && currentStep >= 6 && currentStep <= 9) updateICPMiniView(animProgress);
       renderer.render(scene, camera);
     }
 
