@@ -614,7 +614,7 @@
       scene.fog = null;
 
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 10, 10000);
-      camera.position.set(1600, 1100, 1400);
+      camera.position.set(180, 960, -3350);
 
       orthoFrontCam = new THREE.OrthographicCamera(-orthoHalfSize, orthoHalfSize, orthoHalfSize, -orthoHalfSize, 10, 8000);
       orthoTopCam   = new THREE.OrthographicCamera(-orthoHalfSize, orthoHalfSize, orthoHalfSize, -orthoHalfSize, 10, 8000);
@@ -632,11 +632,12 @@
       controls.enableDamping = true;
       controls.dampingFactor = 0.05;
       controls.maxPolarAngle = Math.PI / 2 - 0.01;
-      controls.target.set(600, 380, 50);
+      controls.target.set(180, 500, -40);
 
       setupLighting();
       setupCleanFactoryEnvironment();
       setup1p85LongArmYellowRobot();
+      setupRobotControllerAndHarnesses();
       setupAutomotivePartWithWideRange();
       setupOpticalFrustumMesh();
       setupTriangulationVisuals();
@@ -924,6 +925,166 @@
       robotArmGroup.add(baseRing);
 
       scene.add(robotArmGroup);
+    }
+
+    function setupRobotControllerAndHarnesses() {
+      const ctrlGroup = new THREE.Group();
+      // 초기 화면 기준 로봇 오른쪽(로봇과 3면도창 사이 빈 공간), 로봇을 가리지 않는 위치
+      ctrlGroup.position.set(-780, 0, -140);
+      ctrlGroup.rotation.y = Math.PI - 0.18; // 180도 회전하여 앞면이 카메라(-Z) 방향을 바라봄
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.42, metalness: 0.18 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.35 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.75 });
+      const rubberMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75, metalness: 0.1 });
+
+      // 약 25% 축소된 컴팩트 사이즈
+      const W = 405, H = 525, D = 360, wheelH = 50;
+
+      // 1. 캐스터 바퀴 4개
+      [[-155, -130], [155, -130], [-155, 130], [155, 130]].forEach(([wx, wz]) => {
+        const bracket = new THREE.Mesh(new THREE.BoxGeometry(36, 20, 36), metalMat);
+        bracket.position.set(wx, wheelH - 10, wz);
+        ctrlGroup.add(bracket);
+
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 18, 20), rubberMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(wx, 20, wz);
+        wheel.castShadow = true;
+        ctrlGroup.add(wheel);
+      });
+
+      // 2. 제어기 캐비닛 본체
+      const cabinet = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), bodyMat);
+      cabinet.position.set(0, wheelH + H / 2, 0);
+      cabinet.castShadow = true;
+      cabinet.receiveShadow = true;
+      ctrlGroup.add(cabinet);
+
+      const cabEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)),
+        new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.6 })
+      );
+      cabEdge.position.copy(cabinet.position);
+      ctrlGroup.add(cabEdge);
+
+      // 좌측 다크그레이 도어 스트라이프 (Hi5a 스타일)
+      const leftStripe = new THREE.Mesh(new THREE.BoxGeometry(100, H - 8, 10), darkTrimMat);
+      leftStripe.position.set(-W / 2 + 54, wheelH + H / 2, D / 2 + 2);
+      ctrlGroup.add(leftStripe);
+
+      // 메인 전원 로터리 스위치
+      const mainSwBase = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
+      mainSwBase.position.set(-W / 2 + 54, wheelH + H * 0.56, D / 2 + 8);
+      ctrlGroup.add(mainSwBase);
+      const mainSwKnob = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 12, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }));
+      mainSwKnob.rotation.x = Math.PI / 2;
+      mainSwKnob.position.set(-W / 2 + 54, wheelH + H * 0.56, D / 2 + 14);
+      ctrlGroup.add(mainSwKnob);
+
+      // 우측 상단 비상정지(E-STOP) 버튼
+      const estopPlate = new THREE.Mesh(new THREE.BoxGeometry(38, 38, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 }));
+      estopPlate.position.set(W / 2 - 48, wheelH + H * 0.80, D / 2 + 5);
+      ctrlGroup.add(estopPlate);
+      const estopBtn = new THREE.Mesh(new THREE.CylinderGeometry(12, 10, 15, 20), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.25 }));
+      estopBtn.rotation.x = Math.PI / 2;
+      estopBtn.position.set(W / 2 - 48, wheelH + H * 0.80, D / 2 + 12);
+      ctrlGroup.add(estopBtn);
+
+      // 전면 티치 펜던트(Teach Pendant)
+      const tpBody = new THREE.Mesh(new THREE.BoxGeometry(128, 170, 30), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.2 }));
+      tpBody.position.set(22, wheelH + H * 0.65, D / 2 + 17);
+      tpBody.castShadow = true;
+      ctrlGroup.add(tpBody);
+
+      const tpScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(98, 66),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      tpScreen.position.set(22, wheelH + H * 0.71, D / 2 + 33);
+      ctrlGroup.add(tpScreen);
+
+      const tpKeypad = new THREE.Mesh(
+        new THREE.PlaneGeometry(98, 60),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+      );
+      tpKeypad.position.set(22, wheelH + H * 0.58, D / 2 + 33);
+      ctrlGroup.add(tpKeypad);
+
+      // 상단 인양 아이볼트 2개
+      [[-135, -110], [135, 110]].forEach(([ex, ez]) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(14, 4.5, 12, 24), metalMat);
+        ring.position.set(ex, wheelH + H + 14, ez);
+        ctrlGroup.add(ring);
+      });
+
+      // 상단 라벨 배지 (Controller)
+      const lblCanvas = document.createElement('canvas');
+      lblCanvas.width = 320; lblCanvas.height = 72;
+      const lctx = lblCanvas.getContext('2d');
+      lctx.fillStyle = '#0f172a';
+      lctx.beginPath(); lctx.roundRect(4, 4, 312, 64, 12); lctx.fill();
+      lctx.strokeStyle = '#38bdf8'; lctx.lineWidth = 3; lctx.stroke();
+      lctx.font = "900 28px 'Pretendard', sans-serif";
+      lctx.fillStyle = '#f8fafc';
+      lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
+      lctx.fillText('ROBOT CONTROLLER', 160, 36);
+      const lblSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(lblCanvas), transparent: true }));
+      lblSprite.scale.set(280, 62, 1);
+      lblSprite.position.set(0, wheelH + H + 58, 0);
+      ctrlGroup.add(lblSprite);
+
+      scene.add(ctrlGroup);
+
+      // 3. 로봇 베이스 -X 방향(Base_X 반대쪽) 하네스 단자함
+      const termBox = new THREE.Mesh(new THREE.BoxGeometry(95, 80, 165), darkTrimMat);
+      termBox.position.set(-250, 55, 0);
+      termBox.castShadow = true;
+      scene.add(termBox);
+
+      const conn1 = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 30, 16), metalMat);
+      conn1.rotation.z = Math.PI / 2;
+      conn1.position.set(-305, 55, -38);
+      scene.add(conn1);
+
+      const conn2 = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 30, 16), metalMat);
+      conn2.rotation.z = Math.PI / 2;
+      conn2.position.set(-305, 55, 38);
+      scene.add(conn2);
+
+      // 제어기 로봇 측(로컬 -X) 하단 케이블 인입구 월드 좌표 계산
+      ctrlGroup.updateMatrixWorld(true);
+      const ctrlPort1 = new THREE.Vector3(-W / 2 + 10, wheelH + 35, -30).applyMatrix4(ctrlGroup.matrixWorld);
+      const ctrlPort2 = new THREE.Vector3(-W / 2 + 10, wheelH + 35, 35).applyMatrix4(ctrlGroup.matrixWorld);
+
+      // 4. 하네스 케이블 2개 (전원 케이블 & 통신/엔코더 케이블)
+      const buildHarness = (pts, radius, colorHex) => {
+        const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
+        const tubeGeo = new THREE.TubeGeometry(curve, 64, radius, 14, false);
+        const tubeMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.65, metalness: 0.15 });
+        const mesh = new THREE.Mesh(tubeGeo, tubeMat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      };
+
+      // 전원 케이블 (굵은 다크 차콜)
+      buildHarness([
+        new THREE.Vector3(-318, 55, -38),
+        new THREE.Vector3(-420, 20, -25),
+        new THREE.Vector3(-495, 14, 80),
+        new THREE.Vector3(-545, 14, -40),
+        ctrlPort1
+      ], 12, 0x1e293b);
+
+      // 통신/엔코더 케이블 (조금 가는 슬레이트/네이비)
+      buildHarness([
+        new THREE.Vector3(-318, 55, 38),
+        new THREE.Vector3(-440, 18, 65),
+        new THREE.Vector3(-530, 12, 130),
+        new THREE.Vector3(-585, 12, 15),
+        ctrlPort2
+      ], 9.5, 0x334155);
     }
 
     function buildHighDensityDodecahedronGeometry(radius = 150) {
@@ -2002,8 +2163,8 @@
     }
 
     function resetCameraView() {
-      camera.position.set(1600, 1100, 1400);
-      controls.target.set(600, 380, 50);
+      camera.position.set(180, 960, -3350);
+      controls.target.set(180, 500, -40);
       controls.update();
     }
 
