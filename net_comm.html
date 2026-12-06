@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Vision - PLC - Robot 통신 Simulator | V2.5 (Dec.06)</title>
+  <title>3D Vision - PLC - Robot 통신 Simulator | V2.6 (Dec.06)</title>
   <style>
     :root {
       --bg-dark: #0a1117;
@@ -904,7 +904,7 @@
   <!-- 상단 헤더 -->
   <header>
     <div class="title-box">
-      <span class="ver-badge" onclick="cheatAutoVerifyNetworks()" title="V2.5 (Dec.06) — 교육관용 빠른 IP 일치 치트">V2.5 (Dec.06)</span>
+      <span class="ver-badge" onclick="cheatAutoVerifyNetworks()" title="V2.6 (Dec.06) — 교육관용 빠른 IP 일치 치트">V2.6 (Dec.06)</span>
       <span class="title">3D Vision - PLC - Robot 통신 Simulator</span>
     </div>
 
@@ -2760,16 +2760,22 @@
       onModelChange();
       syncIoLeds();
 
+      const scenNow = document.getElementById('sel-scenario').value;
+      window.cycleShiftData = {
+        S0: generateShiftData(scenNow === 'NG_S0'),
+        S1: generateShiftData(scenNow === 'NG_S1')
+      };
+
       isGlassAttached = false;
-      skewedPartPos.set(rackPos.x + 8, 39, rackPos.z - 6);
-      skewedPartRot.set(0, 0.16, 0);
+      skewedPartPos.set(rackPos.x + window.cycleShiftData.S0.dx * 0.65, 39, rackPos.z - window.cycleShiftData.S0.dy * 0.65);
+      skewedPartRot.set(0, window.cycleShiftData.S0.rz * Math.PI / 180 * 2.0, 0);
       targetPartPos.copy(skewedPartPos);
       targetPartRot.copy(skewedPartRot);
       sunroofGroup.position.copy(skewedPartPos);
       sunroofGroup.rotation.copy(skewedPartRot);
 
-      skewedCarPos.set(carMasterPos.x - 14, 0, carMasterPos.z + 15);
-      skewedCarRot.set(0, -0.11, 0);
+      skewedCarPos.set(carMasterPos.x - window.cycleShiftData.S1.dx * 0.7, 0, carMasterPos.z + window.cycleShiftData.S1.dy * 0.7);
+      skewedCarRot.set(0, -window.cycleShiftData.S1.rz * Math.PI / 180 * 1.6, 0);
       carReal.root.visible = isNetworkVerified;
       carReal.root.position.copy(skewedCarPos);
       carReal.root.rotation.copy(skewedCarRot);
@@ -2836,7 +2842,8 @@
         ioState.W14 = 0; ioState.R2 = 0; ioState.DO10 = 0;
         ioState.W2 = 1; ioState.DI11 = 1;
         if (!matrixHistory.S0.valid) {
-          matrixHistory.S0 = { title: '[S0 3DM] 부품 보정 행렬 (T_S0 → U6)', ...generateShiftData(false) };
+          const s0D = (window.cycleShiftData && window.cycleShiftData.S0) ? window.cycleShiftData.S0 : generateShiftData(false);
+          matrixHistory.S0 = { title: '[S0 3DM] 부품 보정 행렬 (T_S0 → U6)', ...s0D };
         }
         selectMatrixView('S0');
       }
@@ -2860,9 +2867,10 @@
         ioState.R3 = 0; ioState.DO14 = 0;
         const isS1Ng = (scen === 'NG_S1');
         if (!matrixHistory.S1.valid) {
+          const s1D = (window.cycleShiftData && window.cycleShiftData.S1) ? window.cycleShiftData.S1 : generateShiftData(isS1Ng);
           matrixHistory.S1 = {
             title: isS1Ng ? '[S1 3DM] 차체 오차 초과 (INSTALL_NG)' : '[S1 3DM] 차체 보정 행렬 (T_S1 → U6)',
-            ...generateShiftData(isS1Ng)
+            ...s1D
           };
         }
         selectMatrixView('S1');
@@ -3024,13 +3032,8 @@
         ioState.W14 = 0; ioState.R2 = 0; ioState.DO10 = 0;
         scannerS0.fovGroup.visible = false;
         const isS0Ng = (scen === 'NG_S0');
-        const shift = generateShiftData(isS0Ng);
-
-        // 3D 부품의 실제 비틀림을 행렬 수치 방향과 동기화
-        skewedPartPos.set(rackPos.x + shift.dx * 0.7, 39, rackPos.z - shift.dy * 0.7);
-        skewedPartRot.set(0, shift.rz * Math.PI / 180 * 2.2, 0);
-        targetPartPos.copy(skewedPartPos);
-        targetPartRot.copy(skewedPartRot);
+        // 스캔 전 이미 놓여 있던 부품의 실제 오차를 그대로 계측 (스캔 후 부품이 이동하지 않음)
+        const shift = (window.cycleShiftData && window.cycleShiftData.S0) ? window.cycleShiftData.S0 : generateShiftData(isS0Ng);
 
         const applyS0ResultToPc = () => {
           if (currentStep !== 6) return;
@@ -3166,13 +3169,8 @@
         ioState.R3 = 0; ioState.DO14 = 0;
         scannerS1.fovGroup.visible = false;
         const isS1Ng = (scen === 'NG_S1');
-        const shift = generateShiftData(isS1Ng);
-
-        // 3D 차체의 실제 비틀림을 행렬 수치 방향과 동기화
-        skewedCarPos.set(carMasterPos.x - shift.dx * 0.75, 0, carMasterPos.z + shift.dy * 0.75);
-        skewedCarRot.set(0, -shift.rz * Math.PI / 180 * 1.8, 0);
-        carReal.root.position.copy(skewedCarPos);
-        carReal.root.rotation.copy(skewedCarRot);
+        // 스캔 전 이미 놓여 있던 차체의 실제 오차를 그대로 계측 (스캔 후 차체가 이동하지 않음)
+        const shift = (window.cycleShiftData && window.cycleShiftData.S1) ? window.cycleShiftData.S1 : generateShiftData(isS1Ng);
 
         const afterPcReceivesS1 = () => {
           if (currentStep !== 10) return;
