@@ -133,26 +133,31 @@
       </div>
 
       <!-- 상단 카메라 뷰 프리셋 & 시각화 토글 옵션 -->
-      <div class="absolute top-2.5 left-[222px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm">
-        <button id="camBtn_iso" onclick="setCameraView('iso')" class="cam-preset-btn active-cam px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">입체(ISO)</button>
-        <button id="camBtn_top" onclick="setCameraView('top')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200" title="평면도: 가로 X, 세로 Y">평면도(Top)</button>
-        <button id="camBtn_front" onclick="setCameraView('front')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200" title="정면도: 가로 X, 수직상하 Z">정면(Front)</button>
-        <button id="camBtn_side" onclick="setCameraView('side')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">측면(Side)</button>
+      <div class="absolute top-2.5 left-[222px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm flex-wrap">
+        <!-- [방안 2] 작업장 뷰(World) vs AbeoSCAN 뷰(Scanner) 전환 토글 -->
+        <button id="btnToggleViewMode" onclick="toggleViewMode()" class="px-2.5 py-1 bg-slate-900 hover:bg-teal-700 text-white rounded-lg transition font-extrabold border border-slate-700 flex items-center gap-1.5 shadow-xs" title="작업장 전체 뷰(World)와 현장 AbeoSCAN 스캐너 기준 뷰(첨부 이미지) 전환">
+          <span id="viewModeIcon">🌐</span><span id="viewModeText">작업장 뷰</span>
+        </button>
+        <div class="h-4 w-[1px] bg-slate-300 mx-0.5"></div>
+        <button id="camBtn_iso" onclick="setCameraView('iso')" class="cam-preset-btn active-cam px-2 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">입체(ISO)</button>
+        <button id="camBtn_top" onclick="setCameraView('top')" class="cam-preset-btn px-2 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200" title="평면도: 가로 X, 세로 Y">평면도</button>
+        <button id="camBtn_front" onclick="setCameraView('front')" class="cam-preset-btn px-2 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200" title="정면도: 가로 X, 수직상하 Z">정면</button>
+        <button id="camBtn_side" onclick="setCameraView('side')" class="cam-preset-btn px-2 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">측면</button>
         
         <!-- 점-대응선(Correspondence Lines) 토글 버튼 -->
-        <button id="btnToggleRays" onclick="toggleCorrespondenceRays()" class="px-2 py-1 bg-purple-100 text-purple-800 rounded-lg transition font-extrabold border border-purple-400 flex items-center gap-1 shadow-2xs" title="기준 스캔 점군(Old) → 변경 스캔 점군(New) 대응선 표시 토글">
-          <span class="w-2 h-2 rounded-full bg-[#8b00ff] inline-block"></span><span>대응선(Rays)</span>
+        <button id="btnToggleRays" onclick="toggleCorrespondenceRays()" class="px-2 py-1 bg-purple-100 text-purple-800 rounded-lg transition font-extrabold border border-purple-400 flex items-center gap-1 shadow-2xs" title="신규 스캔 점군(Red) → 기준 점군(Blue) 대응선 표시 토글">
+          <span class="w-2 h-2 rounded-full bg-[#8b00ff] inline-block"></span><span>대응선</span>
         </button>
 
         <!-- 기준 스캐너 FOV 표시 토글 -->
-        <button id="btnToggleRefFov" onclick="toggleRefFov()" class="px-2 py-1 bg-blue-50 text-blue-800 rounded-lg transition font-extrabold border border-blue-300 flex items-center gap-1 shadow-2xs" title="기존 기준 스캐너(Old)의 FOV 영역 표시 토글">
+        <button id="btnToggleRefFov" onclick="toggleRefFov()" class="px-2 py-1 bg-blue-50 text-blue-800 rounded-lg transition font-extrabold border border-blue-300 flex items-center gap-1 shadow-2xs" title="기존 기준 스캐너(Old)의 공간 FOV 영역 표시 토글">
           <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span><span>기준FOV</span>
         </button>
 
         <!-- 화각(FOV) 슬라이더 -->
-        <div class="flex items-center gap-1.5 border-l border-slate-300 pl-2 ml-0.5 py-0.5">
+        <div class="flex items-center gap-1 border-l border-slate-300 pl-2 ml-0.5 py-0.5">
           <span class="text-[10.5px] font-extrabold text-slate-600 font-mono tracking-tight">FOV:</span>
-          <input id="camFovSlider" type="range" min="30" max="75" step="1" value="45" oninput="setCameraFov(this.value)" class="w-14 h-1.5 bg-slate-200 rounded cursor-pointer">
+          <input id="camFovSlider" type="range" min="30" max="75" step="1" value="45" oninput="setCameraFov(this.value)" class="w-12 h-1.5 bg-slate-200 rounded cursor-pointer">
           <span id="camFovVal" class="text-[11px] font-black text-blue-600 font-mono w-7 text-right">45°</span>
         </div>
       </div>
@@ -227,16 +232,18 @@
           </div>
         </div>
 
-        <!-- 2. 계산된 [R | T] 동차변환행렬 카드 (Old Scanner -> New Scanner 순방향 변환) -->
+        <!-- 2. [방안 3] 계산된 [R | T] 동차변환행렬 카드 (스캐너 변위 T vs Eye 보정행렬 T⁻¹ 전환 지원) -->
         <div class="bg-white/95 backdrop-blur-md p-2 rounded-xl shadow-lg border border-slate-300 text-xs flex flex-col justify-between shrink-0">
           <div class="flex items-center justify-between border-b border-slate-200 pb-1 mb-0.5">
             <div class="flex items-center gap-1 font-black text-slate-900 text-[10.5px] whitespace-nowrap">
-              <span class="text-blue-600">📐</span><span>[R | T] 스캐너 변환행렬</span>
+              <span class="text-blue-600">📐</span><span>[R | T] 변환행렬</span>
             </div>
-            <span id="rtStatusBadge" class="px-1.5 py-0.2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[9px] font-mono font-bold">Old→New</span>
+            <button id="btnToggleMatrixMode" onclick="toggleMatrixDisplayMode()" class="px-1.5 py-0.2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded text-[8.5px] font-mono font-bold transition cursor-pointer" title="스캐너 실제 이동량(Old→New)과 ICP 역변환 보정행렬(Eye Correction) 전환">
+              <span id="rtStatusBadge">Old→New (T)</span>
+            </button>
           </div>
-          <div class="text-[8.5px] font-mono text-slate-500 mb-1 px-0.5 truncate" title="기존 스캐너 원점(P_old)에서 변경된 스캐너 위치(P_new)로의 순방향 변환">
-            P_new = R · P_old + T (순방향)
+          <div id="rtFormulaGuide" class="text-[8.5px] font-mono text-slate-500 mb-1 px-0.5 truncate" title="스캐너 이동량(T)과 Blue(Align)→Red(SetDest) 보정행렬(T⁻¹)은 역행렬 관계">
+            스캐너 이동 T (Blue→Red T⁻¹의 역)
           </div>
 
           <div class="bg-slate-50 p-1 rounded-lg border border-slate-200">
@@ -432,17 +439,24 @@
             </div>
             <div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded border border-slate-200">
               <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-xs bg-[#0f2b5c] border border-black shadow-xs"></span>
-                <span class="font-black text-[11px] text-[#0f2b5c]">기존 스캐너 (Old · 이동)</span>
+                <span class="w-3 h-3 rounded-xs bg-[#2563eb] border border-black shadow-xs"></span>
+                <span class="font-black text-[11px] text-[#1e40af]">기준 점군 (WJ.ply · Blue)</span>
               </div>
-              <span class="font-mono text-[10px] text-blue-800 font-black">Source</span>
+              <span class="font-mono text-[10px] text-blue-800 font-black">Align (이동)</span>
             </div>
             <div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded border border-slate-200">
               <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-xs bg-[#ff5500] border border-black shadow-xs"></span>
-                <span class="font-black text-[11px] text-[#ff5500]">변경 스캐너 (New · 목표)</span>
+                <span class="w-3 h-3 rounded-xs bg-[#ef4444] border border-black shadow-xs"></span>
+                <span class="font-black text-[11px] text-[#dc2626]">신규 스캔 (New · Red)</span>
               </div>
-              <span class="font-mono text-[10px] text-amber-800 font-black">Target</span>
+              <span class="font-mono text-[10px] text-rose-700 font-black">SetDest (새원점)</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded border border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-xs bg-[#f97316] border border-black shadow-xs"></span>
+                <span class="font-black text-[11px] text-[#c2410c]">스캐너 원점 (Old → New)</span>
+              </div>
+              <span class="font-mono text-[10px] text-amber-800 font-black">Eye Frame</span>
             </div>
           </div>
 
@@ -581,11 +595,11 @@
           - 핵심: 피사체(calib_plate) 고정, 기존 스캐너(Old) -> 옮겨진 스캐너(New) 이동
        ========================================================================= */
     const stepData = [
-      { badge: "STEP 1", icon: "🎯", heading: "1. 원점보정용 마스터 지그(calib_plate) 고정 및 기존 스캐너 기준 원점", body: "작업대 원점에 A-T-M 경사면과 3×3 기준 홀을 가진 calib_plate가 고정되어 있고, 상공에 기존 기준 스캐너(Old)가 대기합니다." },
-      { badge: "STEP 2", icon: "📡", heading: "2. 스캐너 교체·외란으로 인한 스캐너 위치/자세 변동 (Old → New)", body: "스캐너 교체나 브라켓 유격으로 새 스캐너(New, 주황색)가 6-DOF 만큼 옮겨진 위치에 장착되며 기준 스캐너(Old)와 이격이 발생합니다." },
-      { badge: "STEP 3", icon: "📸", heading: "3. 변경된 스캐너(New)로 고정 calib_plate 10패턴 스캔 및 판정", body: "옮겨진 새 스캐너의 4:3 FOV에서 10개 구조광 패턴을 투사해 고정된 calib_plate의 A-T-M 면과 3×3 홀 점군을 취득합니다." },
-      { badge: "STEP 4", icon: "✨", heading: "4. 원점보정 수렴 (기존 기준 스캐너 Old → 옮겨진 스캐너 New 이동)", body: "고정된 calib_plate를 기준으로 기존에 있던 스캐너(Old)가 새로 옮겨진 스캐너(New) 위치·자세로 이동·회전하여 일치합니다." },
-      { badge: "STEP 5", icon: "🏁", heading: "5. 스캐너 변화량 [R|T] 행렬 확정 및 로봇-스캐너 원점 캘리브 완료", body: "기존 스캐너에서 새 스캐너로 이동한 순방향 변환행렬 [R|T]를 로봇 제어기에 반영하여 원점보정을 완료합니다." }
+      { badge: "STEP 1", icon: "🎯", heading: "1. 원점보정용 마스터 지그(calib_plate) 고정 및 기준 점군(WJ.ply · Blue) 저장", body: "작업대 원점에 calib_plate가 고정되어 있고, 기존 스캐너(Old)가 스캔한 기준 점군(Blue)이 지그 위에 저장되어 있습니다." },
+      { badge: "STEP 2", icon: "📡", heading: "2. 스캐너 교체·외란으로 인한 스캐너 위치/자세 변동 (Old → New)", body: "새 스캐너(New, 주황색)가 6-DOF 만큼 옮겨졌으나, 로봇은 아직 기존 스캐너(Old) 위치 기준으로 좌표를 착각하고 있습니다." },
+      { badge: "STEP 3", icon: "📸", heading: "3. 변형 사각뿔대 FOV 패턴 스윕 & 신규 스캔(Red · T⁻¹ 이격) 취득", body: "변경된 스캐너(New)의 공간 FOV 위→아래 패턴 스윕으로 고정 지그를 스캔하면, 로봇 착각(Old 기준)으로 Red 점군이 반대(T⁻¹)에 나타납니다." },
+      { badge: "STEP 4", icon: "✨", heading: "4. ICP 원점보정 수렴 (기존 Blue[Align] → 신규 Red[SetDest] 이동 & 새 원점 확정)", body: "기존 기준 점군(Blue)이 신규 스캔(Red · 새 원점) 위로 이동·정합되며, 동시에 스캐너 원점(Old → New)이 재지정됩니다." },
+      { badge: "STEP 5", icon: "🏁", heading: "5. [R|T] 행렬 확정 및 로봇-스캐너 원점 캘리브 완료", body: "스캐너 변위 [R|T]와 보정행렬(Eye Correction T⁻¹)을 로봇 제어기에 반영하여 원점보정을 완료합니다." }
     ];
 
     let currentStep = 0, isAutoPlaying = false, autoPlayTimeoutId = null, autoStepProgressTimer = null;
@@ -593,6 +607,8 @@
     let demoModeType = null, packetSeqNo = 1;
     let showCorrespondenceRays = true;
     let showRefFov = true;
+    let viewMode = 'world'; // 'world' (작업장 뷰) | 'abeoscan' (AbeoSCAN 스캐너 뷰)
+    let matrixDisplayMode = 'forward'; // 'forward' (Old->New T) | 'correction' (Eye Correction T^-1)
 
     // 스캐너 원점보정 허용 한계값 (OK 범위)
     const TOL_LIMITS = {
@@ -604,22 +620,22 @@
 
     /* Three.js Context */
     let scene, camera, renderer, controls;
-    let calibPlateGroup;
+    let calibPlateGroup, floorGridMesh, tableEdgeMesh, baseCoordsGroup, abeoscanBoxGroup;
     let baseCalibPoints = [], pointCount = 0;
 
-    // 두 스캐너 3D 그룹 및 점군 (Old Scanner = 이동 Source / New Scanner = 목표 Target)
+    // 두 스캐너 3D 그룹 및 점군
     let oldScannerGroup, newScannerGroup;
     let oldFrustumVol, oldFrustumEdge;
-    let newFrustumVol, newFrustumEdge;
+    let newFrustumVol, newFrustumEdge, newSweepPlane;
     let newFlashRingLeft, newFlashRingRight;
 
-    // 스캐너 기준 좌표계 내 점군 표현:
-    // - currentOldScannerPts: 이동하는 기존 스캐너(Old) 기준 스캔 점군 (딥 네이비)
-    // - targetNewScannerPts: 옮겨진 새 스캐너(New) 기준 위치 점군 (비비드 오렌지)
+    // [방안 1] 점군 역할 정의:
+    // - fixedBlueRefPts (oldScanCloud, Blue): 바닥 calib_plate에 고정된 기준 점군 (WJ.ply)
+    // - currentRedScanPts (newScanCloud, Red): 변경된 스캐너가 찍었으나 Old 원점 착각으로 T^-1 위치에 생성 -> ICP 시 Blue 위로 정합!
     let oldScanCloud, newScanCloud, rayLinesMesh = null;
     let hasNewScanData = false;
-    let currentOldScannerPts = [];
-    let targetNewScannerPts = [];
+    let fixedBlueRefPts = [];
+    let currentRedScanPts = [];
 
     // 기준 스캐너 초기 마운트 높이 (Z-Up 기준 Z=125)
     const BASE_SCANNER_Z = 125;
@@ -920,55 +936,58 @@
       // 고정 원점보정용 Object(calib_plate) 구축
       baseCalibPoints = buildCalibPlateAndPoints();
       pointCount = baseCalibPoints.length;
-      currentOldScannerPts = baseCalibPoints.map(p => p.clone());
-      targetNewScannerPts = baseCalibPoints.map(p => p.clone());
+      fixedBlueRefPts = baseCalibPoints.map(p => p.clone());
+      currentRedScanPts = baseCalibPoints.map(p => p.clone());
 
-      // 1) 기존 기준 스캐너 (Old Scanner - 이동 Source, 딥 네이비 & 블루 계통)
+      // 1) 기존 기준 스캐너 (Old Scanner - 원점 프레임, 딥 네이비 & 블루 계통)
       const oldBuilt = buildIndustrialScanner({
         theme: 'old',
-        label: '📷 기존 스캐너 (Old · 이동)',
+        label: '📷 기존 스캐너 (Old · 기준)',
         labelColor: '#0f2b5c',
         bodyColor: 0x1e3a8a,
-        fovColor: 0x2563eb
+        fovColor: 0x2563eb,
+        withSweep: false
       });
       oldScannerGroup = oldBuilt.group;
       oldFrustumVol = oldBuilt.frustumVol;
       oldFrustumEdge = oldBuilt.frustumEdge;
       scene.add(oldScannerGroup);
 
-      // 2) 옮겨진 새 스캐너 (New Scanner - 목표 Target, 비비드 오렌지 하이라이트)
+      // 2) 옮겨진 새 스캐너 (New Scanner - 변위 위치, 비비드 오렌지 하이라이트)
       const newBuilt = buildIndustrialScanner({
         theme: 'new',
-        label: '📡 변경 스캐너 (New · 목표)',
+        label: '📡 변경 스캐너 (New · 현재)',
         labelColor: '#c2410c',
         bodyColor: 0x111827,
-        fovColor: 0xf97316
+        fovColor: 0xf97316,
+        withSweep: true
       });
       newScannerGroup = newBuilt.group;
       newFrustumVol = newBuilt.frustumVol;
       newFrustumEdge = newBuilt.frustumEdge;
+      newSweepPlane = newBuilt.sweepPlane;
       newFlashRingLeft = newBuilt.flashRingLeft;
       newFlashRingRight = newBuilt.flashRingRight;
       scene.add(newScannerGroup);
 
-      // 3) 기존 스캐너 기준 스캔 점군 (Source - 이동, 딥 네이비)
-      const oldCloudGeo = new THREE.BufferGeometry().setFromPoints(currentOldScannerPts.map(p => modelToWorld(p)));
+      // 3) 기준 점군 (WJ.ply · Blue - 바닥 calib_plate에 고정)
+      const oldCloudGeo = new THREE.BufferGeometry().setFromPoints(fixedBlueRefPts.map(p => modelToWorld(p)));
       oldScanCloud = new THREE.Points(oldCloudGeo, new THREE.PointsMaterial({
-        color: 0x0f2b5c, size: 3.0, transparent: false, opacity: 1.0, depthTest: true
+        color: 0x2563eb, size: 3.0, transparent: false, opacity: 1.0, depthTest: true
       }));
-      oldScanCloud.renderOrder = 501;
+      oldScanCloud.renderOrder = 500;
       scene.add(oldScanCloud);
 
-      // 4) 옮겨진 새 스캐너 목표 점군 (Target - 고정 목표, 비비드 오렌지)
-      const newCloudGeo = new THREE.BufferGeometry().setFromPoints(targetNewScannerPts.map(p => modelToWorld(p)));
+      // 4) 변경된 스캐너가 찍었으나 Old 원점 착각으로 T^-1 위치에 어긋나 생성되는 신규 점군 (Red)
+      const newCloudGeo = new THREE.BufferGeometry().setFromPoints(currentRedScanPts.map(p => modelToWorld(p)));
       newScanCloud = new THREE.Points(newCloudGeo, new THREE.PointsMaterial({
-        color: 0xff5500, size: 3.2, transparent: false, opacity: 1.0, depthTest: true
+        color: 0xef4444, size: 3.4, transparent: false, opacity: 1.0, depthTest: true
       }));
-      newScanCloud.renderOrder = 500;
+      newScanCloud.renderOrder = 501;
       newScanCloud.visible = false;
       scene.add(newScanCloud);
 
-      // 5) 점-대응선 (Old -> New 이동 벡터 시각화, 보라색)
+      // 5) 점-대응선 (어긋난 Red -> 고정 Blue 정합 벡터 시각화, 보라색)
       const rayGeo = new THREE.BufferGeometry();
       const rayMat = new THREE.LineBasicMaterial({
         color: 0x8b00ff, transparent: true, opacity: 0.85, linewidth: 2, depthTest: true
@@ -978,6 +997,9 @@
       rayLinesMesh.visible = false;
       scene.add(rayLinesMesh);
 
+      // 6) AbeoSCAN 뷰어 전용 외곽 바운딩 박스 & 회전 링 (첨부 이미지 재현용)
+      buildAbeoScanBoxOverlay();
+
       window.addEventListener('resize', onWindowResize);
       updateFromSliders();
       updateStepUI();
@@ -986,20 +1008,56 @@
     }
 
     function buildFloorAndTable() {
-      const grid = new THREE.GridHelper(260, 26, 0x94a3b8, 0xe2e8f0);
-      grid.position.y = -0.01;
-      grid.material.depthWrite = false;
-      grid.renderOrder = 0;
-      scene.add(grid);
+      floorGridMesh = new THREE.GridHelper(260, 26, 0x94a3b8, 0xe2e8f0);
+      floorGridMesh.position.y = -0.01;
+      floorGridMesh.material.depthWrite = false;
+      floorGridMesh.renderOrder = 0;
+      scene.add(floorGridMesh);
 
       const tableGeo = new THREE.BoxGeometry(160, 8, 120);
-      const tableEdge = new THREE.LineSegments(
+      tableEdgeMesh = new THREE.LineSegments(
         new THREE.EdgesGeometry(tableGeo),
         new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45, depthWrite: false })
       );
-      tableEdge.position.set(0, -4.0, 0);
-      tableEdge.renderOrder = 1;
-      scene.add(tableEdge);
+      tableEdgeMesh.position.set(0, -4.0, 0);
+      tableEdgeMesh.renderOrder = 1;
+      scene.add(tableEdgeMesh);
+    }
+
+    function buildAbeoScanBoxOverlay() {
+      abeoscanBoxGroup = new THREE.Group();
+      const boxGeo = new THREE.BoxGeometry(116, 46, 92);
+      const boxEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(boxGeo),
+        new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.55 })
+      );
+      boxEdge.position.set(0, 16, 0);
+      abeoscanBoxGroup.add(boxEdge);
+
+      const rRing = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(Array.from({ length: 64 }, (_, i) => {
+          const a = (i / 64) * Math.PI * 2;
+          return new THREE.Vector3(Math.cos(a) * 34, Math.sin(a) * 34 + 14, 0);
+        })),
+        new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7 })
+      );
+      const gRing = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(Array.from({ length: 64 }, (_, i) => {
+          const a = (i / 64) * Math.PI * 2;
+          return new THREE.Vector3(Math.cos(a) * 34, 14, Math.sin(a) * 34);
+        })),
+        new THREE.LineBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.7 })
+      );
+      const bRing = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(Array.from({ length: 64 }, (_, i) => {
+          const a = (i / 64) * Math.PI * 2;
+          return new THREE.Vector3(0, Math.cos(a) * 34 + 14, Math.sin(a) * 34);
+        })),
+        new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.7 })
+      );
+      abeoscanBoxGroup.add(rRing, gRing, bRing);
+      abeoscanBoxGroup.visible = false;
+      scene.add(abeoscanBoxGroup);
     }
 
     function createTextSprite(text, color = '#0f172a', fontSize = 28) {
@@ -1054,6 +1112,7 @@
       orgLabel.renderOrder = 1000;
       baseGroup.add(orgLabel);
 
+      baseCoordsGroup = baseGroup;
       baseGroup.renderOrder = 999;
       scene.add(baseGroup);
     }
@@ -1066,25 +1125,55 @@
       return new THREE.Mesh(new THREE.PlaneGeometry(16, 6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, side: THREE.DoubleSide }));
     }
 
-    /* 4:3 직사각뿔대(Frustum) 공간 FOV 구축 */
-    function buildFrustumFOV(mountH, themeColorHex) {
+    /* 변형된 4:3 사각뿔대(Frustum) 공간 FOV & 위→아래 패턴 스윕 평면 구축 */
+    function createPatternSweepTexture(stepIdx) {
+      const cvs = document.createElement('canvas');
+      cvs.width = 256; cvs.height = 192;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.fillRect(0, 0, 256, 192);
+
+      if (stepIdx <= 6) {
+        const numStripes = Math.pow(2, Math.max(1, stepIdx));
+        const stripeW = 256 / numStripes;
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+        for (let i = 0; i < numStripes; i++) {
+          if (i % 2 === 1) ctx.fillRect(i * stripeW, 0, stripeW, 192);
+        }
+      } else {
+        const phaseAngle = ((stepIdx - 7) * Math.PI) / 2;
+        for (let x = 0; x < 256; x++) {
+          const val = Math.sin((x / 256) * 10 * Math.PI * 2 + phaseAngle) * 0.5 + 0.5;
+          ctx.fillStyle = `rgba(251, 146, 60, ${(0.15 + val * 0.75).toFixed(2)})`;
+          ctx.fillRect(x, 0, 1, 192);
+        }
+      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 252, 188);
+      return new THREE.CanvasTexture(cvs);
+    }
+
+    function buildFrustumFOV(mountH, themeColorHex, withSweep = false) {
       const frustumGroup = new THREE.Group();
       const yBottom = -mountH;
-      const frustumH = mountH * (3 / 8);
+      const frustumH = mountH * (3 / 8); // 약 46.875
       const yTop = yBottom + frustumH;
 
-      const wBot = 56.0, dBot = 42.0;
-      const wTop = 35.0, dTop = 26.25;
+      // 비대칭·변형된 사각뿔대 공간 FOV (상단 Near -> 하단 Far 원근 확장 + 프로젝터 비대칭 오프셋 반영)
+      const wBot = 58.0, dBot = 43.5;
+      const wTop = 34.0, dTop = 25.5;
+      const skewX = 4.5, skewZ = -2.5;
 
-      const p1 = new THREE.Vector3(-wTop, yTop, -dTop);
-      const p2 = new THREE.Vector3( wTop, yTop, -dTop);
-      const p3 = new THREE.Vector3( wTop, yTop,  dTop);
-      const p4 = new THREE.Vector3(-wTop, yTop,  dTop);
+      const p1 = new THREE.Vector3(-wTop + skewX * 0.35, yTop, -dTop + skewZ * 0.35);
+      const p2 = new THREE.Vector3( wTop + skewX * 0.35, yTop, -dTop + skewZ * 0.35);
+      const p3 = new THREE.Vector3( wTop + skewX * 0.35, yTop,  dTop + skewZ * 0.35);
+      const p4 = new THREE.Vector3(-wTop + skewX * 0.35, yTop,  dTop + skewZ * 0.35);
 
-      const p5 = new THREE.Vector3(-wBot, yBottom, -dBot);
-      const p6 = new THREE.Vector3( wBot, yBottom, -dBot);
-      const p7 = new THREE.Vector3( wBot, yBottom,  dBot);
-      const p8 = new THREE.Vector3(-wBot, yBottom,  dBot);
+      const p5 = new THREE.Vector3(-wBot - skewX * 0.25, yBottom, -dBot - skewZ * 0.25);
+      const p6 = new THREE.Vector3( wBot - skewX * 0.25, yBottom, -dBot - skewZ * 0.25);
+      const p7 = new THREE.Vector3( wBot - skewX * 0.25, yBottom,  dBot - skewZ * 0.25);
+      const p8 = new THREE.Vector3(-wBot - skewX * 0.25, yBottom,  dBot - skewZ * 0.25);
 
       const vertices = [];
       const addQuad = (a, b, c, d) => {
@@ -1115,10 +1204,12 @@
         linePos.push(a.x, a.y, a.z, b.x, b.y, b.z);
         lineCol.push(c.r, c.g, c.b, c.r, c.g, c.b);
       };
-      const cEdge = new THREE.Color(themeColorHex);
-      addSeg(p1, p2, cEdge); addSeg(p2, p3, cEdge); addSeg(p3, p4, cEdge); addSeg(p4, p1, cEdge);
-      addSeg(p5, p6, cEdge); addSeg(p6, p7, cEdge); addSeg(p7, p8, cEdge); addSeg(p8, p5, cEdge);
-      addSeg(p1, p5, cEdge); addSeg(p2, p6, cEdge); addSeg(p3, p7, cEdge); addSeg(p4, p8, cEdge);
+      const cTop = new THREE.Color(0x059669);
+      const cBot = new THREE.Color(0xe11d48);
+      const cSide = new THREE.Color(themeColorHex);
+      addSeg(p1, p2, cTop); addSeg(p2, p3, cTop); addSeg(p3, p4, cTop); addSeg(p4, p1, cTop);
+      addSeg(p5, p6, cBot); addSeg(p6, p7, cBot); addSeg(p7, p8, cBot); addSeg(p8, p5, cBot);
+      addSeg(p1, p5, cSide); addSeg(p2, p6, cSide); addSeg(p3, p7, cSide); addSeg(p4, p8, cSide);
 
       const edgeGeo = new THREE.BufferGeometry();
       edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
@@ -1133,7 +1224,25 @@
       frustumEdge.renderOrder = 11;
       frustumGroup.add(frustumEdge);
 
-      return { frustumGroup, frustumVol, frustumEdge };
+      let sweepPlane = null;
+      if (withSweep) {
+        const sweepGeo = new THREE.PlaneGeometry(1, 1);
+        sweepGeo.rotateX(-Math.PI / 2);
+        const sweepMat = new THREE.MeshBasicMaterial({
+          map: createPatternSweepTexture(1),
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        sweepPlane = new THREE.Mesh(sweepGeo, sweepMat);
+        sweepPlane.userData = { yTop, yBottom, wTop, dTop, wBot, dBot, skewX, skewZ, lastPatternIdx: 1 };
+        sweepPlane.visible = false;
+        sweepPlane.renderOrder = 25;
+        frustumGroup.add(sweepPlane);
+      }
+
+      return { frustumGroup, frustumVol, frustumEdge, sweepPlane };
     }
 
     /* AITZ 3DU[3DM] 구조광 3D 스캐너 구축 (기존 Old vs 변경 New 구분 지원) */
@@ -1213,11 +1322,11 @@
       tagSprite.position.set(0, isOld ? 17 : 13, 0);
       group.add(tagSprite);
 
-      const { frustumGroup, frustumVol, frustumEdge } = buildFrustumFOV(mountH, opts.fovColor);
+      const { frustumGroup, frustumVol, frustumEdge, sweepPlane } = buildFrustumFOV(mountH, opts.fovColor, Boolean(opts.withSweep));
       group.add(frustumGroup);
 
       applyPoseToObject3D(group, new THREE.Vector3(0, 0, mountH), { dx: 0, dy: 0, dz: 0, rx: 0, ry: 0, rz: 0 });
-      return { group, frustumVol, frustumEdge, flashRingLeft, flashRingRight };
+      return { group, frustumVol, frustumEdge, sweepPlane, flashRingLeft, flashRingRight };
     }
 
     /* =========================================================================
@@ -1253,36 +1362,35 @@
       animScannerPose = { dx: 0, dy: 0, dz: 0, rx: 0, ry: 0, rz: 0 };
       applyPoseToObject3D(oldScannerGroup, new THREE.Vector3(0, 0, BASE_SCANNER_Z), animScannerPose);
 
-      // 3) 점군 업데이트:
-      //    - targetNewScannerPts: 새 스캐너가 옮겨진 변위(currentShift)가 반영된 스캐너 기준 점군
-      //    - currentOldScannerPts: 초기 기준 스캐너 위치의 점군 (STEP 4에서 New로 이동 수렴)
+      // 3) [방안 1 핵심] 점군 업데이트:
+      //    - fixedBlueRefPts (Blue): 바닥 calib_plate 표면에 고정된 기준 원점 데이터 (WJ.ply)
+      //    - currentRedScanPts (Red): 스캐너가 T_shift만큼 이동했으나 로봇이 Old 원점으로 착각해 투영 -> 역변환(T_shift^-1) 위치에 어긋나 생성!
       const rxRad = THREE.MathUtils.degToRad(currentShift.rx);
       const ryRad = THREE.MathUtils.degToRad(currentShift.ry);
       const rzRad = THREE.MathUtils.degToRad(currentShift.rz);
-      const rotMat = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rxRad, ryRad, rzRad, 'ZYX'));
+      const shiftMat = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rxRad, ryRad, rzRad, 'ZYX'));
+      shiftMat.setPosition(currentShift.dx, currentShift.dy, currentShift.dz);
+      const invShiftMat = shiftMat.clone().invert();
 
       const oldPosArr = oldScanCloud.geometry.attributes.position.array;
       const newPosArr = newScanCloud.geometry.attributes.position.array;
 
       for (let i = 0; i < pointCount; i++) {
-        // 기존 스캐너 기준 점군 (초기 원점)
-        currentOldScannerPts[i].copy(baseCalibPoints[i]);
-        const ow = modelToWorld(currentOldScannerPts[i]);
-        oldPosArr[i * 3] = ow.x;
-        oldPosArr[i * 3 + 1] = ow.y;
-        oldPosArr[i * 3 + 2] = ow.z;
+        // Blue 기준 점군 (고정 지그 위)
+        fixedBlueRefPts[i].copy(baseCalibPoints[i]);
+        const bw = modelToWorld(fixedBlueRefPts[i]);
+        oldPosArr[i * 3] = bw.x;
+        oldPosArr[i * 3 + 1] = bw.y;
+        oldPosArr[i * 3 + 2] = bw.z;
 
-        // 새 스캐너 위치 기준 목표 점군 (Old -> New 변환 적용)
-        const np = baseCalibPoints[i].clone().applyMatrix4(rotMat);
-        np.x += currentShift.dx;
-        np.y += currentShift.dy;
-        np.z += currentShift.dz;
-        targetNewScannerPts[i].copy(np);
+        // Red 신규 스캔 점군 (스캐너 이동의 역변환 T^-1 위치에 어긋남)
+        const rp = baseCalibPoints[i].clone().applyMatrix4(invShiftMat);
+        currentRedScanPts[i].copy(rp);
 
-        const nw = modelToWorld(np);
-        newPosArr[i * 3] = nw.x;
-        newPosArr[i * 3 + 1] = nw.y;
-        newPosArr[i * 3 + 2] = nw.z;
+        const rw = modelToWorld(rp);
+        newPosArr[i * 3] = rw.x;
+        newPosArr[i * 3 + 1] = rw.y;
+        newPosArr[i * 3 + 2] = rw.z;
       }
 
       oldScanCloud.geometry.attributes.position.needsUpdate = true;
@@ -1322,7 +1430,7 @@
     }
 
     /* =========================================================================
-       5. 점-대응선 (기존 스캐너 기준 점군 Old → 옮겨진 스캐너 기준 점군 New)
+       5. 점-대응선 (어긋난 신규 스캔 Red → 고정 기준 점군 Blue)
        ========================================================================= */
     function updateCorrespondenceRays() {
       if (!showCorrespondenceRays || !hasNewScanData || (currentStep < 1 && currentStep !== 3)) {
@@ -1335,30 +1443,32 @@
       const maxDistSq = maxDist * maxDist;
       const rayPoints = [];
 
-      // 1) 스캐너 본체 중심 간 이동 벡터 강조선 (Old Scanner -> New Scanner)
-      const oldHeadW = modelToWorld(new THREE.Vector3(animScannerPose.dx, animScannerPose.dy, BASE_SCANNER_Z + animScannerPose.dz));
-      const newHeadW = modelToWorld(new THREE.Vector3(currentShift.dx, currentShift.dy, BASE_SCANNER_Z + currentShift.dz));
-      rayPoints.push(oldHeadW.x, oldHeadW.y, oldHeadW.z, newHeadW.x, newHeadW.y, newHeadW.z);
+      // 1) 작업장 뷰에서는 상공 스캐너 원점 재지정 벡터 (Old -> New) 표시
+      if (viewMode === 'world') {
+        const oldHeadW = modelToWorld(new THREE.Vector3(animScannerPose.dx, animScannerPose.dy, BASE_SCANNER_Z + animScannerPose.dz));
+        const newHeadW = modelToWorld(new THREE.Vector3(currentShift.dx, currentShift.dy, BASE_SCANNER_Z + currentShift.dz));
+        rayPoints.push(oldHeadW.x, oldHeadW.y, oldHeadW.z, newHeadW.x, newHeadW.y, newHeadW.z);
+      }
 
-      // 2) 스캐너 기준 스캔 점군 간 대응선
+      // 2) 기존 Blue(Align) -> 신규 Red(SetDest) 대응선
       for (let i = 0; i < pointCount; i += 5) {
-        const sPt = currentOldScannerPts[i];
+        const bPt = fixedBlueRefPts[i];
         let minDistSq = Infinity;
-        let bestTarget = targetNewScannerPts[0];
+        let bestRed = currentRedScanPts[0];
 
         for (let j = 0; j < pointCount; j++) {
-          const dSq = sPt.distanceToSquared(targetNewScannerPts[j]);
+          const dSq = bPt.distanceToSquared(currentRedScanPts[j]);
           if (dSq < minDistSq) {
             minDistSq = dSq;
-            bestTarget = targetNewScannerPts[j];
+            bestRed = currentRedScanPts[j];
           }
         }
 
         if (minDistSq <= maxDistSq) {
-          const sw = modelToWorld(sPt);
-          const tw = modelToWorld(bestTarget);
-          rayPoints.push(sw.x, sw.y, sw.z);
-          rayPoints.push(tw.x, tw.y, tw.z);
+          const bw = modelToWorld(bPt);
+          const rw = modelToWorld(bestRed);
+          rayPoints.push(bw.x, bw.y, bw.z);
+          rayPoints.push(rw.x, rw.y, rw.z);
         }
       }
 
@@ -1402,7 +1512,7 @@
     function computeCurrentRMSE() {
       let totalSqDist = 0;
       for (let i = 0; i < pointCount; i++) {
-        totalSqDist += currentOldScannerPts[i].distanceToSquared(targetNewScannerPts[i]);
+        totalSqDist += currentRedScanPts[i].distanceToSquared(fixedBlueRefPts[i]);
       }
       return Math.sqrt(totalSqDist / pointCount);
     }
@@ -1418,20 +1528,20 @@
       const metric = document.getElementById('pMetric').value;
       const gain = (metric === 'PointToPlane') ? 0.58 : 0.45;
 
-      let cSrc = new THREE.Vector3(0, 0, 0); // 이동할 기존 스캐너 기준 무게중심
-      let cDst = new THREE.Vector3(0, 0, 0); // 목표 새 스캐너 기준 무게중심
+      let cSrc = new THREE.Vector3(0, 0, 0); // 이동할 기존 Blue(Align) 점군 무게중심
+      let cDst = new THREE.Vector3(0, 0, 0); // 고정된 신규 Red(SetDest) 점군 무게중심
       const pairs = [];
 
       for (let i = 0; i < pointCount; i++) {
-        const s = currentOldScannerPts[i];
+        const s = fixedBlueRefPts[i];
         let minD = Infinity;
-        let bestTarget = targetNewScannerPts[0];
+        let bestTarget = currentRedScanPts[0];
 
         for (let j = 0; j < pointCount; j++) {
-          const d = s.distanceToSquared(targetNewScannerPts[j]);
+          const d = s.distanceToSquared(currentRedScanPts[j]);
           if (d < minD) {
             minD = d;
-            bestTarget = targetNewScannerPts[j];
+            bestTarget = currentRedScanPts[j];
           }
         }
         if (minD <= maxDistSq) {
@@ -1467,10 +1577,10 @@
       const dRotMat = new THREE.Matrix4().makeRotationFromEuler(deltaEuler);
       const trans = cDst.clone().sub(cSrc.clone().applyMatrix4(dRotMat)).multiplyScalar(gain);
 
-      // 1) 기존 스캐너 점군(currentOldScannerPts)이 새 스캐너 점군(targetNewScannerPts)으로 이동
+      // 1) 기존 기준 점군 Blue(Align)가 신규 스캔 Red(SetDest · 새 원점) 위로 이동·정합 수렴!
       const oldPosArr = oldScanCloud.geometry.attributes.position.array;
       for (let i = 0; i < pointCount; i++) {
-        const pt = currentOldScannerPts[i];
+        const pt = fixedBlueRefPts[i];
         const newPt = pt.clone().sub(cSrc).applyMatrix4(dRotMat).add(cSrc).add(trans);
         pt.lerp(newPt, 0.75);
 
@@ -1481,7 +1591,7 @@
       }
       oldScanCloud.geometry.attributes.position.needsUpdate = true;
 
-      // 2) [핵심] 상공의 '기존 스캐너 3D 본체(oldScannerGroup)' 역시 옮겨진 새 스캐너(newScannerGroup) 위치·자세로 수렴 이동!
+      // 2) 동시에 상공의 기존 스캐너 프레임(oldScannerGroup)이 새 스캐너(newScannerGroup) 위치·자세로 수렴 이동!
       const lerpAlpha = 0.28;
       animScannerPose.dx += (currentShift.dx - animScannerPose.dx) * lerpAlpha;
       animScannerPose.dy += (currentShift.dy - animScannerPose.dy) * lerpAlpha;
@@ -1535,10 +1645,18 @@
     }
 
     /* =========================================================================
-       7. 메트릭 디스플레이 & [R|T] 동차변환행렬 카드 갱신
-          - 주의: 기존 스캐너 원점(P_old)에서 옮겨진 새 스캐너 위치(P_new)로의
-            순방향 변환값 [R|T] (P_new = R * P_old + T) 를 정확히 표시!
+       7. [방안 3] 메트릭 디스플레이 & [R|T] 동차변환행렬 카드 갱신
+          - forward 모드: 기존 스캐너(Old) → 새 스캐너(New) 순방향 변위 T
+          - correction 모드: 어긋난 Red 점군을 Blue(WJ.ply)로 되돌리는 보정행렬 T⁻¹
        ========================================================================= */
+    function toggleMatrixDisplayMode() {
+      matrixDisplayMode = (matrixDisplayMode === 'forward') ? 'correction' : 'forward';
+      updateMetricsDisplay(computeCurrentRMSE());
+      appendPacketLog('SYS', matrixDisplayMode === 'forward'
+        ? `행렬 표시 전환: 스캐너 이동량 [T: Old → New]`
+        : `행렬 표시 전환: Eye Correction 보정행렬 [T⁻¹: Blue(Align) → Red(SetDest)]`);
+    }
+
     function updateMetricsDisplay(rmse) {
       document.getElementById('iterationBadge').innerText = `ITER: ${currentIteration}`;
       document.getElementById('valRmseDisplay').innerText = `${rmse.toFixed(2)} mm`;
@@ -1552,11 +1670,12 @@
       const tbody = document.getElementById('rtMatrixTableBody');
       const sT = document.getElementById('rtSummaryT'), sR = document.getElementById('rtSummaryR');
       const badge = document.getElementById('rtStatusBadge');
+      const guide = document.getElementById('rtFormulaGuide');
 
       if (isToleranceNG && currentStep === 4) {
         if (badge) {
           badge.innerText = "ALARM NG [?]";
-          badge.className = "px-1.5 py-0.2 bg-rose-50 text-rose-700 border border-rose-300 rounded text-[9px] font-mono font-bold animate-pulse";
+          badge.parentElement.className = "px-1.5 py-0.2 bg-rose-50 text-rose-700 border border-rose-300 rounded text-[8.5px] font-mono font-bold animate-pulse";
         }
         if (tbody) {
           tbody.innerHTML = `
@@ -1571,39 +1690,54 @@
         return;
       }
 
-      if (badge) {
-        badge.innerText = "Old→New";
-        badge.className = "px-1.5 py-0.2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[9px] font-mono font-bold";
-      }
-
-      // 기존 스캐너 초기 원점(0,0,0) 대비 현재 이동 수렴 중인 스캐너(currentOldScannerPts / animScannerPose)의 순방향 변환량 산출
-      let cx = 0, cy = 0, cz = 0;
-      for (let i = 0; i < pointCount; i++) {
-        cx += currentOldScannerPts[i].x - baseCalibPoints[i].x;
-        cy += currentOldScannerPts[i].y - baseCalibPoints[i].y;
-        cz += currentOldScannerPts[i].z - baseCalibPoints[i].z;
-      }
-      cx /= pointCount; cy /= pointCount; cz /= pointCount;
-
-      // 회전 성분 역시 기존 스캐너 -> 새 스캐너로 이동한 순방향 각도(animScannerPose / 수렴 비율 반영) 산출
+      // 현재 수렴 비율(ratio: 0 -> 1) 산출 (animScannerPose 기준)
       const totalShiftMag = Math.hypot(currentShift.dx, currentShift.dy, currentShift.dz);
+      const curMag = Math.hypot(animScannerPose.dx, animScannerPose.dy, animScannerPose.dz);
       const ratio = (totalShiftMag > 1e-4)
-        ? Math.min(1.0, Math.hypot(cx, cy, cz) / totalShiftMag)
+        ? Math.min(1.0, curMag / totalShiftMag)
         : (currentIteration > 0 ? Math.min(1.0, currentIteration / 15) : 0);
 
-      const rxDeg = (currentIteration > 0) ? currentShift.rx * ratio : 0;
-      const ryDeg = (currentIteration > 0) ? currentShift.ry * ratio : 0;
-      const rzDeg = (currentIteration > 0) ? currentShift.rz * ratio : 0;
+      const curDx = animScannerPose.dx;
+      const curDy = animScannerPose.dy;
+      const curDz = animScannerPose.dz;
+      const curRx = animScannerPose.rx;
+      const curRy = animScannerPose.ry;
+      const curRz = animScannerPose.rz;
 
-      const rx = THREE.MathUtils.degToRad(rxDeg);
-      const ry = THREE.MathUtils.degToRad(ryDeg);
-      const rz = THREE.MathUtils.degToRad(rzDeg);
+      const euler = new THREE.Euler(THREE.MathUtils.degToRad(curRx), THREE.MathUtils.degToRad(curRy), THREE.MathUtils.degToRad(curRz), 'ZYX');
+      const mForward = new THREE.Matrix4().makeRotationFromEuler(euler);
+      mForward.setPosition(curDx, curDy, curDz);
 
-      const euler = new THREE.Euler(rx, ry, rz, 'ZYX');
-      const m = new THREE.Matrix4().makeRotationFromEuler(euler);
-      m.setPosition(cx, cy, cz);
-      const te = m.elements;
+      let mShow = mForward;
+      let dispRx = curRx, dispRy = curRy, dispRz = curRz;
+      let dispTx = curDx, dispTy = curDy, dispTz = curDz;
 
+      if (matrixDisplayMode === 'correction') {
+        mShow = mForward.clone().invert();
+        const invPos = new THREE.Vector3();
+        const invQuat = new THREE.Quaternion();
+        const invScale = new THREE.Vector3();
+        mShow.decompose(invPos, invQuat, invScale);
+        const invEuler = new THREE.Euler().setFromQuaternion(invQuat, 'ZYX');
+        dispTx = invPos.x; dispTy = invPos.y; dispTz = invPos.z;
+        dispRx = THREE.MathUtils.radToDeg(invEuler.x);
+        dispRy = THREE.MathUtils.radToDeg(invEuler.y);
+        dispRz = THREE.MathUtils.radToDeg(invEuler.z);
+
+        if (badge) {
+          badge.innerText = "Correction (T⁻¹)";
+          badge.parentElement.className = "px-1.5 py-0.2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded text-[8.5px] font-mono font-bold transition cursor-pointer";
+        }
+        if (guide) guide.innerText = "보정행렬 T⁻¹: Blue(Align)→Red(SetDest)";
+      } else {
+        if (badge) {
+          badge.innerText = "Old→New (T)";
+          badge.parentElement.className = "px-1.5 py-0.2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded text-[8.5px] font-mono font-bold transition cursor-pointer";
+        }
+        if (guide) guide.innerText = "스캐너 이동 T (Blue→Red T⁻¹의 역)";
+      }
+
+      const te = mShow.elements;
       const fmtR = (v) => (Math.abs(v) < 1e-3 ? "0.00" : (v >= 0 ? "+" : "") + v.toFixed(2));
       const fmtT = (v) => (Math.abs(v) < 1e-3 ? "0.0" : (v >= 0 ? "+" : "") + v.toFixed(1));
 
@@ -1616,8 +1750,55 @@
         `;
       }
 
-      if (sT) sT.innerText = `T:[${fmtT(cx)}, ${fmtT(cy)}, ${fmtT(cz)}]mm`;
-      if (sR) sR.innerText = `R:[${(rxDeg >= 0 ? '+' : '') + rxDeg.toFixed(1)}°, ${(ryDeg >= 0 ? '+' : '') + ryDeg.toFixed(1)}°, ${(rzDeg >= 0 ? '+' : '') + rzDeg.toFixed(1)}°]`;
+      if (sT) sT.innerText = `T:[${fmtT(dispTx)}, ${fmtT(dispTy)}, ${fmtT(dispTz)}]mm`;
+      if (sR) sR.innerText = `R:[${(dispRx >= 0 ? '+' : '') + dispRx.toFixed(1)}°, ${(dispRy >= 0 ? '+' : '') + dispRy.toFixed(1)}°, ${(dispRz >= 0 ? '+' : '') + dispRz.toFixed(1)}°]`;
+    }
+
+    /* =========================================================================
+       [방안 2] 작업장 뷰(World) ↔ AbeoSCAN 뷰(Scanner) 전환 토글
+       ========================================================================= */
+    function toggleViewMode() {
+      viewMode = (viewMode === 'world') ? 'abeoscan' : 'world';
+      const btn = document.getElementById('btnToggleViewMode');
+      const icon = document.getElementById('viewModeIcon');
+      const txt = document.getElementById('viewModeText');
+
+      const isAbeo = (viewMode === 'abeoscan');
+      if (btn && icon && txt) {
+        if (isAbeo) {
+          btn.className = "px-2.5 py-1 bg-teal-700 hover:bg-teal-800 text-white rounded-lg transition font-extrabold border border-teal-500 flex items-center gap-1.5 shadow-xs";
+          icon.innerText = "🖥️";
+          txt.innerText = "AbeoSCAN 뷰";
+        } else {
+          btn.className = "px-2.5 py-1 bg-slate-900 hover:bg-teal-700 text-white rounded-lg transition font-extrabold border border-slate-700 flex items-center gap-1.5 shadow-xs";
+          icon.innerText = "🌐";
+          txt.innerText = "작업장 뷰";
+        }
+      }
+
+      // 배경색 및 작업장 오브젝트 가시성 전환
+      scene.background = new THREE.Color(isAbeo ? 0x062c38 : 0xf8fafc);
+      if (floorGridMesh) floorGridMesh.visible = !isAbeo;
+      if (tableEdgeMesh) tableEdgeMesh.visible = !isAbeo;
+      if (baseCoordsGroup) baseCoordsGroup.visible = !isAbeo;
+      if (calibPlateGroup) calibPlateGroup.visible = !isAbeo;
+      if (abeoscanBoxGroup) abeoscanBoxGroup.visible = isAbeo;
+
+      if (isAbeo) {
+        oldScannerGroup.visible = false;
+        newScannerGroup.visible = false;
+        camera.position.set(55, 115, 95);
+        controls.target.set(0, 14, 0);
+        appendPacketLog('SYS', `[AbeoSCAN 뷰] 스캐너 눈 기준 뷰어 전환 (Blue: WJ.ply 고정 vs Red: 신규 스캔)`);
+      } else {
+        oldScannerGroup.visible = true;
+        newScannerGroup.visible = (currentStep >= 1);
+        setCameraView('iso');
+        appendPacketLog('SYS', `[작업장 뷰] 전체 물리 공간 뷰 전환 (고정 지그 & Old/New 스캐너 위치)`);
+      }
+
+      controls.update();
+      updateCorrespondenceRays();
     }
 
     /* =========================================================================
@@ -1841,11 +2022,12 @@
       if (currentStep === 0) {
         hasNewScanData = false;
         updateFromSliders();
-        oldScannerGroup.visible = true;
+        oldScannerGroup.visible = (viewMode === 'world');
         newScannerGroup.visible = false; // STEP 1: 기존 기준 스캐너만 원점 대기
         oldScanCloud.visible = true;
         newScanCloud.visible = false;
         if (rayLinesMesh) rayLinesMesh.visible = false;
+        if (newSweepPlane) newSweepPlane.visible = false;
         if (oldFrustumVol) oldFrustumVol.material.opacity = showRefFov ? 0.06 : 0;
         if (oldFrustumEdge) oldFrustumEdge.material.opacity = showRefFov ? 0.55 : 0;
         if (newFrustumVol) newFrustumVol.material.opacity = 0;
@@ -1854,15 +2036,16 @@
         updateSensorViewCanvas();
         evaluateToleranceLEDs(false);
         if (banner) banner.classList.remove('show-banner');
-        appendPacketLog('SYS', `STEP 1 :: calib_plate 고정 및 기존 기준 스캐너(Old) 원점 대기.`);
+        appendPacketLog('SYS', `STEP 1 :: calib_plate 고정 및 기준 점군(WJ.ply · Blue) 저장 완료.`);
       } else if (currentStep === 1) {
         hasNewScanData = false;
         updateFromSliders();
-        oldScannerGroup.visible = true;
-        newScannerGroup.visible = true; // STEP 2: 기존 스캐너(Old)와 옮겨진 새 스캐너(New) 위치만 비교 (스캔 전)
+        oldScannerGroup.visible = (viewMode === 'world');
+        newScannerGroup.visible = (viewMode === 'world');
         oldScanCloud.visible = true;
         newScanCloud.visible = false;
         if (rayLinesMesh) rayLinesMesh.visible = false;
+        if (newSweepPlane) newSweepPlane.visible = false;
         if (oldFrustumVol) oldFrustumVol.material.opacity = showRefFov ? 0.04 : 0;
         if (oldFrustumEdge) oldFrustumEdge.material.opacity = showRefFov ? 0.45 : 0;
         if (newFrustumVol) newFrustumVol.material.opacity = 0.05;
@@ -1874,14 +2057,14 @@
         appendPacketLog('SYS', `STEP 2 :: 스캐너 교체/외란 발생 -> 새 스캐너(New) 위치 이격 확인.`);
       } else if (currentStep === 2) {
         hasNewScanData = false;
-        oldScannerGroup.visible = true;
-        newScannerGroup.visible = true;
+        oldScannerGroup.visible = (viewMode === 'world');
+        newScannerGroup.visible = (viewMode === 'world');
         oldScanCloud.visible = true;
         newScanCloud.visible = false;
         if (rayLinesMesh) rayLinesMesh.visible = false;
         if (banner) banner.classList.remove('show-banner');
         triggerAreaScanCeremony();
-        appendPacketLog('TX', `STEP 3 :: 변경된 새 스캐너(New)로 고정 calib_plate 10패턴 구조광 스캔 실행.`);
+        appendPacketLog('TX', `STEP 3 :: 변형 사각뿔대 FOV 위→아래 패턴 스윕 & 신규 스캔(Red · T⁻¹) 취득.`);
       } else if (currentStep === 3) {
         if (isToleranceNG) {
           appendPacketLog('WARN', `INTERLOCK TRIPPED :: 스캐너 위치 이탈 초과로 원점보정(STEP 4)을 차단하고 STEP 5로 직행합니다!`);
@@ -1889,23 +2072,25 @@
           return;
         }
         hasNewScanData = true;
-        oldScannerGroup.visible = true;
-        newScannerGroup.visible = true;
+        oldScannerGroup.visible = (viewMode === 'world');
+        newScannerGroup.visible = (viewMode === 'world');
         oldScanCloud.visible = true;
         newScanCloud.visible = true;
+        if (newSweepPlane) newSweepPlane.visible = false;
         if (newFrustumVol) newFrustumVol.material.opacity = 0.04;
         if (newFrustumEdge) newFrustumEdge.material.opacity = 0.50;
         sensorPatternStep = 11;
         updateSensorViewCanvas();
         updateCorrespondenceRays();
         if (banner) banner.classList.remove('show-banner');
-        appendPacketLog('TX', `STEP 4 :: 원점보정 정합 실행 (기존 스캐너 Old → 옮겨진 스캐너 New로 이동).`);
+        appendPacketLog('TX', `STEP 4 :: ICP 원점보정 실행 (Blue[Align] → Red[SetDest] 이동 & Old→New 스캐너 재지정).`);
       } else if (currentStep === 4) {
         hasNewScanData = true;
-        oldScannerGroup.visible = true;
-        newScannerGroup.visible = true;
+        oldScannerGroup.visible = (viewMode === 'world');
+        newScannerGroup.visible = (viewMode === 'world');
         oldScanCloud.visible = true;
         newScanCloud.visible = true;
+        if (newSweepPlane) newSweepPlane.visible = false;
         sensorPatternStep = 11;
         updateSensorViewCanvas();
         updateCorrespondenceRays();
@@ -1952,12 +2137,14 @@
       const duration = 2200;
       isSensorScanning = true;
       sensorPatternStep = 1;
+      if (newSweepPlane) newSweepPlane.visible = true;
 
       function scanAnim(now) {
         if (currentStep !== 2) {
           isSensorScanning = false;
           if (newFrustumVol) newFrustumVol.material.opacity = 0;
           if (newFrustumEdge) newFrustumEdge.material.opacity = 0;
+          if (newSweepPlane) { newSweepPlane.visible = false; newSweepPlane.material.opacity = 0; }
           if (newFlashRingLeft) newFlashRingLeft.material.opacity = 0;
           if (newFlashRingRight) newFlashRingRight.material.opacity = 0;
           return;
@@ -1973,9 +2160,30 @@
           updateSensorViewCanvas();
         }
 
+        // [요청 사항] 변형된 사각뿔대 공간 FOV의 위(yTop)에서 아래(yBottom)로 패턴 평면이 1회 통과!
+        if (newSweepPlane && newSweepPlane.userData) {
+          const d = newSweepPlane.userData;
+          const curY = d.yTop + (d.yBottom - d.yTop) * progress;
+          const curW = (d.wTop + (d.wBot - d.wTop) * progress) * 2.0;
+          const curD = (d.dTop + (d.dBot - d.dTop) * progress) * 2.0;
+          const curX = d.skewX * (0.35 - 0.60 * progress);
+          const curZ = d.skewZ * (0.35 - 0.60 * progress);
+
+          newSweepPlane.position.set(curX, curY, curZ);
+          newSweepPlane.scale.set(curW, 1, curD);
+          newSweepPlane.material.opacity = 0.72 * Math.sin(progress * Math.PI * 0.9 + 0.1);
+
+          if (d.lastPatternIdx !== stepIdx) {
+            d.lastPatternIdx = stepIdx;
+            if (newSweepPlane.material.map) newSweepPlane.material.map.dispose();
+            newSweepPlane.material.map = createPatternSweepTexture(stepIdx);
+            newSweepPlane.material.needsUpdate = true;
+          }
+        }
+
         const pulse = Math.sin(subPhase * Math.PI);
-        if (newFrustumVol) newFrustumVol.material.opacity = 0.08 + 0.22 * pulse;
-        if (newFrustumEdge) newFrustumEdge.material.opacity = 0.55 + 0.45 * pulse;
+        if (newFrustumVol) newFrustumVol.material.opacity = 0.08 + 0.16 * pulse;
+        if (newFrustumEdge) newFrustumEdge.material.opacity = 0.60 + 0.40 * pulse;
 
         if (newFlashRingLeft) newFlashRingLeft.material.opacity = pulse > 0.35 ? 1.0 : 0.0;
         if (newFlashRingRight) newFlashRingRight.material.opacity = pulse > 0.35 ? 1.0 : 0.0;
@@ -1990,6 +2198,7 @@
           sensorPatternStep = 11;
           updateSensorViewCanvas();
 
+          if (newSweepPlane) { newSweepPlane.visible = false; newSweepPlane.material.opacity = 0; }
           if (newFrustumVol) newFrustumVol.material.opacity = 0.05;
           if (newFrustumEdge) newFrustumEdge.material.opacity = 0.50;
           if (newFlashRingLeft) newFlashRingLeft.material.opacity = 0;
@@ -1997,7 +2206,7 @@
           
           evaluateToleranceLEDs(true);
           markStepCompleted();
-          appendPacketLog('RX', `CALIB_SCAN_DONE :: calib_plate A-T-M 경사면 및 3×3 홀 10패턴 취득 완료.`);
+          appendPacketLog('RX', `CALIB_SCAN_DONE :: 패턴 스윕 완료 -> 로봇 착각(Old 기준) Red 점군 T⁻¹ 위치에 취득.`);
         }
       }
       requestAnimationFrame(scanAnim);
