@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구조광 3D 스캐너 로그 분석기 | ATM 직무 기술 교육 시스템</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: #eff6ff;
+      --accent-red: #dc2626;
+      --accent-red-soft: #fef2f2;
+      --accent-amber: #d97706;
+      --accent-amber-soft: #fffbeb;
+      --accent-green: #059669;
+      --accent-green-soft: #ecfdf5;
+      --accent-slate: #475569;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      --font-mono: "Consolas", "Monaco", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-wrapper {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 28px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 상단 헤더 */
+    .top-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      flex-wrap: wrap;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .header-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .security-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-green);
+      background: var(--accent-green-soft);
+      border: 1px solid #a7f3d0;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-success {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+      border-color: #047857;
+    }
+
+    .btn-home {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: #ffffff;
+    }
+
+    .btn-home:hover {
+      background: #1e293b;
+      border-color: #1e293b;
+    }
+
+    /* 업로드 영역 */
+    .upload-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+    }
+
+    .drop-icon {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .drop-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .drop-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .drop-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-list-bar {
+      margin-top: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-list-bar.active {
+      display: flex;
+    }
+
+    .file-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-body);
+    }
+
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      color: var(--text-body);
+    }
+
+    .file-chip .file-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .file-chip .remove-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .file-chip .remove-btn:hover {
+      color: var(--accent-red);
+    }
+
+    /* 분석 결과 컨테이너 */
+    .results-section {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .results-section.active {
+      display: flex;
+    }
+
+    /* 요약 카드 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-value.is-red { color: var(--accent-red); }
+    .kpi-value.is-blue { color: var(--accent-blue); }
+    .kpi-value.is-green { color: var(--accent-green); }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 공통 패널 카드 */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 테이블 스타일 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-blue { background: var(--accent-blue-soft); color: var(--accent-blue); border: 1px solid #bfdbfe; }
+    .badge-red { background: var(--accent-red-soft); color: var(--accent-red); border: 1px solid #fecaca; }
+    .badge-amber { background: var(--accent-amber-soft); color: var(--accent-amber); border: 1px solid #fde68a; }
+    .badge-green { background: var(--accent-green-soft); color: var(--accent-green); border: 1px solid #a7f3d0; }
+    .badge-slate { background: #f1f5f9; color: var(--accent-slate); border: 1px solid #cbd5e1; }
+
+    /* 필터 바 */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-select,
+    .filter-input {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .filter-input {
+      min-width: 220px;
+    }
+
+    .raw-log-cell {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      max-width: 680px;
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+
+    .recovery-line {
+      margin-top: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-green-soft);
+      color: #065f46;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .recovery-line.is-fail {
+      background: var(--accent-red-soft);
+      color: #991b1b;
+    }
+
+    /* 자동 진단 코멘트 박스 */
+    .diag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diag-item {
+      border-radius: 10px;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent-blue);
+      background: var(--accent-blue-soft);
+    }
+
+    .diag-item.is-critical {
+      border-left-color: var(--accent-red);
+      background: var(--accent-red-soft);
+    }
+
+    .diag-item.is-warn {
+      border-left-color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+    }
+
+    .diag-item.is-ok {
+      border-left-color: var(--accent-green);
+      background: var(--accent-green-soft);
+    }
+
+    .diag-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .diag-body {
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.6;
+    }
+
+    /* 푸터 */
+    .app-footer {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 28px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-logo {
+      height: 28px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .footer-creator {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-body);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 빈 상태 안내 */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 1024px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-wrapper {
+        padding: 14px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 인쇄 / PDF 최적화 */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .app-wrapper {
+        max-width: 100%;
+        padding: 0;
+        gap: 12px;
+      }
+      .top-header,
+      .kpi-card,
+      .panel-card {
+        box-shadow: none;
+        border-color: #cbd5e1;
+        break-inside: avoid;
+      }
+      .table-wrap {
+        overflow: visible;
+      }
+      table {
+        font-size: 11px;
+      }
+      thead th, tbody td {
+        padding: 6px 8px;
+      }
+      .raw-log-cell {
+        max-width: none;
+        font-size: 10px;
+      }
+      .print-meta {
+        display: block !important;
+        font-size: 11px;
+        color: #475569;
+        margin-top: 4px;
+      }
+    }
+
+    .print-meta {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- 상단 헤더 -->
+    <header class="top-header">
+      <div class="header-title-group">
+        <div class="header-badge-row">
+          <span class="security-pill">🔒 100% 로컬 브라우저 메모리 분석 (서버 전송 없음)</span>
+          <span class="badge badge-slate">AbeoScan / Basler GigE / LC4500Bridge</span>
+        </div>
+        <h1 class="header-title">구조광 3D 스캐너 로그 분석기</h1>
+        <p class="header-sub">Log_YYYYMMDD.txt 및 에러 발췌 로그 다중 업로드 · 스캐너별 장애 통계 · 자동 원인 진단 리포트</p>
+        <p class="print-meta" id="printMetaText"></p>
+      </div>
+
+      <div class="header-actions no-print">
+        <button type="button" class="btn btn-success" id="btnExportCsv" disabled>📥 CSV 내보내기</button>
+        <button type="button" class="btn btn-primary" id="btnPrint" disabled>🖨️ 인쇄 / PDF 저장</button>
+        <a href="index.html" class="btn btn-home">🏠 교육 포털 (index.html)</a>
+      </div>
+    </header>
+
+    <!-- 파일 업로드 영역 -->
+    <section class="upload-card no-print">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">📂</div>
+        <div class="drop-title">여기에 로그 파일들을 드래그 앤 드롭하거나 클릭하여 선택하세요</div>
+        <div class="drop-desc">
+          여러 일자의 <code>Log_YYYYMMDD.txt</code> 또는 <code>ERR_Log모음.txt</code> 파일을 동시에 선택하여 통합 분석할 수 있습니다.
+        </div>
+        <div class="drop-controls">
+          <button type="button" class="btn btn-primary" id="btnSelectFiles">파일 선택 (다중 가능)</button>
+          <button type="button" class="btn" id="btnClearAll" style="display:none;">초기화</button>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".txt,.log,text/plain" style="display:none;" />
+      </div>
+
+      <div class="file-list-bar" id="fileListBar">
+        <div class="file-list-header">
+          <span id="fileCountLabel">불러온 파일 0개</span>
+          <span style="font-weight:500; color:var(--text-muted);">모든 파싱은 현재 PC 브라우저 메모리 내에서만 수행됩니다.</span>
+        </div>
+        <div class="file-chips" id="fileChips"></div>
+      </div>
+    </section>
+
+    <!-- 분석 결과 영역 -->
+    <main class="results-section" id="resultsSection">
+      <!-- 1. 요약 카드 -->
+      <section class="summary-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">분석된 총 파일 수</span>
+          <span class="kpi-value is-blue" id="kpiFiles">0</span>
+          <span class="kpi-sub" id="kpiFilesSub">-</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">전체 스캔 시도 횟수</span>
+          <span class="kpi-value" id="kpiScans">0</span>
+          <span class="kpi-sub" id="kpiScansSub">TEST_SCAN 트리거 및 스캔 사이클</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">총 에러 건수</span>
+          <span class="kpi-value is-red" id="kpiErrors">0</span>
+          <span class="kpi-sub" id="kpiErrorsSub">Grab / TCP / DB·시스템 합계</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">자동 재시도(try 1) 최종 복구율</span>
+          <span class="kpi-value is-green" id="kpiRecovery">-</span>
+          <span class="kpi-sub" id="kpiRecoverySub">재시도 성공 / 통신·캡처 에러</span>
+        </div>
+      </section>
+
+      <!-- 2. 스캐너 구성 정보표 -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📡 스캐너 구성 정보 (초기 구동부 자동 추출)</h2>
+            <p class="panel-sub">스캐너 ID(S0~S6), 시리얼/모델명(U15/M15), 카메라·프로젝터 IP 및 GigE 네트워크 파라미터</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>스캐너 ID</th>
+                <th>스캐너 모델/시리얼</th>
+                <th>카메라 모델 (시리얼)</th>
+                <th>카메라 IP</th>
+                <th>프로젝터 IP</th>
+                <th class="num">MTU</th>
+                <th class="num">InterpacketDelay</th>
+                <th class="num">BandwidthReserve</th>
+              </tr>
+            </thead>
+            <tbody id="configTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. 스캐너별 × 에러 유형별 집계표 -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📊 스캐너별 × 에러 유형별 집계</h2>
+            <p class="panel-sub">Grab timed out(첫 프레임 0.2 vs 중간/후반 프레임), TCP Receive timeout, DB/시스템 에러, 평균 온도 및 복구 건수</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>스캐너</th>
+                <th class="num">Grab 첫 프레임<br>(pattern[0.2/...])</th>
+                <th class="num">Grab 중간/후반<br>(기타 pattern)</th>
+                <th class="num">TCP Receive timeout<br>(LC4500Bridge)</th>
+                <th class="num">DB 및 시스템 에러<br>(SQL/연결/설정)</th>
+                <th class="num">합계</th>
+                <th class="num">평균 온도 (Temp)</th>
+                <th class="num">try 1 재시도 성공</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. 일자별 추이표 -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📅 일자별 에러 추이 및 특이사항</h2>
+            <p class="panel-sub">로그 타임스탬프(또는 파일명) 기준 일자별 장애 발생 현황</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>일자</th>
+                <th>출처 파일</th>
+                <th class="num">스캔 사이클</th>
+                <th class="num">Grab (0.2)</th>
+                <th class="num">Grab (기타)</th>
+                <th class="num">TCP Timeout</th>
+                <th class="num">DB/시스템</th>
+                <th class="num">총 에러</th>
+                <th class="num">try 1 성공</th>
+                <th>특이사항 요약</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. 상세 에러 로그 뷰어 -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🔍 상세 에러 로그 뷰어</h2>
+            <p class="panel-sub">원문 에러 라인과 직후 복구 로그(try 1 / Scan time / Failed to scan) 확인</p>
+          </div>
+          <div class="filter-bar no-print">
+            <select id="filterScanner" class="filter-select">
+              <option value="ALL">전체 스캐너</option>
+            </select>
+            <select id="filterType" class="filter-select">
+              <option value="ALL">전체 에러 유형</option>
+              <option value="GRAB_FIRST">Grab timed out (첫 프레임 0.2)</option>
+              <option value="GRAB_MID">Grab timed out (중간/후반 프레임)</option>
+              <option value="TCP_TIMEOUT">TCP Receive timeout (LC4500Bridge)</option>
+              <option value="DB_ERROR">DB 에러 (no such column 등)</option>
+              <option value="SYS_ERROR">시스템/연결 에러</option>
+            </select>
+            <input type="text" id="filterSearch" class="filter-input" placeholder="키워드 검색 (패턴, IP, 메시지...)" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:155px;">발생 일시</th>
+                <th style="width:120px;">스캐너</th>
+                <th style="width:155px;">에러 유형</th>
+                <th style="width:75px;" class="num">온도(℃)</th>
+                <th>원문 에러 로그 및 직후 복구 상태</th>
+                <th style="width:105px;">복구 결과</th>
+              </tr>
+            </thead>
+            <tbody id="detailTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar no-print" id="paginationBar">
+          <span id="detailCountInfo">총 0건</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn" id="btnPrevPage" style="padding:5px 10px; font-size:12px;">이전</button>
+            <span id="pageIndicator">1 / 1</span>
+            <button type="button" class="btn" id="btnNextPage" style="padding:5px 10px; font-size:12px;">다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 자동 원인 진단 코멘트 박스 -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🩺 규칙 기반 자동 원인 진단 코멘트</h2>
+            <p class="panel-sub">파싱된 장애 패턴(공통 첫 프레임 드롭, 특정 스캐너 편중, TCP 지연, DB 스키마 등)을 바탕으로 자동 생성된 점검 가이드</p>
+          </div>
+        </div>
+        <div class="diag-list" id="diagnosisBox"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 좌측 하단 ATM 로고 및 제작자 표기 -->
+  <footer class="app-footer">
+    <div class="footer-brand">
+      <img src="./image/atm_red.png" alt="ATM 로고" class="footer-logo" onerror="this.onerror=null; this.src='atm_red.png';" />
+      <span class="footer-creator">제작자 : 교육관 유재광</span>
+    </div>
+    <div class="footer-note">ATM 산업용 로보틱스 &amp; 3D 비전 직무 기술 교육 시스템 · 100% Client-Side Log Analyzer</div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 상태 관리
+      const state = {
+        files: [], // { id, name, size, text }
+        analysis: null,
+        filteredErrors: [],
+        currentPage: 1,
+        pageSize: 100
+      };
+
+      // DOM 요소
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const btnSelectFiles = document.getElementById('btnSelectFiles');
+      const btnClearAll = document.getElementById('btnClearAll');
+      const btnExportCsv = document.getElementById('btnExportCsv');
+      const btnPrint = document.getElementById('btnPrint');
+      const fileListBar = document.getElementById('fileListBar');
+      const fileCountLabel = document.getElementById('fileCountLabel');
+      const fileChips = document.getElementById('fileChips');
+      const resultsSection = document.getElementById('resultsSection');
+
+      const filterScanner = document.getElementById('filterScanner');
+      const filterType = document.getElementById('filterType');
+      const filterSearch = document.getElementById('filterSearch');
+      const btnPrevPage = document.getElementById('btnPrevPage');
+      const btnNextPage = document.getElementById('btnNextPage');
+
+      // 파일 크기 포맷
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      // HTML 이스케이프
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 파일 읽기 (FileReader API)
+      function readFileAsText(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => reject(new Error('파일을 읽을 수 없습니다: ' + file.name));
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      async function handleFiles(fileList) {
+        const incoming = Array.from(fileList || []);
+        if (!incoming.length) return;
+
+        for (const file of incoming) {
+          const exists = state.files.some(f => f.name === file.name && f.size === file.size);
+          if (exists) continue;
+          try {
+            const text = await readFileAsText(file);
+            state.files.push({
+              id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+              name: file.name,
+              size: file.size,
+              text
+            });
+          } catch (err) {
+            alert(err.message);
+          }
+        }
+        runAnalysisAndRender();
+      }
+
+      // 이벤트 바인딩
+      btnSelectFiles.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropZone.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+        fileInput.value = '';
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        handleFiles(e.dataTransfer.files);
+      });
+
+      btnClearAll.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.files = [];
+        state.analysis = null;
+        state.filteredErrors = [];
+        renderFileChips();
+        resultsSection.classList.remove('active');
+        btnExportCsv.disabled = true;
+        btnPrint.disabled = true;
+      });
+
+      btnPrint.addEventListener('click', () => {
+        const meta = document.getElementById('printMetaText');
+        const now = new Date().toLocaleString('ko-KR');
+        meta.textContent = `출력 일시: ${now} | 분석 파일: ${state.files.map(f => f.name).join(', ')}`;
+        window.print();
+      });
+
+      filterScanner.addEventListener('change', () => { state.currentPage = 1; applyFilters(); });
+      filterType.addEventListener('change', () => { state.currentPage = 1; applyFilters(); });
+      filterSearch.addEventListener('input', () => { state.currentPage = 1; applyFilters(); });
+
+      btnPrevPage.addEventListener('click', () => {
+        if (state.currentPage > 1) {
+          state.currentPage--;
+          renderDetailTable();
+        }
+      });
+
+      btnNextPage.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(state.filteredErrors.length / state.pageSize));
+        if (state.currentPage < totalPages) {
+          state.currentPage++;
+          renderDetailTable();
+        }
+      });
+
+      btnExportCsv.addEventListener('click', exportCsvReport);
+
+      // 스캐너 라벨 정규화 (예: U2264 -> U15-2264, M2175 -> M15-2175)
+      function normalizeModelCode(raw) {
+        if (!raw) return '';
+        const clean = raw.trim().replace(/\s+/g, '');
+        let m = clean.match(/^([UM])15-?(\d{4})$/i);
+        if (m) return `${m[1].toUpperCase()}15-${m[2]}`;
+        m = clean.match(/^([UM])(\d{4})$/i);
+        if (m) return `${m[1].toUpperCase()}15-${m[2]}`;
+        return clean;
+      }
+
+      // 파일명에서 날짜 추출 (Log_20261021.txt -> 2026-10-21)
+      function extractDateFromFilename(name) {
+        const m = name.match(/(\d{4})[-_]?(\d{2})[-_]?(\d{2})/);
+        if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+        return '';
+      }
+
+      // 핵심 로그 파서
+      function parseAllFiles(files) {
+        const scannerConfigs = {}; // key: S0..S6
+        const modelToId = {};      // e.g., U15-2287 -> S0
+        const idToModel = {};      // e.g., S0 -> U15-2287
+        const errors = [];
+        const dailyStats = {};     // date -> { date, files: Set, scans, grabFirst, grabMid, tcp, dbSys, total, retryOk }
+
+        let totalTestScanTriggers = 0;
+        let totalScanCycles = 0;
+        let lastDateSeen = '';
+
+        function ensureConfig(id) {
+          if (!scannerConfigs[id]) {
+            scannerConfigs[id] = {
+              id,
+              modelCode: idToModel[id] || '-',
+              camModel: '-',
+              camSerial: '-',
+              camIp: '-',
+              projIp: '-',
+              mtu: '-',
+              interpacketDelay: '-',
+              bandwidthReserve: '-'
+            };
+          }
+          return scannerConfigs[id];
+        }
+
+        function ensureDaily(dateStr, fileName) {
+          const d = dateStr || '날짜 미상';
+          if (!dailyStats[d]) {
+            dailyStats[d] = {
+              date: d,
+              files: new Set(),
+              scans: 0,
+              grabFirst: 0,
+              grabMid: 0,
+              tcp: 0,
+              dbSys: 0,
+              total: 0,
+              retryOk: 0
+            };
+          }
+          if (fileName) dailyStats[d].files.add(fileName);
+          return dailyStats[d];
+        }
+
+        const tsRegex = /^\[?(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2}(?:\.\d+)?)\]/;
+
+        for (const fileObj of files) {
+          const fileDateFallback = extractDateFromFilename(fileObj.name);
+          const lines = fileObj.text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+
+          let currentConnectingId = null; // 초기 구동부 Connecting Scanner[N]
+          let pendingCam = null;
+          let pendingProj = null;
+          let activeScannerId = null;     // 런타임 S0 Start ~ S0 Done
+          let sectionModelHint = '';      // ERR_Log모음의 ====U2264... 섹션 힌트
+          let lastTemp = null;
+          let pendingError = null;        // 직전 에러 객체 (try 1 및 결과 매칭용)
+
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            if (!line || !line.trim()) continue;
+
+            // 타임스탬프 파싱
+            const tsMatch = line.match(tsRegex);
+            const lineDate = tsMatch ? tsMatch[1] : (lastDateSeen || fileDateFallback || '날짜 미상');
+            const lineTime = tsMatch ? tsMatch[2] : '';
+            const timestamp = tsMatch ? `${lineDate} ${lineTime}` : '-';
+            if (tsMatch) lastDateSeen = lineDate;
+
+            // ERR_Log모음 섹션 헤더 (예: ====U2264- err-14, ==== U 2279-err-12, ====M2172_err-23)
+            const secMatch = line.match(/={5,}\s*([UM]\s*\d{4})/i);
+            if (secMatch) {
+              sectionModelHint = normalizeModelCode(secMatch[1]);
+              activeScannerId = null;
+              pendingError = null;
+              continue;
+            }
+
+            // 1. 초기 구동부 스캐너 연결 정보 추출
+            const connMatch = line.match(/Connecting\s+[Ss]canner\[(\d+)\]/i);
+            if (connMatch) {
+              currentConnectingId = 'S' + connMatch[1];
+              ensureConfig(currentConnectingId);
+              pendingCam = null;
+              pendingProj = null;
+              continue;
+            }
+
+            if (currentConnectingId) {
+              // Selected projector 블록
+              if (line.includes('Selected projector:')) {
+                pendingProj = {};
+              } else if (pendingProj) {
+                const ipM = line.match(/\.IP:\s*([\d.]+)/);
+                if (ipM) {
+                  ensureConfig(currentConnectingId).projIp = ipM[1];
+                }
+                if (!line.startsWith('.') && !line.includes('Selected projector:')) {
+                  pendingProj = null;
+                }
+              }
+
+              // Selected camera 블록
+              if (line.includes('Selected camera:')) {
+                pendingCam = {};
+              } else if (pendingCam) {
+                const modM = line.match(/\.Model:\s*(\S+)/);
+                const serM = line.match(/\.Serial:\s*(\S+)/);
+                const ipM = line.match(/\.IP:\s*([\d.]+)/);
+                if (modM) ensureConfig(currentConnectingId).camModel = modM[1];
+                if (serM) ensureConfig(currentConnectingId).camSerial = serM[1];
+                if (ipM) ensureConfig(currentConnectingId).camIp = ipM[1];
+                if (!line.startsWith('.') && !line.includes('Selected camera:')) {
+                  pendingCam = null;
+                }
+              }
+
+              // JSON 형태 scannerN.json Fallback (연결 실패 전 로그)
+              const camIpJson = line.match(/"Description":\s*"Basler[^#]*#[^#]*#([\d.]+):/);
+              if (camIpJson && ensureConfig(currentConnectingId).camIp === '-') {
+                ensureConfig(currentConnectingId).camIp = camIpJson[1];
+              }
+              const camModJson = line.match(/"Model":\s*"(acA[^"]+)"/);
+              if (camModJson && ensureConfig(currentConnectingId).camModel === '-') {
+                ensureConfig(currentConnectingId).camModel = camModJson[1];
+              }
+              const camSerJson = line.match(/"Serial":\s*"(\d+)"/);
+              if (camSerJson && ensureConfig(currentConnectingId).camSerial === '-') {
+                ensureConfig(currentConnectingId).camSerial = camSerJson[1];
+              }
+
+              // SCANNER_0: Abeo3DScanner_acA1600-60gmNPE_25095751_...
+              const scDoneMatch = line.match(/SCANNER_(\d+):\s*Abeo3DScanner_([^_]+)_(\d+)_/);
+              if (scDoneMatch) {
+                const sid = 'S' + scDoneMatch[1];
+                const cfg = ensureConfig(sid);
+                if (cfg.camModel === '-') cfg.camModel = scDoneMatch[2];
+                if (cfg.camSerial === '-') cfg.camSerial = scDoneMatch[3];
+              }
+            }
+
+            // 2. 스캔 시작 / 종료 / 파라미터 추출
+            if (line.includes('PLC.DI') && line.includes('TEST_SCAN')) {
+              totalTestScanTriggers++;
+              ensureDaily(lineDate, fileObj.name);
+              continue;
+            }
+
+            const sStartMatch = line.match(/\[INFO\]\s+(S\d+)\s+Start\b/);
+            if (sStartMatch) {
+              activeScannerId = sStartMatch[1];
+              currentConnectingId = null;
+              totalScanCycles++;
+              ensureDaily(lineDate, fileObj.name).scans++;
+              ensureConfig(activeScannerId);
+              continue;
+            }
+
+            const sDoneMatch = line.match(/\[INFO\]\s+(S\d+)\s+Done\b/);
+            if (sDoneMatch) {
+              if (pendingError && pendingError.recoveryStatus === 'pending') {
+                pendingError.recoveryStatus = 'recovered';
+                pendingError.recoveryDetail = (pendingError.recoveryDetail ? pendingError.recoveryDetail + ' → ' : '') + `${sDoneMatch[1]} Done (정상 완료)`;
+                pendingError = null;
+              }
+              activeScannerId = null;
+              continue;
+            }
+
+            // 네트워크 파라미터 (MTU, InterpacketDelay, BandwidthReserve)
+            const mtuM = line.match(/\bMTU=(\d+)/);
+            if (mtuM && activeScannerId) {
+              ensureConfig(activeScannerId).mtu = mtuM[1];
+            }
+            const ipdM = line.match(/\bInterpacketDelay=(\d+)/);
+            if (ipdM && activeScannerId) {
+              ensureConfig(activeScannerId).interpacketDelay = ipdM[1];
+            }
+            const bwrM = line.match(/\bBandwidthReserve=(\d+)/);
+            if (bwrM && activeScannerId) {
+              ensureConfig(activeScannerId).bandwidthReserve = bwrM[1];
+            }
+
+            // Scan time 라인에서 S0 <-> U15-2287 매핑
+            const scanTimeM = line.match(/\[INFO\]\s+\[([UM]15-\d{4})\]\s+Scan time:/);
+            if (scanTimeM) {
+              const mCode = scanTimeM[1];
+              if (activeScannerId) {
+                modelToId[mCode] = activeScannerId;
+                idToModel[activeScannerId] = mCode;
+                ensureConfig(activeScannerId).modelCode = mCode;
+              }
+              if (pendingError && pendingError.recoveryStatus === 'pending') {
+                pendingError.recoveryStatus = 'recovered';
+                pendingError.recoveryDetail = (pendingError.recoveryDetail ? pendingError.recoveryDetail + ' → ' : '') + `Scan time 정상 완료`;
+                if (!pendingError.scannerModel || pendingError.scannerModel === '-') {
+                  pendingError.scannerModel = mCode;
+                }
+                pendingError = null;
+              }
+              continue;
+            }
+
+            // 온도 추출
+            const tempM = line.match(/Temp\s*=\s*\[([\d.]+)/);
+            if (tempM) {
+              const tVal = parseFloat(tempM[1]);
+              if (!isNaN(tVal)) {
+                lastTemp = tVal;
+                if (pendingError && pendingError.temp === null) {
+                  pendingError.temp = tVal;
+                }
+              }
+            }
+
+            // try 1 재시도 로그
+            const tryM = line.match(/\[WARN\]\s+\[([UM]15-\d{4})\]\s+try\s+(\d+)/);
+            if (tryM) {
+              const mCode = tryM[1];
+              if (activeScannerId && !idToModel[activeScannerId]) {
+                modelToId[mCode] = activeScannerId;
+                idToModel[activeScannerId] = mCode;
+                ensureConfig(activeScannerId).modelCode = mCode;
+              }
+              if (pendingError) {
+                pendingError.hasTry1 = true;
+                pendingError.recoveryDetail = `[WARN] [${mCode}] try ${tryM[2]}`;
+                if (!pendingError.scannerModel || pendingError.scannerModel === '-') {
+                  pendingError.scannerModel = mCode;
+                }
+                if (pendingError.scannerId === '-' && modelToId[mCode]) {
+                  pendingError.scannerId = modelToId[mCode];
+                }
+                // ERR_Log모음 등 S0 Done이 없는 발췌 로그에서는 try 1 직후 Failed to scan이 안 나오면 복구로 간주하기 위해 pending 유지
+              }
+              continue;
+            }
+
+            // 3. 에러 감지 및 분류
+            // 패턴 캡처 실패 (Grab timed out 세트 시작)
+            const patFailM = line.match(/\[ERROR\]\s+Failed to capture pattern\[([^\]]+)\]/);
+            if (patFailM) {
+              const patStr = patFailM[1]; // e.g. 0.2/1.16 or 0.15/1.16 or 2.15/3.16
+              const isFirstFrame = /^0\.2\b/.test(patStr);
+              const errType = isFirstFrame ? 'GRAB_FIRST' : 'GRAB_MID';
+
+              // 다음 라인에 Grab timed out 예외가 이어지는지 확인
+              let nextLine = (i + 1 < lines.length) ? lines[i + 1] : '';
+              let rawText = line;
+              if (nextLine.includes('Grab timed out')) {
+                rawText += '\n' + nextLine;
+                i++; // 다음 라인 소비
+              }
+
+              // 직전 pendingError가 있었고 try 1이 찍힌 뒤 다시 같은 스캔에서 에러가 나면 직전 것은 실패 처리
+              if (pendingError && pendingError.recoveryStatus === 'pending') {
+                pendingError.recoveryStatus = pendingError.hasTry1 ? 'recovered' : 'unrecovered';
+              }
+
+              const modelGuess = (activeScannerId && idToModel[activeScannerId]) || sectionModelHint || '-';
+              const idGuess = activeScannerId || (modelGuess !== '-' ? (modelToId[modelGuess] || '-') : '-');
+
+              const errObj = {
+                fileName: fileObj.name,
+                date: lineDate,
+                timestamp,
+                scannerId: idGuess,
+                scannerModel: modelGuess,
+                type: errType,
+                pattern: patStr,
+                rawText,
+                temp: lastTemp,
+                hasTry1: false,
+                recoveryStatus: 'pending',
+                recoveryDetail: ''
+              };
+              errors.push(errObj);
+              pendingError = errObj;
+
+              const dStat = ensureDaily(lineDate, fileObj.name);
+              dStat.total++;
+              if (errType === 'GRAB_FIRST') dStat.grabFirst++;
+              else dStat.grabMid++;
+              continue;
+            }
+
+            // 단독 Grab timed out (Failed to capture pattern 없이 나온 경우)
+            if (line.includes('[ERROR]') && line.includes('Grab timed out')) {
+              const modelGuess = (activeScannerId && idToModel[activeScannerId]) || sectionModelHint || '-';
+              const idGuess = activeScannerId || (modelGuess !== '-' ? (modelToId[modelGuess] || '-') : '-');
+              const errObj = {
+                fileName: fileObj.name,
+                date: lineDate,
+                timestamp,
+                scannerId: idGuess,
+                scannerModel: modelGuess,
+                type: 'GRAB_MID',
+                pattern: '-',
+                rawText: line,
+                temp: lastTemp,
+                hasTry1: false,
+                recoveryStatus: 'pending',
+                recoveryDetail: ''
+              };
+              errors.push(errObj);
+              pendingError = errObj;
+              const dStat = ensureDaily(lineDate, fileObj.name);
+              dStat.total++;
+              dStat.grabMid++;
+              continue;
+            }
+
+            // TCP Receive timeout (LC4500Bridge)
+            if (line.includes('[ERROR]') && (line.includes('Receive timeout') || line.includes('Lc4500Bridge') || line.includes('LC4500Bridge'))) {
+              let rawText = line;
+              // 다음 몇 줄에 LC4500Bridge.h 등이 이어지면 합치기
+              for (let k = 1; k <= 2 && i + k < lines.length; k++) {
+                if (lines[i + k].includes('LC4500Bridge') || lines[i + k].includes('Lc4500Bridge')) {
+                  rawText += '\n' + lines[i + k];
+                  i += k;
+                  break;
+                }
+              }
+              if (pendingError && pendingError.recoveryStatus === 'pending') {
+                pendingError.recoveryStatus = pendingError.hasTry1 ? 'recovered' : 'unrecovered';
+              }
+              const modelGuess = (activeScannerId && idToModel[activeScannerId]) || sectionModelHint || '-';
+              const idGuess = activeScannerId || (modelGuess !== '-' ? (modelToId[modelGuess] || '-') : '-');
+              const errObj = {
+                fileName: fileObj.name,
+                date: lineDate,
+                timestamp,
+                scannerId: idGuess,
+                scannerModel: modelGuess,
+                type: 'TCP_TIMEOUT',
+                pattern: '-',
+                rawText,
+                temp: lastTemp,
+                hasTry1: false,
+                recoveryStatus: 'pending',
+                recoveryDetail: ''
+              };
+              errors.push(errObj);
+              pendingError = errObj;
+              const dStat = ensureDaily(lineDate, fileObj.name);
+              dStat.total++;
+              dStat.tcp++;
+              continue;
+            }
+
+            // Failed to scan (재시도 후에도 최종 실패)
+            if (line.includes('[ERROR]') && line.includes('Failed to scan')) {
+              if (pendingError) {
+                pendingError.recoveryStatus = 'failed';
+                pendingError.recoveryDetail = (pendingError.recoveryDetail ? pendingError.recoveryDetail + ' → ' : '') + 'Failed to scan (최종 실패)';
+                pendingError = null;
+              }
+              continue;
+            }
+
+            // DB 에러 (no such column: RESULT, Failed to execute query)
+            if ((line.includes('[ERROR]') && line.includes('Failed to execute query')) || line.includes('no such column')) {
+              let rawText = line;
+              // SQL 쿼리 멀티라인 중 no such column 까지 요약 수집
+              if (line.includes('Failed to execute query')) {
+                for (let k = 1; k <= 15 && i + k < lines.length; k++) {
+                  if (lines[i + k].includes('no such column')) {
+                    rawText += '\n... ' + lines[i + k].trim();
+                    i += k;
+                    break;
+                  }
+                }
+              }
+              const errObj = {
+                fileName: fileObj.name,
+                date: lineDate,
+                timestamp,
+                scannerId: 'SYSTEM',
+                scannerModel: 'SQLite DB',
+                type: 'DB_ERROR',
+                pattern: '-',
+                rawText,
+                temp: null,
+                hasTry1: false,
+                recoveryStatus: 'na',
+                recoveryDetail: 'DB 스키마 점검 필요'
+              };
+              errors.push(errObj);
+              const dStat = ensureDaily(lineDate, fileObj.name);
+              dStat.total++;
+              dStat.dbSys++;
+              continue;
+            }
+
+            // 기타 시스템/연결 에러 ([ERROR])
+            if (line.includes('[ERROR]')) {
+              // [SCANNER0] 같은 태그 추출
+              const scTag = line.match(/\[SCANNER(\d+)\]/i);
+              let sid = scTag ? ('S' + scTag[1]) : (activeScannerId || 'SYSTEM');
+              let smod = (sid !== 'SYSTEM' && idToModel[sid]) ? idToModel[sid] : (sectionModelHint || 'System/Init');
+
+              // 단순 "Failed to connect." 직후 "[SCANNER3] Failed to connect to scanner..."가 오면 합쳐서 중복 방지
+              if (line.trim().endsWith('Failed to connect.') && i + 1 < lines.length && lines[i + 1].includes('Failed to connect to scanner')) {
+                continue;
+              }
+
+              const errObj = {
+                fileName: fileObj.name,
+                date: lineDate,
+                timestamp,
+                scannerId: sid,
+                scannerModel: smod,
+                type: 'SYS_ERROR',
+                pattern: '-',
+                rawText: line,
+                temp: null,
+                hasTry1: false,
+                recoveryStatus: 'na',
+                recoveryDetail: '초기화/연결 상태 확인'
+              };
+              errors.push(errObj);
+              const dStat = ensureDaily(lineDate, fileObj.name);
+              dStat.total++;
+              dStat.dbSys++;
+            }
+          }
+
+          // 파일 끝에서 pendingError 정리 (try 1이 있었고 Failed to scan이 없었으면 복구 성공으로 간주)
+          if (pendingError && pendingError.recoveryStatus === 'pending') {
+            pendingError.recoveryStatus = pendingError.hasTry1 ? 'recovered' : 'unrecovered';
+          }
+        }
+
+        // 남아있는 pending 상태 정리 (ERR_Log모음 등 발췌 로그에서 try 1 이후 다음 에러로 넘어간 경우)
+        for (const err of errors) {
+          if (err.recoveryStatus === 'pending') {
+            err.recoveryStatus = err.hasTry1 ? 'recovered' : 'unrecovered';
+          }
+          if (err.recoveryStatus === 'recovered') {
+            const dStat = dailyStats[err.date];
+            if (dStat) dStat.retryOk++;
+          }
+        }
+
+        return {
+          scannerConfigs,
+          errors,
+          dailyStats,
+          totalTestScanTriggers,
+          totalScanCycles
+        };
+      }
+
+      // 분석 실행 및 렌더링
+      function runAnalysisAndRender() {
+        renderFileChips();
+        if (state.files.length === 0) {
+          resultsSection.classList.remove('active');
+          btnExportCsv.disabled = true;
+          btnPrint.disabled = true;
+          return;
+        }
+
+        state.analysis = parseAllFiles(state.files);
+        resultsSection.classList.add('active');
+        btnExportCsv.disabled = false;
+        btnPrint.disabled = false;
+
+        renderSummaryCards();
+        renderConfigTable();
+        renderMatrixTable();
+        renderDailyTable();
+        populateScannerFilter();
+        state.currentPage = 1;
+        applyFilters();
+        renderDiagnosis();
+      }
+
+      function renderFileChips() {
+        if (state.files.length === 0) {
+          fileListBar.classList.remove('active');
+          btnClearAll.style.display = 'none';
+          fileChips.innerHTML = '';
+          return;
+        }
+        fileListBar.classList.add('active');
+        btnClearAll.style.display = 'inline-flex';
+        fileCountLabel.textContent = `불러온 파일 ${state.files.length}개`;
+
+        fileChips.innerHTML = state.files.map(f => `
+          <div class="file-chip">
+            <span>📄 ${escapeHtml(f.name)}</span>
+            <span class="file-meta">${formatBytes(f.size)}</span>
+            <button type="button" class="remove-btn" data-id="${escapeHtml(f.id)}" title="파일 제거">×</button>
+          </div>
+        `).join('');
+
+        fileChips.querySelectorAll('.remove-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-id');
+            state.files = state.files.filter(f => f.id !== id);
+            runAnalysisAndRender();
+          });
+        });
+      }
+
+      function renderSummaryCards() {
+        const a = state.analysis;
+        document.getElementById('kpiFiles').textContent = state.files.length.toLocaleString();
+        document.getElementById('kpiFilesSub').textContent = state.files.map(f => f.name).slice(0, 3).join(', ') + (state.files.length > 3 ? ` 외 ${state.files.length - 3}건` : '');
+
+        const scanDisplay = a.totalScanCycles > 0 ? a.totalScanCycles : a.totalTestScanTriggers;
+        document.getElementById('kpiScans').textContent = scanDisplay.toLocaleString();
+        document.getElementById('kpiScansSub').textContent = `TEST_SCAN 명령 ${a.totalTestScanTriggers}회 · 개별 스캔 ${a.totalScanCycles.toLocaleString()}회`;
+
+        document.getElementById('kpiErrors').textContent = a.errors.length.toLocaleString();
+        const grabCnt = a.errors.filter(e => e.type === 'GRAB_FIRST' || e.type === 'GRAB_MID').length;
+        const tcpCnt = a.errors.filter(e => e.type === 'TCP_TIMEOUT').length;
+        const sysCnt = a.errors.length - grabCnt - tcpCnt;
+        document.getElementById('kpiErrorsSub').textContent = `Grab ${grabCnt} · TCP ${tcpCnt} · DB/시스템 ${sysCnt}`;
+
+        // 복구율: 통신/캡처 에러(Grab + TCP) 중 try 1 최종 복구 성공 비율
+        const retryable = a.errors.filter(e => e.type === 'GRAB_FIRST' || e.type === 'GRAB_MID' || e.type === 'TCP_TIMEOUT');
+        const recovered = retryable.filter(e => e.recoveryStatus === 'recovered').length;
+        if (retryable.length > 0) {
+          const pct = ((recovered / retryable.length) * 100).toFixed(1);
+          document.getElementById('kpiRecovery').textContent = pct + '%';
+          document.getElementById('kpiRecoverySub').textContent = `${recovered}건 복구 / ${retryable.length}건 대상 (try 1)`;
+        } else {
+          document.getElementById('kpiRecovery').textContent = '-';
+          document.getElementById('kpiRecoverySub').textContent = '재시도 대상 에러 없음';
+        }
+      }
+
+      function renderConfigTable() {
+        const tbody = document.getElementById('configTableBody');
+        const keys = Object.keys(state.analysis.scannerConfigs).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+        if (keys.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty-state">초기 구동부(Connecting Scanner) 정보가 포함된 로그가 없습니다. (발췌 로그만 업로드된 경우 아래 집계표를 확인하세요)</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = keys.map(k => {
+          const c = state.analysis.scannerConfigs[k];
+          return `
+            <tr>
+              <td><span class="badge badge-blue">${escapeHtml(c.id)}</span></td>
+              <td class="mono" style="font-weight:700;">${escapeHtml(c.modelCode)}</td>
+              <td class="mono">${escapeHtml(c.camModel)} (${escapeHtml(c.camSerial)})</td>
+              <td class="mono">${escapeHtml(c.camIp)}</td>
+              <td class="mono">${escapeHtml(c.projIp)}</td>
+              <td class="num">${escapeHtml(c.mtu)}</td>
+              <td class="num">${escapeHtml(c.interpacketDelay)}</td>
+              <td class="num">${escapeHtml(c.bandwidthReserve)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function getScannerDisplayKey(err) {
+        if (err.scannerId === 'SYSTEM') return 'SYSTEM (DB/공통)';
+        if (err.scannerId !== '-' && err.scannerModel !== '-') return `${err.scannerId} (${err.scannerModel})`;
+        if (err.scannerModel !== '-') return err.scannerModel;
+        if (err.scannerId !== '-') return err.scannerId;
+        return '미확인 스캐너';
+      }
+
+      function renderMatrixTable() {
+        const tbody = document.getElementById('matrixTableBody');
+        const groups = {};
+
+        for (const err of state.analysis.errors) {
+          const key = getScannerDisplayKey(err);
+          if (!groups[key]) {
+            groups[key] = {
+              label: key,
+              grabFirst: 0,
+              grabMid: 0,
+              tcp: 0,
+              dbSys: 0,
+              total: 0,
+              temps: [],
+              retryOk: 0
+            };
+          }
+          const g = groups[key];
+          g.total++;
+          if (err.type === 'GRAB_FIRST') g.grabFirst++;
+          else if (err.type === 'GRAB_MID') g.grabMid++;
+          else if (err.type === 'TCP_TIMEOUT') g.tcp++;
+          else g.dbSys++;
+
+          if (err.temp !== null && !isNaN(err.temp)) g.temps.push(err.temp);
+          if (err.recoveryStatus === 'recovered') g.retryOk++;
+        }
+
+        const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        if (keys.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty-state">감지된 에러가 없습니다.</td></tr>`;
+          return;
+        }
+
+        let sumGF = 0, sumGM = 0, sumTcp = 0, sumDb = 0, sumTot = 0, sumOk = 0;
+        const rowsHtml = keys.map(k => {
+          const g = groups[k];
+          sumGF += g.grabFirst;
+          sumGM += g.grabMid;
+          sumTcp += g.tcp;
+          sumDb += g.dbSys;
+          sumTot += g.total;
+          sumOk += g.retryOk;
+          const avgTemp = g.temps.length > 0 ? (g.temps.reduce((s, v) => s + v, 0) / g.temps.length).toFixed(2) + ' ℃' : '-';
+          return `
+            <tr>
+              <td style="font-weight:700;">${escapeHtml(g.label)}</td>
+              <td class="num">${g.grabFirst > 0 ? `<span class="badge badge-amber">${g.grabFirst}</span>` : '0'}</td>
+              <td class="num">${g.grabMid > 0 ? `<span class="badge badge-red">${g.grabMid}</span>` : '0'}</td>
+              <td class="num">${g.tcp > 0 ? `<span class="badge badge-blue">${g.tcp}</span>` : '0'}</td>
+              <td class="num">${g.dbSys > 0 ? `<span class="badge badge-slate">${g.dbSys}</span>` : '0'}</td>
+              <td class="num" style="font-weight:800;">${g.total}</td>
+              <td class="num">${avgTemp}</td>
+              <td class="num">${g.retryOk > 0 ? `<span class="badge badge-green">${g.retryOk}</span>` : '0'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalRow = `
+          <tr style="background:var(--bg-subtle); font-weight:800;">
+            <td>전체 합계</td>
+            <td class="num">${sumGF}</td>
+            <td class="num">${sumGM}</td>
+            <td class="num">${sumTcp}</td>
+            <td class="num">${sumDb}</td>
+            <td class="num">${sumTot}</td>
+            <td class="num">-</td>
+            <td class="num">${sumOk}</td>
+          </tr>
+        `;
+        tbody.innerHTML = rowsHtml + totalRow;
+      }
+
+      function renderDailyTable() {
+        const tbody = document.getElementById('dailyTableBody');
+        const dates = Object.keys(state.analysis.dailyStats).sort();
+        if (dates.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="10" class="empty-state">일자별 데이터가 없습니다.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = dates.map(d => {
+          const s = state.analysis.dailyStats[d];
+          const notes = [];
+          if (s.grabFirst > 0) notes.push(`첫 프레임(0.2) 드롭 ${s.grabFirst}건`);
+          if (s.grabMid > 0) notes.push(`중간 프레임 타임아웃 ${s.grabMid}건`);
+          if (s.tcp > 0) notes.push(`프로젝터 TCP 지연 ${s.tcp}건`);
+          if (s.dbSys > 0) notes.push(`DB/초기화 에러 ${s.dbSys}건`);
+          if (notes.length === 0) notes.push('특이 에러 없음 (정상)');
+
+          return `
+            <tr>
+              <td class="mono" style="font-weight:700;">${escapeHtml(s.date)}</td>
+              <td style="font-size:12px; color:var(--text-muted);">${escapeHtml(Array.from(s.files).join(', '))}</td>
+              <td class="num">${s.scans.toLocaleString()}</td>
+              <td class="num">${s.grabFirst}</td>
+              <td class="num">${s.grabMid}</td>
+              <td class="num">${s.tcp}</td>
+              <td class="num">${s.dbSys}</td>
+              <td class="num" style="font-weight:800;">${s.total}</td>
+              <td class="num">${s.retryOk}</td>
+              <td>${escapeHtml(notes.join(' · '))}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function populateScannerFilter() {
+        const keys = new Set();
+        for (const err of state.analysis.errors) {
+          keys.add(getScannerDisplayKey(err));
+        }
+        const sorted = Array.from(keys).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        filterScanner.innerHTML = `<option value="ALL">전체 스캐너</option>` +
+          sorted.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+      }
+
+      function applyFilters() {
+        if (!state.analysis) return;
+        const scVal = filterScanner.value;
+        const tpVal = filterType.value;
+        const qVal = filterSearch.value.trim().toLowerCase();
+
+        state.filteredErrors = state.analysis.errors.filter(err => {
+          if (scVal !== 'ALL' && getScannerDisplayKey(err) !== scVal) return false;
+          if (tpVal !== 'ALL' && err.type !== tpVal) return false;
+          if (qVal) {
+            const hay = (err.timestamp + ' ' + getScannerDisplayKey(err) + ' ' + err.rawText + ' ' + err.recoveryDetail).toLowerCase();
+            if (!hay.includes(qVal)) return false;
+          }
+          return true;
+        });
+
+        renderDetailTable();
+      }
+
+      function typeLabelBadge(type) {
+        switch (type) {
+          case 'GRAB_FIRST': return '<span class="badge badge-amber">Grab (첫 프레임 0.2)</span>';
+          case 'GRAB_MID': return '<span class="badge badge-red">Grab (중간/후반)</span>';
+          case 'TCP_TIMEOUT': return '<span class="badge badge-blue">TCP Receive timeout</span>';
+          case 'DB_ERROR': return '<span class="badge badge-slate">DB 에러</span>';
+          default: return '<span class="badge badge-slate">시스템/연결</span>';
+        }
+      }
+
+      function recoveryBadge(status) {
+        if (status === 'recovered') return '<span class="badge badge-green">재시도 성공</span>';
+        if (status === 'failed' || status === 'unrecovered') return '<span class="badge badge-red">복구 실패</span>';
+        return '<span class="badge badge-slate">해당 없음</span>';
+      }
+
+      function renderDetailTable() {
+        const tbody = document.getElementById('detailTableBody');
+        const total = state.filteredErrors.length;
+        const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+        document.getElementById('detailCountInfo').textContent = `필터링 결과: 총 ${total.toLocaleString()}건`;
+        document.getElementById('pageIndicator').textContent = `${state.currentPage} / ${totalPages}`;
+        btnPrevPage.disabled = state.currentPage <= 1;
+        btnNextPage.disabled = state.currentPage >= totalPages;
+
+        if (total === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="empty-state">조건에 일치하는 에러 로그가 없습니다.</td></tr>`;
+          return;
+        }
+
+        const start = (state.currentPage - 1) * state.pageSize;
+        const slice = state.filteredErrors.slice(start, start + state.pageSize);
+
+        tbody.innerHTML = slice.map(err => {
+          const recHtml = err.recoveryDetail
+            ? `<div class="recovery-line ${err.recoveryStatus === 'failed' || err.recoveryStatus === 'unrecovered' ? 'is-fail' : ''}">${escapeHtml(err.recoveryDetail)}</div>`
+            : '';
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(err.timestamp)}</td>
+              <td style="font-weight:700;">${escapeHtml(getScannerDisplayKey(err))}</td>
+              <td>${typeLabelBadge(err.type)}</td>
+              <td class="num">${err.temp !== null ? err.temp.toFixed(1) : '-'}</td>
+              <td class="raw-log-cell">${escapeHtml(err.rawText)}${recHtml}</td>
+              <td>${recoveryBadge(err.recoveryStatus)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 규칙 기반 자동 원인 진단
+      function renderDiagnosis() {
+        const box = document.getElementById('diagnosisBox');
+        const errs = state.analysis.errors;
+        const items = [];
+
+        if (errs.length === 0) {
+          box.innerHTML = `
+            <div class="diag-item is-ok">
+              <div class="diag-title">✅ 정상 상태 — 특이 장애가 감지되지 않았습니다.</div>
+              <div class="diag-body">불러온 로그 파일에서 Grab timed out, TCP Receive timeout 또는 시스템 오류가 발견되지 않았습니다.</div>
+            </div>
+          `;
+          return;
+        }
+
+        // 1. 전 스캐너 공통 첫 프레임(0.2) Grab timed out 여부
+        const grabFirstErrs = errs.filter(e => e.type === 'GRAB_FIRST');
+        const grabFirstScanners = new Set(grabFirstErrs.map(e => getScannerDisplayKey(e)));
+        if (grabFirstScanners.size >= 2) {
+          items.push({
+            level: 'is-critical',
+            title: `🌐 다수 스캐너(${grabFirstScanners.size}대) 공통 첫 프레임(pattern[0.2/...]) Grab timed out 감지 (${grabFirstErrs.length}건)`,
+            body: `개별 스캐너 하드웨어 불량이 아닌 <strong>PC NIC 설정(Basler GigE Vision Filter Driver 활성화, Jumbo Packet 9014바이트, 수신 버퍼(Receive Buffers) 최댓값, 네트워크 어댑터 절전 모드 해제)</strong> 및 <code>InterpacketDelay</code> / <code>BandwidthReserve</code> 패킷 간격 튜닝 점검이 필요합니다.`
+          });
+        } else if (grabFirstErrs.length > 0) {
+          items.push({
+            level: 'is-warn',
+            title: `⚠️ 첫 프레임(pattern[0.2/...]) Grab timed out 발생 (${grabFirstErrs.length}건)`,
+            body: `트리거 직후 첫 패킷 수신 지연이 발생했습니다. <code>InterpacketDelay</code> 상향 또는 PC NIC 수신 버퍼 및 방화벽 예외 설정을 확인하세요.`
+          });
+        }
+
+        // 2. 중간/후반 프레임 Grab timed out 또는 복구 실패 집중 스캐너
+        const grabMidErrs = errs.filter(e => e.type === 'GRAB_MID');
+        const failedErrs = errs.filter(e => e.recoveryStatus === 'failed' || e.recoveryStatus === 'unrecovered');
+        if (grabMidErrs.length > 0 || failedErrs.length > 0) {
+          const byScanner = {};
+          for (const e of [...grabMidErrs, ...failedErrs]) {
+            const k = getScannerDisplayKey(e);
+            byScanner[k] = (byScanner[k] || 0) + 1;
+          }
+          const topList = Object.entries(byScanner).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v}건)`).join(', ');
+          items.push({
+            level: failedErrs.length > 0 ? 'is-critical' : 'is-warn',
+            title: `🔌 중간/후반 프레임 패킷 손실(${grabMidErrs.length}건) 및 최종 스캔 실패(${failedErrs.length}건) 감지`,
+            body: `집중 발생 대상: <strong>${escapeHtml(topList)}</strong>.<br>전송 도중 패킷 유실이나 재시도 후에도 복구되지 않은 경우는 해당 스캐너의 <strong>RJ45 랜 케이블 접촉 불량, PoE/DC 24V 전원 전압 강하, 또는 스위칭 허브 포트 불량</strong>을 우선 점검하세요.`
+          });
+        }
+
+        // 3. TCP Receive timeout (LC4500Bridge)
+        const tcpErrs = errs.filter(e => e.type === 'TCP_TIMEOUT');
+        if (tcpErrs.length > 0) {
+          items.push({
+            level: 'is-warn',
+            title: `📽️ 프로젝터 TCP Receive timeout (LC4500Bridge) 발생 (${tcpErrs.length}건)`,
+            body: `프로젝터(<code>LC4500Bridge</code>, 포트 <code>12345</code>) 응답 대기 시간 초과가 감지되었습니다. 프로젝터 제어 보드(192.168.xx.10) 네트워크 응답 지연, 스위치 포트 속도/이중화(Full Duplex) 설정 또는 전원 노이즈 여부를 확인하세요.`
+          });
+        }
+
+        // 4. DB 및 시스템/초기화 에러
+        const dbErrs = errs.filter(e => e.type === 'DB_ERROR');
+        const sysErrs = errs.filter(e => e.type === 'SYS_ERROR');
+        if (dbErrs.length > 0) {
+          items.push({
+            level: 'is-warn',
+            title: `🗄️ SQLite DB 쿼리 오류 감지 (${dbErrs.length}건)`,
+            body: `<code>no such column: RESULT</code> 등 데이터베이스 스키마 불일치 오류가 확인되었습니다. 프로그램 버전과 <code>database.db</code> 파일 스키마 호환성을 점검하세요.`
+          });
+        }
+        if (sysErrs.length > 0) {
+          items.push({
+            level: 'is-warn',
+            title: `⚙️ 초기 구동 / PLC / 설정 파일 오류 감지 (${sysErrs.length}건)`,
+            body: `초기 부팅 시 장비 Ping 실패, 핸드아이(<code>handeye*.json</code>) 누락 또는 PLC 연결 지연 로그가 포함되어 있습니다. 가동 전 장비 전원 투입 순서 및 IP 대역(192.168.xxx.yyy)을 확인하세요.`
+          });
+        }
+
+        // 5. 온도 점검
+        const temps = errs.map(e => e.temp).filter(t => t !== null && !isNaN(t));
+        if (temps.length > 0) {
+          const maxT = Math.max(...temps);
+          const avgT = temps.reduce((s, v) => s + v, 0) / temps.length;
+          if (maxT >= 45) {
+            items.push({
+              level: 'is-warn',
+              title: `🌡️ 스캐너 내부 온도 상승 감지 (최고 ${maxT.toFixed(1)}℃ / 평균 ${avgT.toFixed(1)}℃)`,
+              body: `고온 환경에서는 이미지 센서 노이즈 및 통신 오류가 증가할 수 있습니다. 냉각 팬 및 외함 환기 상태를 점검하세요.`
+            });
+          } else {
+            items.push({
+              level: 'is-ok',
+              title: `🌡️ 스캐너 동작 온도 양호 (평균 ${avgT.toFixed(1)}℃, 최고 ${maxT.toFixed(1)}℃)`,
+              body: `에러 발생 시점의 스캐너 온도는 정상 범위(45℃ 미만)로, 열화로 인한 하드웨어 장애 가능성은 낮습니다.`
+            });
+          }
+        }
+
+        box.innerHTML = items.map(it => `
+          <div class="diag-item ${it.level}">
+            <div class="diag-title">${it.title}</div>
+            <div class="diag-body">${it.body}</div>
+          </div>
+        `).join('');
+      }
+
+      // CSV 내보내기 (UTF-8 BOM 포함으로 엑셀 한글 깨짐 방지)
+      function exportCsvReport() {
+        if (!state.analysis) return;
+        const rows = [['발생일시', '출처파일', '스캐너ID', '모델/시리얼', '에러유형', '패턴', '온도(C)', '재시도여부', '복구결과', '상세메시지']];
+
+        for (const e of state.filteredErrors) {
+          rows.push([
+            e.timestamp,
+            e.fileName,
+            e.scannerId,
+            e.scannerModel,
+            e.type,
+            e.pattern,
+            e.temp !== null ? e.temp.toFixed(2) : '',
+            e.hasTry1 ? 'try 1' : 'N',
+            e.recoveryStatus,
+            e.rawText.replace(/\r?\n/g, ' | ')
+          ]);
+        }
+
+        const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        a.download = `ATM_3DScanner_Log_Report_${today}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    })();
+  </script>
+</body>
+</html>
