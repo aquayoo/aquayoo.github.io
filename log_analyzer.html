@@ -704,7 +704,7 @@
         <div class="kpi-card">
           <span class="kpi-label">총 에러 건수</span>
           <span class="kpi-value is-red" id="kpiErrors">0</span>
-          <span class="kpi-sub" id="kpiErrorsSub">Grab / TCP / DB·시스템 합계</span>
+          <span class="kpi-sub" id="kpiErrorsSub">Grab(첫 프레임/기타) · TCP Timeout 합계</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">자동 재시도(try 1) 최종 복구율</span>
@@ -745,7 +745,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">📊 스캐너별 × 에러 유형별 집계</h2>
-            <p class="panel-sub">Grab timed out(첫 프레임 0.2 vs 중간/후반 프레임), TCP Receive timeout, DB/시스템 에러, 평균 온도 및 복구 건수</p>
+            <p class="panel-sub">Grab timed out(첫 프레임 0.2 vs 중간/후반 프레임), TCP Receive timeout, 평균 온도 및 복구 건수 (DB/초기화 오류 제외)</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -756,7 +756,6 @@
                 <th class="num">Grab 첫 프레임<br>(pattern[0.2/...])</th>
                 <th class="num">Grab 중간/후반<br>(기타 pattern)</th>
                 <th class="num">TCP Receive timeout<br>(LC4500Bridge)</th>
-                <th class="num">DB 및 시스템 에러<br>(SQL/연결/설정)</th>
                 <th class="num">합계</th>
                 <th class="num">평균 온도 (Temp)</th>
                 <th class="num">try 1 재시도 성공</th>
@@ -785,7 +784,6 @@
                 <th class="num">Grab (0.2)</th>
                 <th class="num">Grab (기타)</th>
                 <th class="num">TCP Timeout</th>
-                <th class="num">DB/시스템</th>
                 <th class="num">총 에러</th>
                 <th class="num">try 1 성공</th>
                 <th>특이사항 요약</th>
@@ -812,8 +810,6 @@
               <option value="GRAB_FIRST">Grab timed out (첫 프레임 0.2)</option>
               <option value="GRAB_MID">Grab timed out (중간/후반 프레임)</option>
               <option value="TCP_TIMEOUT">TCP Receive timeout (LC4500Bridge)</option>
-              <option value="DB_ERROR">DB 에러 (no such column 등)</option>
-              <option value="SYS_ERROR">시스템/연결 에러</option>
             </select>
             <input type="text" id="filterSearch" class="filter-input" placeholder="키워드 검색 (패턴, IP, 메시지...)" />
           </div>
@@ -848,7 +844,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">🩺 규칙 기반 자동 원인 진단 코멘트</h2>
-            <p class="panel-sub">파싱된 장애 패턴(공통 첫 프레임 드롭, 특정 스캐너 편중, TCP 지연, DB 스키마 등)을 바탕으로 자동 생성된 점검 가이드</p>
+            <p class="panel-sub">파싱된 장애 패턴(공통 첫 프레임 드롭, 특정 스캐너 편중, TCP 지연 등)을 바탕으로 자동 생성된 점검 가이드</p>
           </div>
         </div>
         <div class="diag-list" id="diagnosisBox"></div>
@@ -1394,71 +1390,7 @@
               continue;
             }
 
-            // DB 에러 (no such column: RESULT, Failed to execute query)
-            if ((line.includes('[ERROR]') && line.includes('Failed to execute query')) || line.includes('no such column')) {
-              let rawText = line;
-              // SQL 쿼리 멀티라인 중 no such column 까지 요약 수집
-              if (line.includes('Failed to execute query')) {
-                for (let k = 1; k <= 15 && i + k < lines.length; k++) {
-                  if (lines[i + k].includes('no such column')) {
-                    rawText += '\n... ' + lines[i + k].trim();
-                    i += k;
-                    break;
-                  }
-                }
-              }
-              const errObj = {
-                fileName: fileObj.name,
-                date: lineDate,
-                timestamp,
-                scannerId: 'SYSTEM',
-                scannerModel: 'SQLite DB',
-                type: 'DB_ERROR',
-                pattern: '-',
-                rawText,
-                temp: null,
-                hasTry1: false,
-                recoveryStatus: 'na',
-                recoveryDetail: 'DB 스키마 점검 필요'
-              };
-              errors.push(errObj);
-              const dStat = ensureDaily(lineDate, fileObj.name);
-              dStat.total++;
-              dStat.dbSys++;
-              continue;
-            }
-
-            // 기타 시스템/연결 에러 ([ERROR])
-            if (line.includes('[ERROR]')) {
-              // [SCANNER0] 같은 태그 추출
-              const scTag = line.match(/\[SCANNER(\d+)\]/i);
-              let sid = scTag ? ('S' + scTag[1]) : (activeScannerId || 'SYSTEM');
-              let smod = (sid !== 'SYSTEM' && idToModel[sid]) ? idToModel[sid] : (sectionModelHint || 'System/Init');
-
-              // 단순 "Failed to connect." 직후 "[SCANNER3] Failed to connect to scanner..."가 오면 합쳐서 중복 방지
-              if (line.trim().endsWith('Failed to connect.') && i + 1 < lines.length && lines[i + 1].includes('Failed to connect to scanner')) {
-                continue;
-              }
-
-              const errObj = {
-                fileName: fileObj.name,
-                date: lineDate,
-                timestamp,
-                scannerId: sid,
-                scannerModel: smod,
-                type: 'SYS_ERROR',
-                pattern: '-',
-                rawText: line,
-                temp: null,
-                hasTry1: false,
-                recoveryStatus: 'na',
-                recoveryDetail: '초기화/연결 상태 확인'
-              };
-              errors.push(errObj);
-              const dStat = ensureDaily(lineDate, fileObj.name);
-              dStat.total++;
-              dStat.dbSys++;
-            }
+            // DB 에러 및 일반 시스템/초기화 에러는 3D 스캐너 장애 보고에서 제외
           }
 
           // 파일 끝에서 pendingError 정리 (try 1이 있었고 Failed to scan이 없었으면 복구 성공으로 간주)
@@ -1551,10 +1483,10 @@
         document.getElementById('kpiScansSub').textContent = `TEST_SCAN 명령 ${a.totalTestScanTriggers}회 · 개별 스캔 ${a.totalScanCycles.toLocaleString()}회`;
 
         document.getElementById('kpiErrors').textContent = a.errors.length.toLocaleString();
-        const grabCnt = a.errors.filter(e => e.type === 'GRAB_FIRST' || e.type === 'GRAB_MID').length;
+        const grabFirstCnt = a.errors.filter(e => e.type === 'GRAB_FIRST').length;
+        const grabMidCnt = a.errors.filter(e => e.type === 'GRAB_MID').length;
         const tcpCnt = a.errors.filter(e => e.type === 'TCP_TIMEOUT').length;
-        const sysCnt = a.errors.length - grabCnt - tcpCnt;
-        document.getElementById('kpiErrorsSub').textContent = `Grab ${grabCnt} · TCP ${tcpCnt} · DB/시스템 ${sysCnt}`;
+        document.getElementById('kpiErrorsSub').textContent = `Grab 첫 프레임 ${grabFirstCnt} · 기타 ${grabMidCnt} · TCP ${tcpCnt}`;
 
         // 복구율: 통신/캡처 에러(Grab + TCP) 중 try 1 최종 복구 성공 비율
         const retryable = a.errors.filter(e => e.type === 'GRAB_FIRST' || e.type === 'GRAB_MID' || e.type === 'TCP_TIMEOUT');
@@ -1615,7 +1547,6 @@
               grabFirst: 0,
               grabMid: 0,
               tcp: 0,
-              dbSys: 0,
               total: 0,
               temps: [],
               retryOk: 0
@@ -1626,7 +1557,6 @@
           if (err.type === 'GRAB_FIRST') g.grabFirst++;
           else if (err.type === 'GRAB_MID') g.grabMid++;
           else if (err.type === 'TCP_TIMEOUT') g.tcp++;
-          else g.dbSys++;
 
           if (err.temp !== null && !isNaN(err.temp)) g.temps.push(err.temp);
           if (err.recoveryStatus === 'recovered') g.retryOk++;
@@ -1634,17 +1564,16 @@
 
         const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
         if (keys.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="empty-state">감지된 에러가 없습니다.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">감지된 3D 스캐너 에러가 없습니다.</td></tr>`;
           return;
         }
 
-        let sumGF = 0, sumGM = 0, sumTcp = 0, sumDb = 0, sumTot = 0, sumOk = 0;
+        let sumGF = 0, sumGM = 0, sumTcp = 0, sumTot = 0, sumOk = 0;
         const rowsHtml = keys.map(k => {
           const g = groups[k];
           sumGF += g.grabFirst;
           sumGM += g.grabMid;
           sumTcp += g.tcp;
-          sumDb += g.dbSys;
           sumTot += g.total;
           sumOk += g.retryOk;
           const avgTemp = g.temps.length > 0 ? (g.temps.reduce((s, v) => s + v, 0) / g.temps.length).toFixed(2) + ' ℃' : '-';
@@ -1654,7 +1583,6 @@
               <td class="num">${g.grabFirst > 0 ? `<span class="badge badge-amber">${g.grabFirst}</span>` : '0'}</td>
               <td class="num">${g.grabMid > 0 ? `<span class="badge badge-red">${g.grabMid}</span>` : '0'}</td>
               <td class="num">${g.tcp > 0 ? `<span class="badge badge-blue">${g.tcp}</span>` : '0'}</td>
-              <td class="num">${g.dbSys > 0 ? `<span class="badge badge-slate">${g.dbSys}</span>` : '0'}</td>
               <td class="num" style="font-weight:800;">${g.total}</td>
               <td class="num">${avgTemp}</td>
               <td class="num">${g.retryOk > 0 ? `<span class="badge badge-green">${g.retryOk}</span>` : '0'}</td>
@@ -1668,7 +1596,6 @@
             <td class="num">${sumGF}</td>
             <td class="num">${sumGM}</td>
             <td class="num">${sumTcp}</td>
-            <td class="num">${sumDb}</td>
             <td class="num">${sumTot}</td>
             <td class="num">-</td>
             <td class="num">${sumOk}</td>
@@ -1681,7 +1608,7 @@
         const tbody = document.getElementById('dailyTableBody');
         const dates = Object.keys(state.analysis.dailyStats).sort();
         if (dates.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="10" class="empty-state">일자별 데이터가 없습니다.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="empty-state">일자별 데이터가 없습니다.</td></tr>`;
           return;
         }
 
@@ -1691,7 +1618,6 @@
           if (s.grabFirst > 0) notes.push(`첫 프레임(0.2) 드롭 ${s.grabFirst}건`);
           if (s.grabMid > 0) notes.push(`중간 프레임 타임아웃 ${s.grabMid}건`);
           if (s.tcp > 0) notes.push(`프로젝터 TCP 지연 ${s.tcp}건`);
-          if (s.dbSys > 0) notes.push(`DB/초기화 에러 ${s.dbSys}건`);
           if (notes.length === 0) notes.push('특이 에러 없음 (정상)');
 
           return `
@@ -1702,7 +1628,6 @@
               <td class="num">${s.grabFirst}</td>
               <td class="num">${s.grabMid}</td>
               <td class="num">${s.tcp}</td>
-              <td class="num">${s.dbSys}</td>
               <td class="num" style="font-weight:800;">${s.total}</td>
               <td class="num">${s.retryOk}</td>
               <td>${escapeHtml(notes.join(' · '))}</td>
@@ -1801,8 +1726,8 @@
         if (errs.length === 0) {
           box.innerHTML = `
             <div class="diag-item is-ok">
-              <div class="diag-title">✅ 정상 상태 — 특이 장애가 감지되지 않았습니다.</div>
-              <div class="diag-body">불러온 로그 파일에서 Grab timed out, TCP Receive timeout 또는 시스템 오류가 발견되지 않았습니다.</div>
+              <div class="diag-title">✅ 정상 상태 — 3D 스캐너 장애가 감지되지 않았습니다.</div>
+              <div class="diag-body">불러온 로그 파일에서 Grab timed out 또는 TCP Receive timeout 오류가 발견되지 않았습니다.</div>
             </div>
           `;
           return;
@@ -1852,25 +1777,7 @@
           });
         }
 
-        // 4. DB 및 시스템/초기화 에러
-        const dbErrs = errs.filter(e => e.type === 'DB_ERROR');
-        const sysErrs = errs.filter(e => e.type === 'SYS_ERROR');
-        if (dbErrs.length > 0) {
-          items.push({
-            level: 'is-warn',
-            title: `🗄️ SQLite DB 쿼리 오류 감지 (${dbErrs.length}건)`,
-            body: `<code>no such column: RESULT</code> 등 데이터베이스 스키마 불일치 오류가 확인되었습니다. 프로그램 버전과 <code>database.db</code> 파일 스키마 호환성을 점검하세요.`
-          });
-        }
-        if (sysErrs.length > 0) {
-          items.push({
-            level: 'is-warn',
-            title: `⚙️ 초기 구동 / PLC / 설정 파일 오류 감지 (${sysErrs.length}건)`,
-            body: `초기 부팅 시 장비 Ping 실패, 핸드아이(<code>handeye*.json</code>) 누락 또는 PLC 연결 지연 로그가 포함되어 있습니다. 가동 전 장비 전원 투입 순서 및 IP 대역(192.168.xxx.yyy)을 확인하세요.`
-          });
-        }
-
-        // 5. 온도 점검
+        // 4. 온도 점검
         const temps = errs.map(e => e.temp).filter(t => t !== null && !isNaN(t));
         if (temps.length > 0) {
           const maxT = Math.max(...temps);
