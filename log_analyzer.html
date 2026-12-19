@@ -485,6 +485,29 @@
       gap: 12px;
     }
 
+    .config-notice {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+    }
+
+    .config-notice.is-info {
+      background: var(--accent-blue-soft);
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .config-notice.is-warn {
+      background: var(--accent-amber-soft);
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
     .diag-item {
       border-radius: 10px;
       padding: 14px 18px;
@@ -721,9 +744,10 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">📡 스캐너 구성 정보 (초기 구동부 자동 추출)</h2>
-            <p class="panel-sub">스캐너 ID(S0~S6), 시리얼/모델명(U15/M15), 카메라·프로젝터 IP 및 GigE 네트워크 파라미터</p>
+            <p class="panel-sub">스캐너 ID(S0~S6), 시리얼/모델명(U15/M15), 카메라·프로젝터 IP 및 GigE 네트워크 파라미터 (여러 날짜 로그 등록 시 자동 병합)</p>
           </div>
         </div>
+        <div id="configNotice" class="config-notice" style="display:none;"></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1034,12 +1058,21 @@
         const scannerConfigs = {}; // key: S0..S6
         const modelToId = {};      // e.g., U15-2287 -> S0
         const idToModel = {};      // e.g., S0 -> U15-2287
+        const configSourceFiles = new Set(); // 초기 구동부(카메라/IP/GigE) 정보가 추출된 파일명
         const errors = [];
         const dailyStats = {};     // date -> { date, files: Set, scans, grabFirst, grabMid, tcp, dbSys, total, retryOk }
 
         let totalTestScanTriggers = 0;
         let totalScanCycles = 0;
         let lastDateSeen = '';
+
+        // 여러 날짜 파일을 한꺼번에 올릴 때 파일명 날짜순(오래된 파일 → 최신 파일)으로 정렬하여 안정적으로 병합
+        const orderedFiles = [...files].sort((a, b) => {
+          const da = extractDateFromFilename(a.name) || '9999-99-99';
+          const db = extractDateFromFilename(b.name) || '9999-99-99';
+          if (da !== db) return da.localeCompare(db);
+          return a.name.localeCompare(b.name);
+        });
 
         function ensureConfig(id) {
           if (!scannerConfigs[id]) {
@@ -1079,7 +1112,7 @@
 
         const tsRegex = /^\[?(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2}(?:\.\d+)?)\]/;
 
-        for (const fileObj of files) {
+        for (const fileObj of orderedFiles) {
           const fileDateFallback = extractDateFromFilename(fileObj.name);
           const lines = fileObj.text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
 
@@ -1129,6 +1162,7 @@
                 const ipM = line.match(/\.IP:\s*([\d.]+)/);
                 if (ipM) {
                   ensureConfig(currentConnectingId).projIp = ipM[1];
+                  configSourceFiles.add(fileObj.name);
                 }
                 if (!line.startsWith('.') && !line.includes('Selected projector:')) {
                   pendingProj = null;
@@ -1142,9 +1176,18 @@
                 const modM = line.match(/\.Model:\s*(\S+)/);
                 const serM = line.match(/\.Serial:\s*(\S+)/);
                 const ipM = line.match(/\.IP:\s*([\d.]+)/);
-                if (modM) ensureConfig(currentConnectingId).camModel = modM[1];
-                if (serM) ensureConfig(currentConnectingId).camSerial = serM[1];
-                if (ipM) ensureConfig(currentConnectingId).camIp = ipM[1];
+                if (modM) {
+                  ensureConfig(currentConnectingId).camModel = modM[1];
+                  configSourceFiles.add(fileObj.name);
+                }
+                if (serM) {
+                  ensureConfig(currentConnectingId).camSerial = serM[1];
+                  configSourceFiles.add(fileObj.name);
+                }
+                if (ipM) {
+                  ensureConfig(currentConnectingId).camIp = ipM[1];
+                  configSourceFiles.add(fileObj.name);
+                }
                 if (!line.startsWith('.') && !line.includes('Selected camera:')) {
                   pendingCam = null;
                 }
@@ -1154,14 +1197,17 @@
               const camIpJson = line.match(/"Description":\s*"Basler[^#]*#[^#]*#([\d.]+):/);
               if (camIpJson && ensureConfig(currentConnectingId).camIp === '-') {
                 ensureConfig(currentConnectingId).camIp = camIpJson[1];
+                configSourceFiles.add(fileObj.name);
               }
               const camModJson = line.match(/"Model":\s*"(acA[^"]+)"/);
               if (camModJson && ensureConfig(currentConnectingId).camModel === '-') {
                 ensureConfig(currentConnectingId).camModel = camModJson[1];
+                configSourceFiles.add(fileObj.name);
               }
               const camSerJson = line.match(/"Serial":\s*"(\d+)"/);
               if (camSerJson && ensureConfig(currentConnectingId).camSerial === '-') {
                 ensureConfig(currentConnectingId).camSerial = camSerJson[1];
+                configSourceFiles.add(fileObj.name);
               }
 
               // SCANNER_0: Abeo3DScanner_acA1600-60gmNPE_25095751_...
@@ -1169,8 +1215,14 @@
               if (scDoneMatch) {
                 const sid = 'S' + scDoneMatch[1];
                 const cfg = ensureConfig(sid);
-                if (cfg.camModel === '-') cfg.camModel = scDoneMatch[2];
-                if (cfg.camSerial === '-') cfg.camSerial = scDoneMatch[3];
+                if (cfg.camModel === '-') {
+                  cfg.camModel = scDoneMatch[2];
+                  configSourceFiles.add(fileObj.name);
+                }
+                if (cfg.camSerial === '-') {
+                  cfg.camSerial = scDoneMatch[3];
+                  configSourceFiles.add(fileObj.name);
+                }
               }
             }
 
@@ -1206,14 +1258,17 @@
             const mtuM = line.match(/\bMTU=(\d+)/);
             if (mtuM && activeScannerId) {
               ensureConfig(activeScannerId).mtu = mtuM[1];
+              configSourceFiles.add(fileObj.name);
             }
             const ipdM = line.match(/\bInterpacketDelay=(\d+)/);
             if (ipdM && activeScannerId) {
               ensureConfig(activeScannerId).interpacketDelay = ipdM[1];
+              configSourceFiles.add(fileObj.name);
             }
             const bwrM = line.match(/\bBandwidthReserve=(\d+)/);
             if (bwrM && activeScannerId) {
               ensureConfig(activeScannerId).bandwidthReserve = bwrM[1];
+              configSourceFiles.add(fileObj.name);
             }
 
             // Scan time 라인에서 S0 <-> U15-2287 매핑
@@ -1413,8 +1468,35 @@
           }
         }
 
+        // 모델/시리얼(U15-xxxx / M15-xxxx) 기준 크로스 파일 보완 병합
+        // (여러 날 로그 중 한 파일에만 초기 구동부가 있거나 ID가 달라진 경우에도 '-' 항목을 채워줌)
+        const hwFields = ['camModel', 'camSerial', 'camIp', 'projIp', 'mtu', 'interpacketDelay', 'bandwidthReserve'];
+        const modelHwMap = {};
+        for (const id of Object.keys(scannerConfigs)) {
+          const cfg = scannerConfigs[id];
+          if (!cfg.modelCode || cfg.modelCode === '-') continue;
+          if (!modelHwMap[cfg.modelCode]) modelHwMap[cfg.modelCode] = {};
+          for (const field of hwFields) {
+            if (cfg[field] && cfg[field] !== '-') {
+              modelHwMap[cfg.modelCode][field] = cfg[field];
+            }
+          }
+        }
+        for (const id of Object.keys(scannerConfigs)) {
+          const cfg = scannerConfigs[id];
+          if (!cfg.modelCode || cfg.modelCode === '-') continue;
+          const ref = modelHwMap[cfg.modelCode];
+          if (!ref) continue;
+          for (const field of hwFields) {
+            if ((!cfg[field] || cfg[field] === '-') && ref[field]) {
+              cfg[field] = ref[field];
+            }
+          }
+        }
+
         return {
           scannerConfigs,
+          configSourceFiles: Array.from(configSourceFiles),
           errors,
           dailyStats,
           totalTestScanTriggers,
@@ -1506,11 +1588,46 @@
 
       function renderConfigTable() {
         const tbody = document.getElementById('configTableBody');
+        const notice = document.getElementById('configNotice');
         const keys = Object.keys(state.analysis.scannerConfigs).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        const sourceFiles = state.analysis.configSourceFiles || [];
 
         if (keys.length === 0) {
+          notice.style.display = 'block';
+          notice.className = 'config-notice is-warn';
+          notice.innerHTML = '⚠️ 불러온 로그에 초기 구동부(프로그램 재시작) 기록이 없어 스캐너 구성 정보를 추출할 수 없습니다. 재시작이 포함된 날짜의 로그를 함께 등록하면 자동으로 병합됩니다.';
           tbody.innerHTML = `<tr><td colspan="8" class="empty-state">초기 구동부(Connecting Scanner) 정보가 포함된 로그가 없습니다. (발췌 로그만 업로드된 경우 아래 집계표를 확인하세요)</td></tr>`;
           return;
+        }
+
+        const hasHwInfo = (c) => (
+          c.camModel !== '-' ||
+          c.camSerial !== '-' ||
+          c.camIp !== '-' ||
+          c.projIp !== '-' ||
+          c.mtu !== '-' ||
+          c.interpacketDelay !== '-' ||
+          c.bandwidthReserve !== '-'
+        );
+        const hwCount = keys.filter(k => hasHwInfo(state.analysis.scannerConfigs[k])).length;
+
+        if (hwCount === 0) {
+          notice.style.display = 'block';
+          notice.className = 'config-notice is-warn';
+          notice.innerHTML = '⚠️ 불러온 로그에는 <strong>프로그램 재시작(초기 구동부) 기록이 없어</strong> 카메라 모델·시리얼·IP 및 GigE 파라미터가 <code>-</code>로 표시됩니다. (자정이 지나 날짜만 바뀐 연속 가동 로그일 수 있습니다.) 이전 재시작 날짜의 로그를 함께 등록하면 자동으로 병합되어 표시됩니다.';
+        } else if (hwCount < keys.length) {
+          const srcText = sourceFiles.length > 0 ? sourceFiles.map(escapeHtml).join(', ') : '-';
+          notice.style.display = 'block';
+          notice.className = 'config-notice is-warn';
+          notice.innerHTML = `ℹ️ 스캐너 ${keys.length}대 중 <strong>${hwCount}대</strong>의 초기 구동부 정보가 병합되었습니다. (출처: <span class="mono">${srcText}</span>)`;
+        } else if (state.files.length > 1) {
+          const srcText = sourceFiles.length > 0 ? sourceFiles.map(escapeHtml).join(', ') : '-';
+          notice.style.display = 'block';
+          notice.className = 'config-notice is-info';
+          notice.innerHTML = `ℹ️ 총 ${state.files.length}개 파일의 로그를 날짜순으로 자동 병합했습니다. 초기 구동부 정보 출처: <span class="mono">${srcText}</span>`;
+        } else {
+          notice.style.display = 'none';
+          notice.innerHTML = '';
         }
 
         tbody.innerHTML = keys.map(k => {
