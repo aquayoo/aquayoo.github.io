@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="application-version" content="3.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>UF5 & UF6 위치보정 3D Simulator (Mobile V3.5)</title>
+  <title>UF5 & UF6 위치보정 3D Simulator (Mobile V4.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -144,7 +144,7 @@
       <!-- 2행 최소폭 콤팩트 버전 뱃지 + 1행 타이틀 -->
       <div class="bg-white/95 backdrop-blur-md px-2 py-1 rounded-2xl shadow-md border border-slate-200/80 flex items-center gap-1.5 min-w-0">
         <div class="bg-blue-600 text-white rounded-lg px-1.5 py-0.5 flex flex-col items-center justify-center leading-none shrink-0 shadow-2xs">
-          <span class="text-[9px] font-black tracking-tight">V3.5</span>
+          <span class="text-[9px] font-black tracking-tight">V4.0</span>
           <span class="text-[7.5px] font-bold text-blue-100 font-mono tracking-tighter">(Dec.20)</span>
         </div>
         <span class="text-xs font-black text-slate-900 tracking-tight whitespace-nowrap truncate">UF6 3D Simulator</span>
@@ -353,7 +353,7 @@
           <div class="flex items-center gap-2">
             <span class="w-8 font-mono font-black text-rose-600 text-xs shrink-0">dX</span>
             <button onclick="stepDisp('dx', -0.05)" class="touch-btn w-8 h-8 rounded-xl bg-white border-2 border-slate-300 font-black text-slate-800 text-lg flex items-center justify-center shrink-0 shadow-xs leading-none">−</button>
-            <input type="range" id="slider_dx" min="-0.60" max="0.60" step="0.01" value="0" oninput="onDispSliderInput('dx', this.value)" class="flex-1 slider-yellow-custom cursor-pointer">
+            <input type="range" id="slider_dx" min="-0.50" max="0.50" step="0.01" value="0" oninput="onDispSliderInput('dx', this.value)" class="flex-1 slider-yellow-custom cursor-pointer">
             <button onclick="stepDisp('dx', 0.05)" class="touch-btn w-8 h-8 rounded-xl bg-white border-2 border-slate-300 font-black text-slate-800 text-lg flex items-center justify-center shrink-0 shadow-xs leading-none">+</button>
             <span id="val_dx" class="w-13 font-mono font-black text-slate-900 text-right shrink-0 text-xs">+0.00</span>
           </div>
@@ -361,7 +361,7 @@
           <div class="flex items-center gap-2">
             <span class="w-8 font-mono font-black text-emerald-600 text-xs shrink-0">dY</span>
             <button onclick="stepDisp('dy', -0.05)" class="touch-btn w-8 h-8 rounded-xl bg-white border-2 border-slate-300 font-black text-slate-800 text-lg flex items-center justify-center shrink-0 shadow-xs leading-none">−</button>
-            <input type="range" id="slider_dy" min="-0.60" max="0.60" step="0.01" value="0" oninput="onDispSliderInput('dy', this.value)" class="flex-1 slider-yellow-custom cursor-pointer">
+            <input type="range" id="slider_dy" min="-0.50" max="0.50" step="0.01" value="0" oninput="onDispSliderInput('dy', this.value)" class="flex-1 slider-yellow-custom cursor-pointer">
             <button onclick="stepDisp('dy', 0.05)" class="touch-btn w-8 h-8 rounded-xl bg-white border-2 border-slate-300 font-black text-slate-800 text-lg flex items-center justify-center shrink-0 shadow-xs leading-none">+</button>
             <span id="val_dy" class="w-13 font-mono font-black text-slate-900 text-right shrink-0 text-xs">+0.00</span>
           </div>
@@ -418,7 +418,7 @@
       </div>
 
       <div class="pt-2 border-t border-slate-200 text-center text-slate-400 text-[11px]">
-        ATM Robot Automation • 유재광 교육관 (Mobile V3.5)
+        ATM Robot Automation • 유재광 교육관 (Mobile V4.0)
       </div>
     </div>
   </div>
@@ -446,7 +446,7 @@
     let scene, camera, renderer, controls;
     let baseAxes, masterGroup, sheetGroup, robotGroup, robotArmGroup;
     let jointPivots = [], robotJointAngles = [0, 45, -85, 0, 40, 0];
-    const ROBOT_DH = { d1: 1.50, a1: 0.35, L2: 5.00, L3: 4.60, toolX: 0.24, toolY: 0.56 };
+    const ROBOT_DH = { d1: 1.50, a1: 0.35, L2: 3.75, L3: 3.90, toolX: 0.24, toolY: 0.56 };
 
     // Point A, B, C 인스턴스
     let masterPointA, masterPointB, masterPointC, masterSealingLine, masterBlockMesh, masterBlockEdges;
@@ -470,8 +470,8 @@
 
     // PC V9.2 파라미터 동기화 (Point C 오프셋 포함)
     const ufParams = {
-      uf5_x: 4.0, uf5_y: 2.5, uf5_z: 1.5, uf5_rz: 0,
-      pta_x: 0.8, pta_y: 0.4, pta_z: 0.2, pt_len: 1.6, pt_ang: 30, ptb_x: 2.19, ptb_y: 1.20, ptb_z: 0.2,
+      uf5_x: 2.50, uf5_y: 1.50, uf5_z: 1.25, uf5_rz: 0,
+      pta_x: 0.8, pta_y: 0.4, pta_z: 0.2, pt_len: 1.4, pt_ang: 30, ptb_x: 2.01, ptb_y: 1.10, ptb_z: 0.2,
       ptc_x_offset: 0.30,
       ptc_z_offset: 0.40,
       dx: 0.00, dy: 0.00, dz: 0.00, rx: 0, ry: 0, rz: 0
@@ -481,7 +481,7 @@
     let dynamicSheetShift = { pos: new THREE.Vector3(), rot: new THREE.Euler() };
     let camTransition = { active: false, startTime: 0, duration: 620, startPos: new THREE.Vector3(), endPos: new THREE.Vector3(), startTarget: new THREE.Vector3(), endTarget: new THREE.Vector3() };
 
-    const TOLERANCE_LIMIT = { dx_min: -0.40, dx_max: 0.40, dy_min: -0.40, dy_max: 0.40, dz_min: -0.30, dz_max: 0.30, rx_min: -12.0, rx_max: 12.0, ry_min: -12.0, ry_max: 12.0, rz_min: -15.0, rz_max: 15.0 };
+    const TOLERANCE_LIMIT = { dx_min: -0.30, dx_max: 0.30, dy_min: -0.30, dy_max: 0.30, dz_min: -0.25, dz_max: 0.25, rx_min: -12.0, rx_max: 12.0, ry_min: -12.0, ry_max: 12.0, rz_min: -15.0, rz_max: 15.0 };
     let isToleranceError = false, showTrail = true, trajectoryMesh = null, trajectoryPoints = [];
     const MAX_TRAIL_POINTS = 350;
 
@@ -1483,16 +1483,16 @@
       setMasterRotation(0);
 
       ufParams.pta_x = 0.8; ufParams.pta_y = 0.4; ufParams.pta_z = 0.2;
-      ufParams.pt_len = 1.6; ufParams.pt_ang = 30;
-      ufParams.ptb_x = 2.19; ufParams.ptb_y = 1.20; ufParams.ptb_z = 0.4;
+      ufParams.pt_len = 1.4; ufParams.pt_ang = 30;
+      ufParams.ptb_x = 2.01; ufParams.ptb_y = 1.10; ufParams.ptb_z = 0.4;
 
       const rndSteps = (min, max, step) => min + (Math.floor(Math.random() * (Math.round((max - min) / step) + 1)) * step);
       const sign = () => (Math.random() > 0.5 ? 1 : -1);
 
       if (type === 'OK') {
-        ufParams.dx = parseFloat((rndSteps(0.10, 0.30, 0.05) * sign()).toFixed(2));
-        ufParams.dy = parseFloat((rndSteps(0.10, 0.30, 0.05) * sign()).toFixed(2));
-        ufParams.dz = parseFloat((rndSteps(0.10, 0.20, 0.05) * sign()).toFixed(2));
+        ufParams.dx = parseFloat((rndSteps(0.10, 0.25, 0.05) * sign()).toFixed(2));
+        ufParams.dy = parseFloat((rndSteps(0.10, 0.25, 0.05) * sign()).toFixed(2));
+        ufParams.dz = parseFloat((rndSteps(0.05, 0.20, 0.05) * sign()).toFixed(2));
         ufParams.rx = rndSteps(3, 8, 1) * sign();
         ufParams.ry = rndSteps(3, 8, 1) * sign();
         ufParams.rz = rndSteps(5, 11, 1) * sign();
@@ -1502,7 +1502,7 @@
         const ngAxis = Math.floor(Math.random() * 4);
         if (ngAxis === 0) ufParams.dz = (Math.random() > 0.5 ? 0.35 : -0.35);
         else if (ngAxis === 1) ufParams.rz = (Math.random() > 0.5 ? 20 : -20);
-        else if (ngAxis === 2) ufParams.dx = (Math.random() > 0.5 ? 0.50 : -0.50);
+        else if (ngAxis === 2) ufParams.dx = (Math.random() > 0.5 ? 0.45 : -0.45);
         else {
           ufParams.rx = (Math.random() > 0.5 ? 16 : -16);
           ufParams.ry = (Math.random() > 0.5 ? 16 : -16);
