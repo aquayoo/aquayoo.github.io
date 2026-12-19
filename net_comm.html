@@ -2422,23 +2422,24 @@
       lampGrnMat.color.setHex(!isNg && !isBusy && currentStep > 1 ? 0x2ed573 : 0x063016);
     }
 
-    // 7. 유선 네트워크 케이블
-    function createWiredChannel(pointsArr, labelName) {
+    // 7. 유선 네트워크 / 필드버스 케이블
+    function createWiredChannel(pointsArr, labelName, idleColor = 0x1f8a70) {
       const curve = new THREE.CatmullRomCurve3(pointsArr, false, 'catmullrom', 0.05);
       const tubeGeo = new THREE.TubeGeometry(curve, 56, 1.35, 8, false);
-      const tubeMat = new THREE.MeshBasicMaterial({ color: 0x2c475c });
+      const tubeMat = new THREE.MeshBasicMaterial({ color: idleColor });
       scene.add(new THREE.Mesh(tubeGeo, tubeMat));
 
       const sliderKnob = new THREE.Mesh(
-        new THREE.BoxGeometry(9, 6, 9),
+        new THREE.BoxGeometry(11, 7.5, 11),
         new THREE.MeshBasicMaterial({ color: 0xf1c40f })
       );
       sliderKnob.visible = false;
       scene.add(sliderKnob);
 
       return {
-        name: labelName, curve, tubeMat, sliderKnob,
-        active: false, progress: 0, reverse: false, blinkTick: 0,
+        name: labelName, curve, tubeMat, sliderKnob, idleColor,
+        active: false, progress: 0, reverse: false, blinkAcc: 0,
+        durationSec: 0.95,
         colorA: 0x00ffff, colorB: 0xf1c40f
       };
     }
@@ -2448,7 +2449,13 @@
         new THREE.Vector3(plcPos.x + 26, 4, plcPos.z),
         new THREE.Vector3(0, 2, -185),
         new THREE.Vector3(vpcPos.x - 28, 4, vpcPos.z)
-      ], 'PLC ↔ Vision PC'),
+      ], 'PLC ↔ Vision PC (Ethernet)'),
+
+      PLC_ROB: createWiredChannel([
+        new THREE.Vector3(plcPos.x + 26, 4, plcPos.z + 8),
+        new THREE.Vector3(-105, 2, -75),
+        new THREE.Vector3(robotBasePos.x - 26, 4, robotBasePos.z)
+      ], 'PLC ↔ Hi5a Robot (I/O · Fieldbus)', 0x7c3aed),
 
       VPC_S0: createWiredChannel([
         new THREE.Vector3(vpcPos.x, 4, vpcPos.z - 24),
@@ -2464,7 +2471,7 @@
         new THREE.Vector3(vpcPos.x - 28, 4, vpcPos.z + 8),
         new THREE.Vector3(95, 2, -75),
         new THREE.Vector3(robotBasePos.x + 26, 4, robotBasePos.z)
-      ], 'Vision PC ↔ Hi5a Robot'),
+      ], 'Vision PC ↔ Hi5a Robot (HR-RPC)'),
 
       VPC_S1: createWiredChannel([
         new THREE.Vector3(vpcPos.x + 28, 4, vpcPos.z),
@@ -2474,7 +2481,7 @@
       ], 'Vision PC ↔ S1 [3DM]')
     };
 
-    function activateWireSignal(wireKey, reverse = false, cA = 0x00ffff, cB = 0xf1c40f, onComplete = null, speed = 0.022) {
+    function activateWireSignal(wireKey, reverse = false, cA = 0x00ffff, cB = 0xf1c40f, onComplete = null, durationSec = 0.95) {
       const w = wires[wireKey];
       if (!w) {
         if (onComplete) onComplete();
@@ -2483,25 +2490,27 @@
       w.active = true;
       w.progress = 0;
       w.reverse = reverse;
-      w.blinkTick = 0;
+      w.blinkAcc = 0;
       w.colorA = cA;
       w.colorB = cB;
-      w.speed = speed;
+      w.durationSec = Math.max(0.25, durationSec);
       w.onComplete = onComplete;
       w.sliderKnob.visible = true;
+      const u0 = w.reverse ? 1 : 0;
+      w.sliderKnob.position.copy(w.curve.getPointAt(u0));
     }
 
-    let globalFrameTick = 0;
-    function updateWireAnimations() {
-      globalFrameTick++;
+    let globalWireTime = 0;
+    function updateWireAnimations(dtSec = 1 / 60) {
+      globalWireTime += dtSec;
       Object.entries(wires).forEach(([key, w]) => {
         if (w.active) {
-          w.blinkTick++;
-          const isColorA = Math.floor(w.blinkTick / 6) % 2 === 0;
+          w.blinkAcc += dtSec;
+          const isColorA = Math.floor(w.blinkAcc / 0.11) % 2 === 0;
           w.tubeMat.color.setHex(isColorA ? w.colorA : w.colorB);
           w.sliderKnob.material.color.setHex(isColorA ? w.colorB : w.colorA);
 
-          w.progress += (w.speed || 0.022);
+          w.progress += dtSec / (w.durationSec || 0.95);
           if (w.progress >= 1) {
             w.active = false;
             w.sliderKnob.visible = false;
@@ -2515,10 +2524,10 @@
         } else {
           w.sliderKnob.visible = false;
           if (portErrorState[key]) {
-            const errBlink = Math.floor(globalFrameTick / 22) % 2 === 0;
+            const errBlink = Math.floor(globalWireTime / 0.36) % 2 === 0;
             w.tubeMat.color.setHex(errBlink ? 0xff4757 : 0x5c1a24);
           } else {
-            w.tubeMat.color.setHex(0x1f8a70);
+            w.tubeMat.color.setHex(w.idleColor);
           }
         }
       });
@@ -3035,31 +3044,39 @@
 
       if (currentStep === 2) {
         ioState.DI10 = 1;
+        if (!instant) activateWireSignal('PLC_ROB', false, 0xa855f7, 0x2ed573, null, 0.95);
         renderTpCode([0]);
-        document.getElementById('step-text').textContent = '(2) / (11) : 부품대 좌대에 선루프 글라스 안착 확인 (DI10=1)';
-        document.getElementById('overlay-state').textContent = '(2) 부품 안착: 대차 좌대 위 비틀어져 놓인 글라스 감지됨';
-        addLog('(2) 부품대 좌대 글라스 안착 센서 확인 완료 (DI10=1).', 'info');
+        document.getElementById('step-text').textContent = '(2) / (11) : 부품대 좌대에 선루프 글라스 안착 확인 (PLC→Robot DI10=1)';
+        document.getElementById('overlay-state').textContent = '(2) 부품 안착: PLC → Robot 필드버스 DI10=1 전달';
+        if (!instant) addLog('(2) [PLC → Hi5a Robot] 부품대 좌대 글라스 안착 센서 확인 (DI10=1).', 'info');
       }
       else if (currentStep === 3) {
         ioState.R1 = 1;
         onModelChange();
-        activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f);
+        if (!instant) {
+          activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f, null, 0.95);
+          activateWireSignal('PLC_ROB', false, 0xa855f7, 0xf1c40f, null, 0.95);
+        }
         renderTpCode([1]);
         const mTxt = document.getElementById('sel-model').options[document.getElementById('sel-model').selectedIndex].text;
-        document.getElementById('step-text').textContent = `(3) / (11) : PLC → Vision PC 차종 모델 선택 전송 (${mTxt})`;
-        document.getElementById('overlay-state').textContent = '(3) PLC → PC: 차종 모델 비트 전송 중';
-        addLog(`(3) [PLC → Vision PC] ${mTxt} 선택 및 START=1 전송.`, 'info');
+        document.getElementById('step-text').textContent = `(3) / (11) : PLC → Vision PC & Robot 차종 모델 전송 (${mTxt})`;
+        document.getElementById('overlay-state').textContent = '(3) PLC → PC(R8/R9) & Robot(DI매핑): 차종 비트 동시 전송';
+        if (!instant) addLog(`(3) [PLC → Vision PC / Robot] ${mTxt} 선택 및 START=1 전송.`, 'info');
       }
       else if (currentStep === 4) {
         ioState.DO10 = 1;
         ioState.R2 = 1;
         ioState.W14 = 1;
         if (!instant) {
-          activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f, () => {
+          activateWireSignal('PLC_ROB', true, 0xa855f7, 0x00ffff, () => {
             if (currentStep === 4) {
-              activateWireSignal('VPC_S0', false, 0x00ffff, 0x2ed573);
+              activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f, () => {
+                if (currentStep === 4) {
+                  activateWireSignal('VPC_S0', false, 0x00ffff, 0x2ed573, null, 0.68);
+                }
+              }, 0.68);
             }
-          });
+          }, 0.68);
         }
         renderTpCode([2]);
         document.getElementById('step-text').textContent = '(4) / (11) : DO10 요청 → PLC(R2) 경유 → Vision PC → S0 [3DM] 스캔 트리거';
@@ -3126,9 +3143,10 @@
             if (!instant) {
               activateWireSignal('VPC_ROB', false, 0xff4757, 0xf1c40f, () => {
                 if (currentStep === 6) {
-                  activateWireSignal('PLC_VPC', true, 0xff4757, 0xffffff, ejectCarOnS0Ng);
+                  activateWireSignal('PLC_ROB', true, 0xff4757, 0xa855f7, null, 0.72);
+                  activateWireSignal('PLC_VPC', true, 0xff4757, 0xffffff, ejectCarOnS0Ng, 0.72);
                 }
-              });
+              }, 0.72);
             } else {
               ioState.R15 = 1;
               carReal.root.visible = false;
@@ -3205,11 +3223,15 @@
         ioState.R3 = 1;
         ioState.W14 = 1;
         if (!instant) {
-          activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f, () => {
+          activateWireSignal('PLC_ROB', true, 0xa855f7, 0x00ffff, () => {
             if (currentStep === 8) {
-              activateWireSignal('VPC_S1', false, 0x00ffff, 0x2ed573);
+              activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f, () => {
+                if (currentStep === 8) {
+                  activateWireSignal('VPC_S1', false, 0x00ffff, 0x2ed573, null, 0.68);
+                }
+              }, 0.68);
             }
-          });
+          }, 0.68);
         }
         renderTpCode([9, 10]);
         document.getElementById('step-text').textContent = '(8) / (11) : 차체 정위치(DI14=1) 확인 → DO14/PLC(R3) 경유 → S1 스캔 트리거';
@@ -3393,7 +3415,12 @@
         if (instant) {
           onEndHandshake();
         } else {
-          activateWireSignal('PLC_VPC', true, isFailed ? 0xff4757 : 0x2ed573, 0xffffff, onEndHandshake);
+          const cMain = isFailed ? 0xff4757 : 0x2ed573;
+          activateWireSignal('PLC_ROB', true, 0xa855f7, cMain, () => {
+            if (currentStep === 11) {
+              activateWireSignal('PLC_VPC', true, cMain, 0xffffff, onEndHandshake, 0.75);
+            }
+          }, 0.75);
         }
         renderTpCode([15]);
 
@@ -3441,7 +3468,7 @@
         } else {
           executeStep(currentStep + 1, false);
         }
-      }, 2350);
+      }, 2650);
     }
 
     function toggleAuto() {
@@ -3888,14 +3915,19 @@
     /* =========================================================
        6. 메인 애니메이션 루프 및 초기화
        ========================================================= */
+    let lastAnimTimeMs = performance.now();
     function animate() {
       requestAnimationFrame(animate);
+      const nowMs = performance.now();
+      const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastAnimTimeMs) / 1000));
+      lastAnimTimeMs = nowMs;
+
       // 레일 위 차체 반출/입장 슬라이드 보간
       const targetCarX = skewedCarPos.x + carRailSlideOffsetX;
       carReal.root.position.x += (targetCarX - carReal.root.position.x) * 0.12;
 
       updateKinematics();
-      updateWireAnimations();
+      updateWireAnimations(dtSec);
       updateScanAnimations();
       updateTowerLamp();
       controls.update();
