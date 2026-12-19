@@ -2414,7 +2414,7 @@
     scene.add(towerPole, lampRed, lampYel, lampGrn);
 
     function updateTowerLamp() {
-      const blink = Math.floor(globalFrameTick / 18) % 2 === 0;
+      const blink = Math.floor(globalWireTime / 0.30) % 2 === 0;
       const isNg = !isNetworkVerified || ioState.W1 || ioState.W3 || ioState.W5 || ioState.DI12 || ioState.DI16;
       const isBusy = ioState.W14 || ioState.R2 || ioState.R3;
       lampRedMat.color.setHex(isNg ? (blink ? 0xff4757 : 0x6b121b) : 0x3b0a0a);
