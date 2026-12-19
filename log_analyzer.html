@@ -639,6 +639,34 @@
         border-color: #cbd5e1;
         break-inside: avoid;
       }
+      #detailLogPanel {
+        break-inside: auto;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tbody tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      body.print-hide-detail #detailLogPanel {
+        display: none !important;
+      }
+      body.print-compact-detail #detailLogPanel table {
+        font-size: 10px;
+      }
+      body.print-compact-detail #detailLogPanel thead th,
+      body.print-compact-detail #detailLogPanel tbody td {
+        padding: 4px 6px;
+      }
+      body.print-compact-detail #detailLogPanel .raw-log-cell {
+        font-size: 9.5px;
+        line-height: 1.3;
+        max-width: 500px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .table-wrap {
         overflow: visible;
       }
@@ -663,6 +691,24 @@
     .print-meta {
       display: none;
     }
+
+    .print-control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .print-mode-select {
+      height: 38px;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .print-mode-select:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -684,7 +730,14 @@
         <a href="field_kit.html" class="btn" title="현장 점검 명령어 및 체크 툴킷">📱 현장 툴킷</a>
         <a href="manual.html" class="btn" title="ATM 사내 표준 매뉴얼 포털">📚 매뉴얼</a>
         <button type="button" class="btn btn-success" id="btnExportCsv" disabled>📥 CSV 내보내기</button>
-        <button type="button" class="btn btn-primary" id="btnPrint" disabled>🖨️ 인쇄 / PDF 저장</button>
+        <div class="print-control-group">
+          <select id="pdfDetailMode" class="filter-select print-mode-select" title="PDF 출력 시 상세 에러 로그 포함 방식" disabled>
+            <option value="none">PDF: 상세 로그 제외 (요약만)</option>
+            <option value="compact" selected>PDF: 간략 상세 로그 (1~2줄)</option>
+            <option value="full">PDF: 전체 상세 로그</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="btnPrint" disabled>🖨️ 인쇄 / PDF 저장</button>
+        </div>
         <a href="index.html" class="btn btn-home">🏠 교육 포털</a>
       </div>
     </header>
@@ -822,7 +875,7 @@
       </section>
 
       <!-- 5. 상세 에러 로그 뷰어 -->
-      <section class="panel-card">
+      <section class="panel-card" id="detailLogPanel">
         <div class="panel-header">
           <div>
             <h2 class="panel-title">🔍 상세 에러 로그 뷰어</h2>
@@ -907,6 +960,7 @@
       const btnSelectFiles = document.getElementById('btnSelectFiles');
       const btnClearAll = document.getElementById('btnClearAll');
       const btnExportCsv = document.getElementById('btnExportCsv');
+      const pdfDetailMode = document.getElementById('pdfDetailMode');
       const btnPrint = document.getElementById('btnPrint');
       const fileListBar = document.getElementById('fileListBar');
       const fileCountLabel = document.getElementById('fileCountLabel');
@@ -1004,14 +1058,55 @@
         renderFileChips();
         resultsSection.classList.remove('active');
         btnExportCsv.disabled = true;
+        pdfDetailMode.disabled = true;
         btnPrint.disabled = true;
       });
 
-      btnPrint.addEventListener('click', () => {
+      const PDF_MODE_LABELS = {
+        none: '요약만 (상세 로그 제외)',
+        compact: '간략 상세 로그 (1~2줄)',
+        full: '전체 상세 로그'
+      };
+      let isPrintPrepared = false;
+
+      function prepareForPrint() {
+        if (!state.analysis || isPrintPrepared) return;
+        isPrintPrepared = true;
+        const mode = pdfDetailMode.value || 'compact';
         const meta = document.getElementById('printMetaText');
         const now = new Date().toLocaleString('ko-KR');
-        meta.textContent = `출력 일시: ${now} | 분석 파일: ${state.files.map(f => f.name).join(', ')}`;
+        const modeLabel = PDF_MODE_LABELS[mode] || PDF_MODE_LABELS.compact;
+        const detailCount = mode === 'none' ? '' : ` (상세 ${state.filteredErrors.length.toLocaleString()}건)`;
+        meta.textContent = `출력 일시: ${now} | 출력 옵션: ${modeLabel}${detailCount} | 분석 파일: ${state.files.map(f => f.name).join(', ')}`;
+
+        document.body.classList.remove('print-hide-detail', 'print-compact-detail');
+        if (mode === 'none') {
+          document.body.classList.add('print-hide-detail');
+        } else if (mode === 'compact') {
+          document.body.classList.add('print-compact-detail');
+          renderDetailTableRows(state.filteredErrors, true);
+        } else {
+          renderDetailTableRows(state.filteredErrors, false);
+        }
+      }
+
+      function restoreAfterPrint() {
+        if (!isPrintPrepared) return;
+        isPrintPrepared = false;
+        document.body.classList.remove('print-hide-detail', 'print-compact-detail');
+        if (state.analysis) {
+          renderDetailTable();
+        }
+      }
+
+      window.addEventListener('beforeprint', prepareForPrint);
+      window.addEventListener('afterprint', restoreAfterPrint);
+
+      btnPrint.addEventListener('click', () => {
+        prepareForPrint();
         window.print();
+        // 일부 브라우저에서 afterprint 미호출 시 안전 복원
+        setTimeout(restoreAfterPrint, 300);
       });
 
       filterScanner.addEventListener('change', () => { state.currentPage = 1; applyFilters(); });
@@ -1510,6 +1605,7 @@
         if (state.files.length === 0) {
           resultsSection.classList.remove('active');
           btnExportCsv.disabled = true;
+          pdfDetailMode.disabled = true;
           btnPrint.disabled = true;
           return;
         }
@@ -1517,6 +1613,7 @@
         state.analysis = parseAllFiles(state.files);
         resultsSection.classList.add('active');
         btnExportCsv.disabled = false;
+        pdfDetailMode.disabled = false;
         btnPrint.disabled = false;
 
         renderSummaryCards();
@@ -1801,26 +1898,27 @@
         return '<span class="badge badge-slate">해당 없음</span>';
       }
 
-      function renderDetailTable() {
+      function renderDetailTableRows(rows, compact = false) {
         const tbody = document.getElementById('detailTableBody');
-        const total = state.filteredErrors.length;
-        const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
-        if (state.currentPage > totalPages) state.currentPage = totalPages;
-
-        document.getElementById('detailCountInfo').textContent = `필터링 결과: 총 ${total.toLocaleString()}건`;
-        document.getElementById('pageIndicator').textContent = `${state.currentPage} / ${totalPages}`;
-        btnPrevPage.disabled = state.currentPage <= 1;
-        btnNextPage.disabled = state.currentPage >= totalPages;
-
-        if (total === 0) {
+        if (rows.length === 0) {
           tbody.innerHTML = `<tr><td colspan="6" class="empty-state">조건에 일치하는 에러 로그가 없습니다.</td></tr>`;
           return;
         }
 
-        const start = (state.currentPage - 1) * state.pageSize;
-        const slice = state.filteredErrors.slice(start, start + state.pageSize);
-
-        tbody.innerHTML = slice.map(err => {
+        tbody.innerHTML = rows.map(err => {
+          if (compact) {
+            const firstLine = (err.rawText || '').split('\n')[0];
+            return `
+              <tr>
+                <td class="mono">${escapeHtml(err.timestamp)}</td>
+                <td style="font-weight:700;">${escapeHtml(getScannerDisplayKey(err))}</td>
+                <td>${typeLabelBadge(err.type)}</td>
+                <td class="num">${err.temp !== null ? err.temp.toFixed(1) : '-'}</td>
+                <td class="raw-log-cell" title="${escapeHtml(firstLine)}">${escapeHtml(firstLine)}</td>
+                <td>${recoveryBadge(err.recoveryStatus)}</td>
+              </tr>
+            `;
+          }
           const recHtml = err.recoveryDetail
             ? `<div class="recovery-line ${err.recoveryStatus === 'failed' || err.recoveryStatus === 'unrecovered' ? 'is-fail' : ''}">${escapeHtml(err.recoveryDetail)}</div>`
             : '';
@@ -1835,6 +1933,21 @@
             </tr>
           `;
         }).join('');
+      }
+
+      function renderDetailTable() {
+        const total = state.filteredErrors.length;
+        const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+        document.getElementById('detailCountInfo').textContent = `필터링 결과: 총 ${total.toLocaleString()}건`;
+        document.getElementById('pageIndicator').textContent = `${state.currentPage} / ${totalPages}`;
+        btnPrevPage.disabled = state.currentPage <= 1;
+        btnNextPage.disabled = state.currentPage >= totalPages;
+
+        const start = (state.currentPage - 1) * state.pageSize;
+        const slice = state.filteredErrors.slice(start, start + state.pageSize);
+        renderDetailTableRows(slice, false);
       }
 
       // 규칙 기반 자동 원인 진단
