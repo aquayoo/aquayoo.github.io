@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Vision - PLC - Robot 통신 Simulator | V2.6 (Dec.06)</title>
+  <title>3D Vision - PLC - Robot 통신 Simulator | V3.0 (Dec.20)</title>
   <style>
     :root {
       --bg-dark: #0a1117;
@@ -904,7 +904,7 @@
   <!-- 상단 헤더 -->
   <header>
     <div class="title-box">
-      <span class="ver-badge" onclick="cheatAutoVerifyNetworks()" title="V2.6 (Dec.06) — 교육관용 빠른 IP 일치 치트">V2.6 (Dec.06)</span>
+      <span class="ver-badge" onclick="cheatAutoVerifyNetworks()" title="V3.0 (Dec.20) — 교육관용 빠른 IP 일치 치트">V3.0 (Dec.20)</span>
       <span class="title">3D Vision - PLC - Robot 통신 Simulator</span>
     </div>
 
@@ -1358,19 +1358,21 @@
 
     const tpLines = [
       "S1   WAIT DI10                ' (2) 부품대 글라스 안착 확인",
-      "S2   WAIT R8 OR R9            ' (3) PLC 차종 모델 수신",
-      "S3   DO10 = 1                 ' (4~5) S0 [3DM] 스캔 지령",
-      "S4   WAIT DI11 OR DI12        ' (6) S0 판정 및 T_S0 수신",
+      "S2   WAIT R8 OR R9            ' (3) 차종 수신(PLC→Robot DI매핑)",
+      "S3   DO10 = 1                 ' (4~5) S0 스캔요청(Robot→PLC→PC)",
+      "S4   WAIT DI11 OR DI12        ' (6) S0 판정·T_S0 수신(DO10=0)",
       "S5   IF DI12=1 GOTO *PICK_NG  ' S0 NG 시 정지 및 종료 선언",
-      "S6   WAIT DI11 : UF6 = U5*T_S0' (7-1) 로봇 좌표계 U6 보정 수신",
-      "S7   MOVE L(PICK)U6 : DO11=1  ' (7-2) 비틀어진 부품 각도로 파지",
-      "S8   MOVE P(MID_WAIT)         ' (7-2) 리프트업 및 중간 대기",
-      "S9   DO14 = 1                 ' (8~9) S1 [3DM] 차체 스캔",
-      "S10  WAIT DI15 OR DI16        ' (10) 차체 판정 및 T_S1 수신",
-      "S11  IF DI16=1 GOTO *RET_PART ' S1 NG 시 부품대 원위치 반납",
-      "S12  UF6 = U5 * T_S1          ' (10-1) 차체 보정좌표 U6 갱신",
-      "S13  MOVE L(INST)U6 : DO12=1  ' (10-2) 비틀어진 차체 각도로 장착",
-      "S14  DO15=1 : DO45=1 : END    ' (11) 홈 복귀 및 작업 종료"
+      "S6   UF6 = U5 * T_S0          ' (7-1) 로봇 좌표계 U6 보정 갱신",
+      "S7   MOVE L(PICK)U6 : DO11=1  ' (7-2) 비틀어진 부품 파지·흡착",
+      "S8   WAIT DI13                ' (7-2) 진공 센서 ON 확인(낙하방지)",
+      "S9   MOVE P(MID_WAIT)         ' (7-2) 리프트업 및 중간 대기",
+      "S10  WAIT DI14                ' (8) 차체 정위치·클램프 확인",
+      "S11  DO14 = 1                 ' (8~9) S1 스캔요청(Robot→PLC→PC)",
+      "S12  WAIT DI15 OR DI16        ' (10) 차체 판정·T_S1 수신(DO14=0)",
+      "S13  IF DI16=1 GOTO *RET_PART ' S1 NG 시 부품대 원위치 반납",
+      "S14  UF6 = U5 * T_S1          ' (10-1) 차체 보정좌표 U6 갱신",
+      "S15  MOVE L(INST)U6 : DO12=1  ' (10-2) 비틀어진 차체 각도로 장착",
+      "S16  DO15=1 : DO45=1 : END    ' (11) 홈 복귀·완료(PLC→R15 확인)"
     ];
 
     function renderTpCode(activeIndices = []) {
@@ -2555,6 +2557,7 @@
     let targetPartRot = skewedPartRot.clone();
 
     let isGlassAttached = false;
+    let isGlassMountedOnCar = false;
     let currentStep = 1;
     let autoInterval = null;
     let subTimers = [];
@@ -2654,6 +2657,21 @@
       if (isGlassAttached) {
         sunroofGroup.position.copy(gripperGroup.position).add(new THREE.Vector3(0, -7.5, 0));
         sunroofGroup.rotation.copy(gripperGroup.rotation);
+      } else if (isGlassMountedOnCar) {
+        const curCarSlideX = carReal.root.position.x - skewedCarPos.x;
+        const mountedTargetPos = targetPartPos.clone();
+        mountedTargetPos.x += curCarSlideX;
+        if (Math.abs(curCarSlideX) > 0.01) {
+          sunroofGroup.position.x = mountedTargetPos.x;
+          sunroofGroup.position.y += (mountedTargetPos.y - sunroofGroup.position.y) * 0.25;
+          sunroofGroup.position.z += (mountedTargetPos.z - sunroofGroup.position.z) * 0.25;
+          sunroofGroup.rotation.copy(targetPartRot);
+        } else {
+          sunroofGroup.position.lerp(mountedTargetPos, 0.12);
+          sunroofGroup.rotation.x += (targetPartRot.x - sunroofGroup.rotation.x) * 0.12;
+          sunroofGroup.rotation.y += (targetPartRot.y - sunroofGroup.rotation.y) * 0.12;
+          sunroofGroup.rotation.z += (targetPartRot.z - sunroofGroup.rotation.z) * 0.12;
+        }
       } else {
         sunroofGroup.position.lerp(targetPartPos, 0.12);
         sunroofGroup.rotation.x += (targetPartRot.x - sunroofGroup.rotation.x) * 0.12;
@@ -2784,6 +2802,7 @@
       };
 
       isGlassAttached = false;
+      isGlassMountedOnCar = false;
       skewedPartPos.set(rackPos.x + window.cycleShiftData.S0.dx * 0.65, 39, rackPos.z - window.cycleShiftData.S0.dy * 0.65);
       skewedPartRot.set(0, window.cycleShiftData.S0.rz * Math.PI / 180 * 2.0, 0);
       targetPartPos.copy(skewedPartPos);
@@ -2866,6 +2885,7 @@
       }
       if (targetStep >= 8) {
         isGlassAttached = true;
+        isGlassMountedOnCar = false;
         ioState.DO11 = 1; ioState.DI13 = 1; ioState.DO13 = 1;
         padMat.color.setHex(0x2ed573);
         partGhostGroup.visible = false;
@@ -2875,13 +2895,13 @@
         gripperGroup.rotation.copy(poses.MID_WAIT.rot);
       }
       if (targetStep >= 9) {
-        ioState.DI14 = 1; ioState.DO14 = 1; ioState.R3 = 1;
+        ioState.DI14 = 1; ioState.DO14 = 1; ioState.R3 = 1; ioState.W14 = 1;
       }
       if (targetStep >= 10) {
         carGhost.root.visible = true;
       }
       if (targetStep >= 11) {
-        ioState.R3 = 0; ioState.DO14 = 0;
+        ioState.R3 = 0; ioState.DO14 = 0; ioState.W14 = 0;
         const isS1Ng = (scen === 'NG_S1');
         if (!matrixHistory.S1.valid) {
           const s1D = (window.cycleShiftData && window.cycleShiftData.S1) ? window.cycleShiftData.S1 : generateShiftData(isS1Ng);
@@ -2895,11 +2915,13 @@
         ioState.DO13 = 0; ioState.DO11 = 0; ioState.DO12 = 1;
         padMat.color.setHex(0x64748b);
         if (isS1Ng) {
+          isGlassMountedOnCar = false;
           ioState.W5 = 1; ioState.DI16 = 1;
           carReal.roofOpening.material.color.setHex(0xff4757);
           targetPartPos.copy(skewedPartPos);
           targetPartRot.copy(skewedPartRot);
         } else {
+          isGlassMountedOnCar = true;
           ioState.W4 = 1; ioState.DI15 = 1;
           carReal.roofOpening.material.color.setHex(0x2ed573);
           const skewedInstall = getSkewedCarInstallTransform();
@@ -3029,12 +3051,20 @@
         addLog(`(3) [PLC → Vision PC] ${mTxt} 선택 및 START=1 전송.`, 'info');
       }
       else if (currentStep === 4) {
-        ioState.R2 = 1; ioState.DO10 = 1; ioState.W14 = 1;
-        activateWireSignal('VPC_S0', false, 0x00ffff, 0x2ed573);
+        ioState.DO10 = 1;
+        ioState.R2 = 1;
+        ioState.W14 = 1;
+        if (!instant) {
+          activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f, () => {
+            if (currentStep === 4) {
+              activateWireSignal('VPC_S0', false, 0x00ffff, 0x2ed573);
+            }
+          });
+        }
         renderTpCode([2]);
-        document.getElementById('step-text').textContent = '(4) / (11) : Vision PC → S0 [3DM] 스캔 명령 전송';
-        document.getElementById('overlay-state').textContent = '(4) PC → S0 [3DM]: S0_PICK_SCAN = 1 트리거 송신';
-        addLog('(4) [Vision PC → S0 3DM] 대차 부품 스캔 지령 송신.', 'info');
+        document.getElementById('step-text').textContent = '(4) / (11) : DO10 요청 → PLC(R2) 경유 → Vision PC → S0 [3DM] 스캔 트리거';
+        document.getElementById('overlay-state').textContent = '(4) Robot(DO10)→PLC(R2)→PC→S0: 인터록 확인 후 S0 스캔 트리거 송신';
+        if (!instant) addLog('(4) [Robot DO10 → PLC R2 → Vision PC → S0] 인터록 확인 후 대차 부품 스캔 지령 송신 (W14 BUSY=1).', 'info');
       }
       else if (currentStep === 5) {
         partGhostGroup.visible = true;
@@ -3061,7 +3091,7 @@
           selectMatrixView('S0');
 
           if (isS0Ng) {
-            ioState.W3 = 1; ioState.DI12 = 1; ioState.DO45 = 1; ioState.R15 = 1;
+            ioState.W3 = 1; ioState.DI12 = 1; ioState.DO45 = 1;
             syncIoLeds();
             renderTpCode([3, 4]);
             pill.className = 'judge-pill ng';
@@ -3069,7 +3099,7 @@
             document.getElementById('step-text').textContent = '(6) / (11) : [S0 NG] 부품 편차 초과 → 로봇 정지 & Pick_NG 종료 선언';
             document.getElementById('overlay-state').textContent = 'ALARM: S0_PICK_NG → 로봇 정지 및 작업 실패 종료';
             showPlcResultBanner(false, '[PLC 결과 알림 : NG] S0 [3DM] 부품 위치 한계 초과 (PICK_NG) — 로봇 정지 및 작업 종료');
-            if (!instant) addLog('(6) [S0 → PC → Robot/PLC] 허용 공차 초과! 로봇 정지 및 Pick_NG 작업 종료 선언.', 'err');
+            if (!instant) addLog('(6) [S0 → PC → Robot/PLC] 허용 공차 초과! 로봇 정지(DO45=1) 및 Pick_NG 종료 선언.', 'err');
             isSequenceEnded = true;
             if (autoInterval) {
               clearInterval(autoInterval);
@@ -3083,6 +3113,8 @@
             document.getElementById('btn-auto').textContent = '⏩ 자동 연속';
 
             const ejectCarOnS0Ng = () => {
+              ioState.R15 = 1;
+              syncIoLeds();
               carRailSlideOffsetX = 185;
               subTimers.push(setTimeout(() => {
                 if (currentStep === 6 && isSequenceEnded) {
@@ -3098,6 +3130,7 @@
                 }
               });
             } else {
+              ioState.R15 = 1;
               carReal.root.visible = false;
             }
           } else {
@@ -3131,19 +3164,20 @@
           ioState.DI13 = 1;
           padMat.color.setHex(0x2ed573);
           syncIoLeds();
-          renderTpCode([6]);
-          document.getElementById('step-text').textContent = '(7-2) / (11) : Robot 신호 수신 완료 → 보정 좌표(U6)로 자세 수정 후 파지!';
-          document.getElementById('overlay-state').textContent = '(7-2) Robot: 비틀어진 부품 위치/각도(U6)에 맞춰 흡착 파지';
-          if (!instant) addLog('(7-2) [Hi5a Robot] U6 수신 확인 후 비틀어진 부품 각도로 파지 완료.', 'ok');
+          renderTpCode([6, 7]);
+          document.getElementById('step-text').textContent = '(7-2) / (11) : 보정 좌표(U6) 파지 → 진공 센서 확인(WAIT DI13=1)!';
+          document.getElementById('overlay-state').textContent = '(7-2) Robot: U6 파지 및 진공 흡착 확인(DI13=1) 후 리프트업';
+          if (!instant) addLog('(7-2) [Hi5a Robot] U6 파지 및 진공 센서 ON(DI13=1) 확인 완료.', 'ok');
 
           const liftToMidWait = () => {
             if (currentStep !== 7) return;
             isGlassAttached = true;
+            isGlassMountedOnCar = false;
             ioState.DO13 = 1;
             targetGripperPos.copy(poses.MID_WAIT.pos);
             targetGripperRot.copy(poses.MID_WAIT.rot);
             partGhostGroup.visible = false;
-            renderTpCode([7]);
+            renderTpCode([8]);
             syncIoLeds();
           };
 
@@ -3166,24 +3200,33 @@
         }
       }
       else if (currentStep === 8) {
-        ioState.DI14 = 1; ioState.DO14 = 1; ioState.R3 = 1;
-        if (!instant) activateWireSignal('VPC_S1', false, 0x00ffff, 0xf1c40f);
-        renderTpCode([8]);
-        document.getElementById('step-text').textContent = '(8) / (11) : Vision PC → S1 [3DM] 차체 스캔 명령 전송';
-        document.getElementById('overlay-state').textContent = '(8) PC → S1 [3DM]: S1_INST_SCAN = 1 트리거 송신';
-        if (!instant) addLog('(8) [Vision PC → S1 3DM] 비틀어져 진입한 차체 루프 스캔 지령 송신.', 'info');
+        ioState.DI14 = 1;
+        ioState.DO14 = 1;
+        ioState.R3 = 1;
+        ioState.W14 = 1;
+        if (!instant) {
+          activateWireSignal('PLC_VPC', false, 0x00ffff, 0xf1c40f, () => {
+            if (currentStep === 8) {
+              activateWireSignal('VPC_S1', false, 0x00ffff, 0x2ed573);
+            }
+          });
+        }
+        renderTpCode([9, 10]);
+        document.getElementById('step-text').textContent = '(8) / (11) : 차체 정위치(DI14=1) 확인 → DO14/PLC(R3) 경유 → S1 스캔 트리거';
+        document.getElementById('overlay-state').textContent = '(8) DI14=1 확인 → Robot(DO14)→PLC(R3)→PC→S1 스캔 트리거 송신';
+        if (!instant) addLog('(8) [DI14=1 확인 → Robot DO14 → PLC R3 → PC → S1] 차체 루프 스캔 지령 송신 (W14 BUSY=1).', 'info');
       }
       else if (currentStep === 9) {
         carGhost.root.visible = true;
         const isS1Ng = (scen === 'NG_S1');
         runPatternScan(scannerS1, isS1Ng, instant);
-        renderTpCode([8, 9]);
+        renderTpCode([10, 11]);
         document.getElementById('step-text').textContent = '(9) / (11) : S1 [3DM] 패턴 주사 스캔 — 티칭 차체(연초록) 대비 오차 계측';
         document.getElementById('overlay-state').textContent = '(9) S1 [3DM] 구조광 패턴 주사 중: 티칭 마스터(U5) 대비 차체 편차 계측';
         if (!instant) addLog('(9) [S1 3DM] 차체 루프 정현파 구조광 패턴 하강 주사 실행 (유리 밑부분까지 스캔).', 'info');
       }
       else if (currentStep === 10) {
-        ioState.R3 = 0; ioState.DO14 = 0;
+        ioState.R3 = 0; ioState.DO14 = 0; ioState.W14 = 0;
         scannerS1.fovGroup.visible = false;
         const isS1Ng = (scen === 'NG_S1');
         // 스캔 전 이미 놓여 있던 차체의 실제 오차를 그대로 계측 (스캔 후 차체가 이동하지 않음)
@@ -3201,7 +3244,7 @@
             ioState.W5 = 1; ioState.DI16 = 1;
             carReal.roofOpening.material.color.setHex(0xff4757);
             syncIoLeds();
-            renderTpCode([9, 10]);
+            renderTpCode([11, 12]);
             pill.className = 'judge-pill ng';
             pill.textContent = 'INSTALL_NG';
             document.getElementById('step-text').textContent = '(10-1) / (11) : [S1 NG] 차체 오차 초과 판정 → Robot에 부품 반납 지령 송신 중...';
@@ -3232,6 +3275,7 @@
               const releasePartOnRack = () => {
                 if (currentStep !== 10) return;
                 isGlassAttached = false;
+                isGlassMountedOnCar = false;
                 targetPartPos.copy(skewedPartPos);
                 targetPartRot.copy(skewedPartRot);
                 ioState.DO11 = 0; ioState.DO12 = 1;
@@ -3274,7 +3318,7 @@
             ioState.W4 = 1; ioState.DI15 = 1;
             carReal.roofOpening.material.color.setHex(0x2ed573);
             syncIoLeds();
-            renderTpCode([9, 11]);
+            renderTpCode([11, 13]);
             pill.className = 'judge-pill ok';
             pill.textContent = 'U6 UPDATED';
             document.getElementById('step-text').textContent = '(10-1) / (11) : S1 판정 완료 → PC에서 Robot으로 차체 보정좌표(U6) 송신 중...';
@@ -3287,7 +3331,7 @@
               const skewedInstall = getSkewedCarInstallTransform();
               targetGripperPos.copy(skewedInstall.gripperPos);
               targetGripperRot.copy(skewedInstall.gripperRot);
-              renderTpCode([12]);
+              renderTpCode([14]);
               pill.textContent = 'MOUNTING U6';
               document.getElementById('step-text').textContent = '(10-2) / (11) : Robot U6 수신 완료 → 비틀어진 차체 지붕 각도에 맞춰 장착!';
               document.getElementById('overlay-state').textContent = '(10-2) Robot: 비틀어진 실제 차체 지붕 개구부에 선루프 정밀 안착';
@@ -3296,6 +3340,7 @@
               const releasePartOnCar = () => {
                 if (currentStep !== 10) return;
                 isGlassAttached = false;
+                isGlassMountedOnCar = true;
                 targetPartPos.copy(skewedInstall.partPos);
                 targetPartRot.copy(skewedInstall.partRot);
                 ioState.DO11 = 0; ioState.DO12 = 1;
@@ -3337,11 +3382,20 @@
         targetGripperRot.copy(poses.HOME.rot);
         ioState.DO15 = 1;
         ioState.DO45 = 1;
-        ioState.R15 = 1;
 
         const isFailed = (scen === 'NG_S1');
-        activateWireSignal('PLC_VPC', true, isFailed ? 0xff4757 : 0x2ed573, 0xffffff);
-        renderTpCode([13]);
+        const onEndHandshake = () => {
+          if (currentStep === 11) {
+            ioState.R15 = 1;
+            syncIoLeds();
+          }
+        };
+        if (instant) {
+          onEndHandshake();
+        } else {
+          activateWireSignal('PLC_VPC', true, isFailed ? 0xff4757 : 0x2ed573, 0xffffff, onEndHandshake);
+        }
+        renderTpCode([15]);
 
         if (isFailed) {
           pill.className = 'judge-pill ng';
