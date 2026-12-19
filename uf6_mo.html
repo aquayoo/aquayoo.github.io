@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>UF5 & UF6 위치보정 3D Simulator (Mobile V3.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap');
@@ -957,6 +957,22 @@
       renderer.setSize(width, height); 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       container.appendChild(renderer.domElement);
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        console.warn('[WebGL] Context lost. Attempting recovery...');
+        let b = document.getElementById('webgl-lost-banner');
+        if (!b) {
+          b = document.createElement('div');
+          b.id = 'webgl-lost-banner';
+          b.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.88);color:#fff;display:flex;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;';
+          b.innerHTML = '<div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">3D 그래픽 컨텍스트가 일시 중단되었습니다</div><div style="font-size:13px;opacity:0.85;margin-bottom:16px;">탭 전환 또는 메모리 부족으로 WebGL이 중단되었습니다. 자동 복구되지 않으면 새로고침해 주세요.</div><button onclick="location.reload()" style="padding:8px 18px;border-radius:8px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">페이지 새로고침</button></div>';
+          document.body.appendChild(b);
+        }
+      }, false);
+      renderer.domElement.addEventListener('webglcontextrestored', () => {
+        const b = document.getElementById('webgl-lost-banner');
+        if (b) b.remove();
+      }, false);
       
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI / 2 - 0.02;

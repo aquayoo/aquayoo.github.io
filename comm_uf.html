@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D 공통좌표계(CC) 설정 Simulator | V1.0 (Nov.20)</title>
+  <title>3D 공통좌표계(CC) 설정 Simulator | V2.0 (Dec.20)</title>
   <style>
     :root {
       --bg-app: #e2e8f0;
@@ -648,7 +648,7 @@
   <!-- 상단 헤더: 좌측 [버전 배지 + 타이틀] → 중앙 [장비 상태 5종] → 우측 끝 [회사 로고 홈 복귀] -->
   <header>
     <div class="header-left">
-      <span class="ver-badge">V1.0 (Nov.20)</span>
+      <span class="ver-badge">V2.0 (Dec.20)</span>
       <span class="title">3D 공통좌표계(CC) 설정 Simulator</span>
     </div>
 
@@ -746,7 +746,10 @@
 
         <!-- 3. 공통좌표계(U10) 동차변환 행렬 -->
         <div class="sub-card">
-          <div class="sub-card-title"><span>3. 공통좌표계(U10) 동차변환 행렬</span></div>
+          <div class="sub-card-title">
+            <span>3. 공통좌표계(U10) 동차변환 행렬</span>
+            <button type="button" id="btn-copy-cc" onclick="copyCCMatrix()" style="font-size:10px;padding:1px 7px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;color:#334155;cursor:pointer;font-weight:700;" title="행렬 클립보드 복사">복사</button>
+          </div>
           <div class="matrix-box" id="cc-matrix-view">
 [ 1.0000,  0.0000,  0.0000,   0.00;
   0.0000,  1.0000,  0.0000,   0.00;
@@ -756,7 +759,13 @@
 
         <!-- 4. 실시간 시뮬레이터 로그 -->
         <div class="sub-card" style="margin-top:auto;">
-          <div class="sub-card-title"><span>실시간 시뮬레이터 로그</span></div>
+          <div class="sub-card-title">
+            <span>실시간 시뮬레이터 로그</span>
+            <span style="display:flex;gap:4px;">
+              <button type="button" id="btn-copy-log" onclick="copySimLog()" style="font-size:10px;padding:1px 6px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;color:#334155;cursor:pointer;font-weight:700;" title="로그 복사">복사</button>
+              <button type="button" onclick="clearSimLog()" style="font-size:10px;padding:1px 6px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;color:#64748b;cursor:pointer;font-weight:700;" title="로그 지우기">지움</button>
+            </span>
+          </div>
           <div class="log-mini" id="sim-log"></div>
         </div>
 
@@ -954,14 +963,59 @@ UFRAME_NUM = 10 ' 시간차 후 뒷 도어 장착</div>
       state.seqTimers = [];
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function addLog(msg, cls = '') {
       const box = document.getElementById('sim-log');
+      if (!box) return;
       const now = new Date().toTimeString().split(' ')[0];
       const line = document.createElement('div');
       line.className = cls;
-      line.innerHTML = `<span style="color:#64748b;">[${now}]</span> ${msg}`;
+      line.innerHTML = `<span style="color:#64748b;">[${now}]</span> ${escapeHtml(msg)}`;
       box.appendChild(line);
+      while (box.children.length > 100) box.removeChild(box.firstChild);
       box.scrollTop = box.scrollHeight;
+    }
+
+    function copyCCMatrix() {
+      const el = document.getElementById('cc-matrix-view');
+      const btn = document.getElementById('btn-copy-cc');
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.innerText.trim()).then(() => {
+        if (btn) {
+          const orig = btn.innerText;
+          btn.innerText = '복사됨';
+          setTimeout(() => { btn.innerText = orig; }, 1200);
+        }
+        addLog('공통좌표계(U10) 동차변환 행렬이 클립보드에 복사되었습니다.', 'info');
+      }).catch(() => {});
+    }
+
+    function copySimLog() {
+      const box = document.getElementById('sim-log');
+      const btn = document.getElementById('btn-copy-log');
+      if (!box || !navigator.clipboard) return;
+      navigator.clipboard.writeText(box.innerText.trim()).then(() => {
+        if (btn) {
+          const orig = btn.innerText;
+          btn.innerText = '복사됨';
+          setTimeout(() => { btn.innerText = orig; }, 1200);
+        }
+      }).catch(() => {});
+    }
+
+    function clearSimLog() {
+      const box = document.getElementById('sim-log');
+      if (!box) return;
+      box.innerHTML = '';
+      addLog('로그가 초기화되었습니다.', 'info');
     }
 
     function switchStage(stageNum, btnEl) {
@@ -999,7 +1053,24 @@ UFRAME_NUM = 10 ' 시간차 후 뒷 도어 장착</div>
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(vp.clientWidth, vp.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     vp.appendChild(renderer.domElement);
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        console.warn('[WebGL] Context lost. Attempting recovery...');
+        let b = document.getElementById('webgl-lost-banner');
+        if (!b) {
+          b = document.createElement('div');
+          b.id = 'webgl-lost-banner';
+          b.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.88);color:#fff;display:flex;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;';
+          b.innerHTML = '<div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">3D 그래픽 컨텍스트가 일시 중단되었습니다</div><div style="font-size:13px;opacity:0.85;margin-bottom:16px;">탭 전환 또는 메모리 부족으로 WebGL이 중단되었습니다. 자동 복구되지 않으면 새로고침해 주세요.</div><button onclick="location.reload()" style="padding:8px 18px;border-radius:8px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">페이지 새로고침</button></div>';
+          document.body.appendChild(b);
+        }
+      }, false);
+      renderer.domElement.addEventListener('webglcontextrestored', () => {
+        const b = document.getElementById('webgl-lost-banner');
+        if (b) b.remove();
+      }, false);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -2211,7 +2282,7 @@ UFRAME_NUM = 10 ' 시간차 후 뒷 도어 장착</div>
       const t3 = document.getElementById('step3-diag-tip');
       if (t2) t2.style.display = 'none';
       if (t3) t3.style.display = 'none';
-      addLog('[V1.0 초기화] ATM, AITZ 3D Vision 공통좌표계(CC) 시뮬레이터 정식 버전이 준비되었습니다.', 'info');
+      addLog('[V2.0 초기화] ATM, AITZ 3D Vision 공통좌표계(CC) 시뮬레이터가 준비되었습니다. [1~4: 단계 · A: 축 · F: FOV · R: 초기화]', 'info');
     }
 
     /* =========================================================
@@ -2259,6 +2330,19 @@ UFRAME_NUM = 10 ' 시간차 후 뒷 도어 장착</div>
       camera.aspect = vp.clientWidth / vp.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(vp.clientWidth, vp.clientHeight);
+    });
+
+    // V2.0: 교육·시연용 키보드 단축키
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (['1', '2', '3', '4'].includes(k)) {
+        const tabs = document.querySelectorAll('.step-tab');
+        const idx = parseInt(k, 10) - 1;
+        if (tabs[idx]) switchStage(idx + 1, tabs[idx]);
+      } else if (k === 'a') toggleAllAxes();
+      else if (k === 'f') toggleFovVisibility();
+      else if (k === 'r') resetSimulator();
     });
 
     resetSimulator();

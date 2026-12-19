@@ -171,7 +171,7 @@ window.manualDocs = [
       '전원 케이블을 연결한 상태에서 통신 케이블을 뽑거나 꽂으면 쇼트가 발생할 수 있으니 반드시 전원부터 차단하세요.',
       '3Du 스캐너와 캘리브레이션 보드 간 기본 거리는 700mm이며 정면 자세로 고정합니다.'
     ],
-    simLink: null,
+    simLink: { label: 'PLC-Robot 네트워크 시뮬레이터 실행', url: 'net_comm.html' },
     quiz: [
       {
         q: '3Du 스캐너에 통신 케이블과 전원 케이블을 연결 및 해제할 때 올바른 순서는?',
@@ -376,7 +376,7 @@ window.manualDocs = [
       '각 잡의 1번 포즈에서 스캐너와 보드판이 정면 직각으로 마주 보면 빛 반사로 측정이 안 되거나 오류가 발생합니다.',
       'Apply는 임시 적용이므로 통과 후 반드시 [upload calib data] → [settings-upload] → [reboot] 순서를 거쳐 스캐너에 영구 저장해야 합니다.'
     ],
-    simLink: null,
+    simLink: { label: 'Hand-Eye FOV 시뮬레이터 실행', url: 'fov_mo.html' },
     quiz: [
       {
         q: '작업표준서(240702ver) 기준, 3DU와 3DM 스캐너의 캘리브레이션 기준 작업거리(WD)와 Zmin-Zmax 설정 범위는?',
@@ -613,7 +613,7 @@ window.manualDocs = [
       'AbeoScan 연결 전 반드시 실행 중인 현장 메인 프로그램을 종료해야 스캐너 연결 충돌이 발생하지 않습니다.',
       '원점 보정 시 사용하는 로봇 TOOL 값은 기존 로봇 스캐너 캘리브레이션 때와 동일한 조건이어야 합니다.'
     ],
-    simLink: null,
+    simLink: { label: '원점보정(Eye Calib) 시뮬레이터 실행', url: 'eye_correct.html' },
     quiz: [
       {
         q: '원점 보정 시 기준이 되는 3D 모델(예: WJ.ply)을 선정할 때 가장 유리한 대상물 조건은?',
@@ -719,7 +719,7 @@ window.manualDocs = [
       '스캔한 포인트 클라우드를 [Ctrl] + 좌클릭으로 실수로 회전/이동시키면 좌표값이 변하므로, Info 창의 행렬 변화를 수시로 확인하세요.',
       '검증 단계에서 스캐너 A는 자신의 `calib_result.json`을, 스캐너 B는 `trans_calib_result.json`을 각각 LoadResult 후 Eye2Base 해야 합니다.'
     ],
-    simLink: { label: '공통좌표계(CC) 시뮬레이터 실행', url: 'com_uf.html' },
+    simLink: { label: '공통좌표계(CC) 시뮬레이터 실행', url: 'comm_uf.html' },
     quiz: [
       {
         q: '캘리브레이션 데이터 트랜스퍼(TransferCalib)가 가장 적합한 현장 구성은?',
@@ -824,7 +824,7 @@ window.manualDocs = [
       '스캐너 IP 리스트는 현장 PC 랙 내부 라벨을 먼저 확인한 뒤 AbeoSCAN에 입력하세요.',
       'Ref 파일과 스캔 파일의 SetDest/Align 순서가 바뀌지 않도록 주의해야 합니다.'
     ],
-    simLink: null,
+    simLink: { label: '원점보정(Eye Calib) 시뮬레이터 실행', url: 'eye_correct.html' },
     quiz: [
       {
         q: '현장에서 스캐너 원점 보정만으로 복구할 수 없고 Robot+스캐너 캘리브레이션을 처음부터 재수행해야 하는 경우는?',
@@ -1050,7 +1050,7 @@ window.manualDocs = [
       '공통좌표계(CC) 작업이 진행되는 동안 모든 로봇이 스캔을 마칠 때까지 CC Calib Board는 절대 움직이지 않아야 합니다.',
       '펜던트 P변수 입력 시 좌표계 변경이 안 되면 [현재로봇포즈] 버튼을 먼저 누른 뒤 좌표계를 [베이스]로 변경하세요.'
     ],
-    simLink: { label: '공통좌표계(CC) 시뮬레이터 실행', url: 'com_uf.html' },
+    simLink: { label: '공통좌표계(CC) 시뮬레이터 실행', url: 'comm_uf.html' },
     quiz: [
       {
         q: '공통좌표계(CC) 작업을 시작하기 전에 모든 참여 로봇에 반드시 선행 완료되어 있어야 하는 작업은?',
@@ -1249,7 +1249,7 @@ window.manualDocs = [
       'AbeoScan 및 RobotController 실행을 위해 PC에 USB 라이선스 동글키가 반드시 꽂혀 있어야 합니다.',
       '줄자로 직접 측정할 때는 반드시 직교 좌표계 조깅으로 X, Y, Z 방향 부호(+/-)를 먼저 확인한 뒤 거리를 재야 합니다.'
     ],
-    simLink: null,
+    simLink: { label: 'UF6 3D 좌표계 시뮬레이터 실행', url: 'uf6_pc.html' },
     quiz: [
       {
         q: '매뉴얼에서 소개하는 ATMC TCP(Tool Center Point) 측정의 3가지 방법에 해당하지 않는 것은?',
@@ -1460,7 +1460,7 @@ window.manualDocs = [
       'Tool 데이터 저장 후 상태바/좌표계 선택 창에서 반드시 활성 툴을 `Tool 5`로 전환해야 TOOL 조그 검증이 정상 동작합니다.',
       '티칭 중 충돌 방지를 위해 조그 속도는 10% 이하 저속으로 유지하고 비상정지 스위치를 항시 파지하세요.'
     ],
-    simLink: null,
+    simLink: { label: 'UF6 3D 좌표계 시뮬레이터 실행', url: 'uf6_pc.html' },
     quiz: [
       {
         q: '툴좌표계(TCP)를 설정해야 하는 가장 핵심적인 이유는?',
@@ -1580,7 +1580,7 @@ window.manualDocs = [
     warnings: [
       'DOCX 원본 파일입니다. 우측 [다운로드] 버튼을 눌러 Word 또는 한글 뷰어에서 확인하세요.'
     ],
-    simLink: null,
+    simLink: { label: 'UF6 3D 위치보정 시뮬레이터 실행', url: 'uf6_pc.html' },
     deferred: true,
     quiz: []
   },
@@ -1741,7 +1741,7 @@ window.manualDocs = [
       'LightIntensity를 과도하게 높이면 스캐너 열 과부하 확률이 높아지므로 보통 10 수준을 권장합니다.',
       'Gain을 높이면 영상이 밝아지지만 노이즈도 함께 증가하며, Voxel Sampling은 데이터 크기를 줄이지만 물체 표현력이 감소합니다.'
     ],
-    simLink: null,
+    simLink: { label: '3D 스캐너 로그 분석기 실행', url: 'log_analyzer.html' },
     quiz: [
       {
         q: 'AbeoSCAN 3D 뷰어에서 실수로 삭제한 포인트 클라우드 영역을 되돌리는(삭제 취소) 단축키는?',
@@ -1849,7 +1849,7 @@ window.manualDocs = [
     warnings: [
       '분량이 방대한 통합본이므로 좌측 검색창이나 PDF 내 목차 검색(Ctrl+F)을 활용해 필요한 파트를 빠르게 찾아보세요.'
     ],
-    simLink: null,
+    simLink: { label: '3D 스캐너 로그 분석기 실행', url: 'log_analyzer.html' },
     deferred: true,
     quiz: []
   },
@@ -1994,7 +1994,7 @@ window.manualDocs = [
       '좌표계 변환 및 `MKUCRD` 실행 테스트 시에는 반드시 로봇 속도를 저속으로 설정하고 충돌 위험이 없는지 확인하세요.',
       'CC 작업 도중에는 절대 CC Calib Board를 건드리거나 이동시키지 마세요.'
     ],
-    simLink: { label: '공통좌표계 시뮬레이터 실행', url: 'com_uf.html' },
+    simLink: { label: '공통좌표계 시뮬레이터 실행', url: 'comm_uf.html' },
     quiz: [
       {
         q: '공통좌표계(CC) 보드판 세팅 시 대차(차량)의 L/T 방향과 보드판의 +x/+y 방향을 맞추는 표준 기준은?',

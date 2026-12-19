@@ -1,2 +1,28 @@
-# aquayoo.github.io
-Yoo Jaekwang made it. Because ATM company develop!!! 
+# aquayoo.github.io — ATM 직무 기술 교육 포털
+
+ATM 3D 비전·스캐너·로봇 교육용 인터랙티브 웹 시뮬레이터 및 매뉴얼 포털입니다.
+
+## 포털 구성
+- `index.html` — 공개 교육 포털 (Season 1 · 3D 스캐너 로그 분석 · Season 3 형성평가)
+- `admin.html` / `aquayoo.html` — 관리자 포털 (Beta 모듈·현장 유틸리티·QR/PIN 관리)
+
+## 주요 모듈
+### Season 1: 3D 시뮬레이터 & 매뉴얼
+- `uf6_pc.html` / `uf6_mo.html` — UF5 & UF6 위치보정 3D 시뮬레이터 (PC / Mobile V3.0)
+- `icp_pc.html` — 3D Vision ICP 정합 시뮬레이터
+- `eye_correct.html` — 3D Vision 원점보정(Eye Calibration) 시뮬레이터 (V2.0)
+- `3D_scan.html` — 3D 구조광 스캔 시뮬레이터 (V2.5)
+- `comm_uf.html` — 다중 로봇 공통좌표계(CC) 시뮬레이터
+- `net_comm.html` — 3D Vision - PLC - Robot 통신 시뮬레이터 (V2.6)
+- `fov_mo.html` — FOV & WD 광학 시뮬레이터 (Mobile V3.0)
+- `manual.html` / `manual_data.js` — ATM 사내 표준 매뉴얼 23종 포털 & 퀴즈 DB
+
+### Season 2: 진단 · 현장 유틸리티
+- `log_analyzer.html` — 구조광 3D 스캐너 다중 로그 분석기
+- `log_diag.html` — 로그·알람 진단 훈련 (12종, 관리자 포털)
+- `field_kit.html` — 현장 툴킷 (관리자 포털)
+
+### Season 3: 직무 형성평가
+- `test_new.html` — 신입사원 교육과정 형성평가
+- `test_old.html` — 사원 재교육과정 형성평가
+- `exam_engine.js` / `exam_styles.css` / `apps_script_ATM_Edu_Test_Result.gs` — 채점·PIN 게이트 연동

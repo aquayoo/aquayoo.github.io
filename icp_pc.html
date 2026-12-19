@@ -43,9 +43,9 @@
   -->
   <meta name="application-version" content="2.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D Vision ICP 정합 Simulator (ver 2.0)</title>
+  <title>3D Vision ICP 정합 Simulator (ver 2.5)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap');
@@ -107,10 +107,10 @@
   <!-- Header Section -->
   <header class="w-full bg-white rounded-xl shadow-xs border border-slate-200 px-4 py-1.5 flex items-center justify-between shrink-0 mb-1.5">
     <div class="flex items-center gap-2.5">
-      <!-- 2행 버전 배지: V2.0 / (Nov.14) -->
+      <!-- 2행 버전 배지: V2.5 / (Dec.20) -->
       <div class="bg-blue-600 text-white px-2.5 py-0.5 rounded-md shadow-xs flex flex-col items-center justify-center leading-tight">
-        <span class="text-[11px] font-black tracking-tight">V2.0</span>
-        <span class="text-[8.5px] font-bold opacity-90 leading-none">(Nov.14)</span>
+        <span class="text-[11px] font-black tracking-tight">V2.5</span>
+        <span class="text-[8.5px] font-bold opacity-90 leading-none">(Dec.20)</span>
       </div>
       <h1 class="text-sm md:text-base font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
         3D Vision ICP 정합 Simulator
@@ -244,7 +244,10 @@
             <div class="flex items-center gap-1 font-black text-slate-900 text-[10.5px] whitespace-nowrap">
               <span class="text-blue-600">📐</span><span>[R | T] 동차변환행렬</span>
             </div>
-            <span id="rtStatusBadge" class="px-1.5 py-0.2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[9px] font-mono font-bold">4×4 [R|T]</span>
+            <div class="flex items-center gap-1">
+              <button id="btnCopyRT" onclick="copyRTMatrix()" class="px-1.5 py-0.2 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-600 border border-slate-300 rounded text-[8.5px] font-bold transition cursor-pointer" title="4×4 [R|T] 행렬 클립보드 복사">복사</button>
+              <span id="rtStatusBadge" class="px-1.5 py-0.2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[9px] font-mono font-bold">4×4 [R|T]</span>
+            </div>
           </div>
 
           <div class="bg-slate-50 p-1 rounded-lg border border-slate-200">
@@ -536,10 +539,21 @@
             <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-0.5">
               <div id="overlapProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%;"></div>
             </div>
+            <!-- 실시간 RMSE 수렴 스파크라인 (V2.5) -->
+            <div class="mt-1 bg-slate-50 border border-slate-200 rounded p-1">
+              <div class="flex justify-between items-center text-[8px] font-mono text-slate-500 mb-0.5">
+                <span>RMSE 수렴 추이</span>
+                <span id="rmseSparkLabel">대기</span>
+              </div>
+              <svg id="rmseSparkline" viewBox="0 0 180 28" class="w-full h-6 block overflow-visible">
+                <line x1="0" y1="26" x2="180" y2="26" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2"></line>
+                <polyline id="rmseSparkPath" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+              </svg>
+            </div>
           </div>
 
-          <div class="text-[9px] font-mono text-slate-500 text-center bg-slate-50 py-0.5 rounded border border-slate-200 truncate">
-            Target Error &lt; 0.015mm
+          <div class="text-[9px] font-mono text-slate-500 text-center bg-slate-50 py-0.5 rounded border border-slate-200 truncate" title="단축키: ←/→ 스텝 · Space 정합 · C 대응선 · 1~4 시점 · R 초기화">
+            Target &lt; 0.015mm · [Space] 1-Step [1-4] View
           </div>
         </div>
 
@@ -675,6 +689,22 @@
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       container.appendChild(renderer.domElement);
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        console.warn('[WebGL] Context lost. Attempting recovery...');
+        let b = document.getElementById('webgl-lost-banner');
+        if (!b) {
+          b = document.createElement('div');
+          b.id = 'webgl-lost-banner';
+          b.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.88);color:#fff;display:flex;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;';
+          b.innerHTML = '<div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">3D 그래픽 컨텍스트가 일시 중단되었습니다</div><div style="font-size:13px;opacity:0.85;margin-bottom:16px;">탭 전환 또는 메모리 부족으로 WebGL이 중단되었습니다. 자동 복구되지 않으면 새로고침해 주세요.</div><button onclick="location.reload()" style="padding:8px 18px;border-radius:8px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">페이지 새로고침</button></div>';
+          document.body.appendChild(b);
+        }
+      }, false);
+      renderer.domElement.addEventListener('webglcontextrestored', () => {
+        const b = document.getElementById('webgl-lost-banner');
+        if (b) b.remove();
+      }, false);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
@@ -1281,6 +1311,27 @@
       document.getElementById('valOverlapDisplay').innerText = `${overlapPct} %`;
       const pBar = document.getElementById('overlapProgressBar');
       if (pBar) pBar.style.width = `${overlapPct}%`;
+
+      // V2.5: RMSE 수렴 스파크라인 업데이트
+      if (!window._rmseHistory) window._rmseHistory = [];
+      if (currentIteration === 0) {
+        window._rmseHistory = [rmse];
+      } else if (window._rmseHistory[window._rmseHistory.length - 1] !== rmse) {
+        window._rmseHistory.push(rmse);
+        if (window._rmseHistory.length > 40) window._rmseHistory.shift();
+      }
+      const sparkPath = document.getElementById('rmseSparkPath');
+      const sparkLabel = document.getElementById('rmseSparkLabel');
+      if (sparkPath && window._rmseHistory.length > 0) {
+        const hist = window._rmseHistory;
+        const maxV = Math.max(0.5, ...hist);
+        const pts = hist.length === 1
+          ? `0,${25 - (hist[0] / maxV) * 22} 180,${25 - (hist[0] / maxV) * 22}`
+          : hist.map((v, i) => `${((i / (hist.length - 1)) * 180).toFixed(1)},${(25 - (v / maxV) * 22).toFixed(1)}`).join(' ');
+        sparkPath.setAttribute('points', pts);
+        sparkPath.setAttribute('stroke', rmse < 0.05 ? '#16a34a' : (rmse < 1.0 ? '#2563eb' : '#d97706'));
+        if (sparkLabel) sparkLabel.innerText = `${hist.length} pts`;
+      }
 
       const tbody = document.getElementById('rtMatrixTableBody');
       const sT = document.getElementById('rtSummaryT'), sR = document.getElementById('rtSummaryR');
@@ -1917,6 +1968,35 @@
     /* =========================================================================
        14. 로그 패킷 터미널 & 이스터에그
        ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyRTMatrix() {
+      const tbody = document.getElementById('rtMatrixTableBody');
+      const btn = document.getElementById('btnCopyRT');
+      if (!tbody) return;
+      const rows = Array.from(tbody.querySelectorAll('tr')).map(tr =>
+        Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim()).join('\t')
+      ).join('\n');
+      const done = () => {
+        if (btn) {
+          const orig = btn.innerText;
+          btn.innerText = '복사됨';
+          setTimeout(() => { btn.innerText = orig; }, 1200);
+        }
+        appendPacketLog('SYS', '4×4 [R|T] 동차변환행렬이 클립보드에 복사되었습니다.');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(rows).then(done).catch(() => {});
+      }
+    }
+
     function getFormattedTimestamp() {
       const n = new Date();
       return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}.${String(n.getMilliseconds()).padStart(3,'0')}`;
@@ -1942,7 +2022,7 @@
         msgColorClass = 'text-rose-900 font-semibold';
       }
 
-      row.innerHTML = `<span class="text-slate-500 font-mono shrink-0">[${timeStr}]</span>${tagHtml}<span class="${msgColorClass}">${message}</span>`;
+      row.innerHTML = `<span class="text-slate-500 font-mono shrink-0">[${timeStr}]</span>${tagHtml}<span class="${msgColorClass}">${escapeHtml(message)}</span>`;
       listEl.appendChild(row);
       while (listEl.children.length > 80) listEl.removeChild(listEl.firstChild);
       listEl.scrollTop = listEl.scrollHeight;
@@ -1952,7 +2032,7 @@
       const listEl = document.getElementById('packetLogList');
       if (!listEl) return;
       packetSeqNo = 1;
-      listEl.innerHTML = `<div class="text-slate-700 font-bold whitespace-nowrap">[${getFormattedTimestamp()}] [SYS] ${customNotice || "로그가 초기화되었습니다."}</div>`;
+      listEl.innerHTML = `<div class="text-slate-700 font-bold whitespace-nowrap">[${getFormattedTimestamp()}] [SYS] ${escapeHtml(customNotice || "로그가 초기화되었습니다.")}</div>`;
     }
 
     function showGoldToast() {
@@ -1992,6 +2072,20 @@
       init3D();
       initVisitorCounter();
       document.getElementById('authorBadgeBtn').addEventListener('mouseenter', showGoldToast);
+      // V2.5: 교육·시연용 키보드 단축키
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (e.key === 'ArrowRight') nextStep();
+        else if (e.key === 'ArrowLeft') prevStep();
+        else if (e.key === ' ') { e.preventDefault(); stepICPOnce(); }
+        else if (k === 'c') toggleCorrespondenceRays();
+        else if (k === 'r') resetSimulation();
+        else if (k === '1') setCameraView('iso');
+        else if (k === '2') setCameraView('top');
+        else if (k === '3') setCameraView('front');
+        else if (k === '4') setCameraView('side');
+      });
     };
   </script>
 </body>
