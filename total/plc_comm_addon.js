@@ -1,10 +1,13 @@
 /**
- * ATM Total Integration Simulator V0.2.1 (Dec.20) - PLC & Communication Addon
+ * ATM Total Integration Simulator V0.2.2 (Dec.20) - PLC & Communication Addon
  *
- * - 좌측 공정단계 제어 창과 6축 관절 조정 창 사이(#plcCommSlot)에 PLC 통신 패널 내장
- * - PLC · Vision PC · Robot 케이블은 작업창 바닥 직선/직각(90°) 배선
- * - Vision PC <-> 3D Scanner 케이블은 상부 케이블 트레이 높이(y=4.35)로 우회하는 실시간 동적 직각 케이블
- * - 각 스텝에 머무는 동안 모든 관련 기기 간 신호 펄스를 주기적으로 연속 발송
+ * - 좌측 사이드바 #plcCommSlot 내장 (공정단계 제어 창 아래 ~ 6축 관절 조정 창 위)
+ * - 깔끔한 4라인 배선:
+ *    1) PLC <-> Robot      (바닥 후방 직각 덕트, 보라색)
+ *    2) Robot <-> Vision   (바닥 전방 직각 덕트, 시안)
+ *    3) PLC <-> Vision     (우측 직선 라인, 초록색)
+ *    4) Vision <-> Scanner (상부 직교 실시간 동적 케이블, 파란색)
+ * - 모든 케이블 끝단에 커넥터 블록 표시 + 스텝별 연속 신호 펄스 흐름
  */
 (function (global) {
   'use strict';
@@ -19,7 +22,6 @@
   let visionScreenCtx = null;
   let visionScreenTex = null;
 
-  // 직선 경로 저장 (points 배열)
   const paths = {};
   const pulses = [];
   let lastStep = -1;
@@ -27,32 +29,29 @@
   let netOk = true;
   let panelCollapsed = false;
 
-  // 실시간 동적 스캐너 케이블 참조
-  let dynamicCableLine = null;
-  let dynamicCableTube = null;
+  // 실시간 동적 스캐너 케이블
+  let dynamicCableGroup = null;
   let dynamicLastKey = '';
   const tmpScannerPos = new THREE.Vector3();
 
-  // 공통 기기 좌표 (기존 테이블: x=-6.25~+8.25, z=-5.35~+4.15)
+  // 기기 기준 좌표
   const POS_PLC    = { x: 6.7,  z: -2.5 };
   const POS_VISION = { x: 6.7,  z: 1.55 };
   const POS_ROBOT  = { x: -4.5, z: 3.2  };
-  const FLOOR_Y    = 0.035;
-  const TRAY_Y     = 4.45; // 상부 케이블 트레이 높이 (로봇/UF5/스캐너와 절대 겹치지 않도록 여유)
-  const TRAY_X     = 7.75; // 테이블 우측 외곽
+  const FLOOR_Y    = 0.04;
+  const TRAY_Y     = 4.75; // 상부 트레이 높이 (로봇/UF5/스캐너와 완전 분리)
 
   const IO_DEFS = [
-    { key: 'NET_OK',       label: 'NET IP대역 정상' },
-    { key: 'DI12_PART_IN', label: 'DI12 워크피스 투입' },
-    { key: 'DO15_SCAN',    label: 'DO15 3DU 스캔 트리거' },
-    { key: 'DI16_SCAN_OK', label: 'DI16 스캔/ICP 완료' },
-    { key: 'DO16_VIS_OK',  label: 'DO16 공차 판정 OK' },
-    { key: 'ALM_TOL_NG',   label: 'ALM 공차초과 NG' },
-    { key: 'DO17_ROBOT',   label: 'DO17 로봇 보정주행' },
-    { key: 'DI18_DONE',    label: 'DI18 사이클 완료' }
+    { key: 'NET_OK',       label: 'NET IP대역' },
+    { key: 'DI12_PART_IN', label: 'DI12 투입' },
+    { key: 'DO15_SCAN',    label: 'DO15 스캔' },
+    { key: 'DI16_SCAN_OK', label: 'DI16 정합' },
+    { key: 'DO16_VIS_OK',  label: 'DO16 OK' },
+    { key: 'ALM_TOL_NG',   label: 'ALM NG' },
+    { key: 'DO17_ROBOT',   label: 'DO17 주행' },
+    { key: 'DI18_DONE',    label: 'DI18 완료' }
   ];
 
-  // 직각 폴리라인 보간기 (t in [0,1])
   function samplePolyline(pts, t) {
     if (!pts || pts.length < 2) return new THREE.Vector3();
     const clamped = Math.max(0, Math.min(1, t));
@@ -75,31 +74,31 @@
     return pts[pts.length - 1].clone();
   }
 
-  function makeLabelSprite(text, borderColor, bgColor, textColor) {
+  function makeLabelSprite(text, borderColor, textColor) {
     const c = document.createElement('canvas');
     c.width = 256;
-    c.height = 60;
+    c.height = 56;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = bgColor || 'rgba(255,255,255,0.95)';
-    ctx.fillRect(4, 6, 248, 48);
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.fillRect(4, 5, 248, 46);
     ctx.strokeStyle = borderColor || '#0284c7';
     ctx.lineWidth = 4;
-    ctx.strokeRect(4, 6, 248, 48);
+    ctx.strokeRect(4, 5, 248, 46);
     ctx.fillStyle = textColor || '#0f172a';
     ctx.font = 'bold 23px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 128, 31);
+    ctx.fillText(text, 128, 29);
     const tex = new THREE.CanvasTexture(c);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-    sp.scale.set(1.75, 0.42, 1);
+    sp.scale.set(1.75, 0.39, 1);
     return sp;
   }
 
-  function createScreenCanvas(w, h) {
+  function createScreenCanvas() {
     const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
+    c.width = 256;
+    c.height = 160;
     const ctx = c.getContext('2d');
     const tex = new THREE.CanvasTexture(c);
     return { ctx, tex };
@@ -119,7 +118,7 @@
     ctx.fillStyle = '#94a3b8';
     ctx.font = '13px monospace';
     ctx.fillText(`STEP : ${stepIdx} / 9`, 12, 58);
-    ctx.fillText(`NET  : ${netOk ? '192.168.10.x OK' : 'SUBNET MISMATCH'}`, 12, 82);
+    ctx.fillText(`NET  : ${netOk ? '192.168.10.x OK' : 'SUBNET ERROR'}`, 12, 82);
     ctx.fillText(`DI12 : ${stepIdx >= 5 ? 'ON ' : 'OFF'}  DO15: ${stepIdx === 6 ? 'ON' : 'OFF'}`, 12, 108);
     ctx.fillText(`TOL  : ${isNg ? 'NG OVER!' : 'IN LIMIT'}`, 12, 134);
     plcScreenTex.needsUpdate = true;
@@ -153,89 +152,101 @@
     visionScreenTex.needsUpdate = true;
   }
 
-  // 바닥 직선/직각 케이블 (덕트형)
-  function createStraightFloorCable(name, rawPts, colorHex, radius = 0.042) {
+  function addConnector(pos, colorHex) {
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.14, 0.18),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.4 })
+    );
+    box.position.copy(pos);
+    addonGroup.add(box);
+  }
+
+  // 깔끔한 바닥 직각(90°) 케이블
+  function createStraightFloorCable(name, rawPts, colorHex, radius = 0.048) {
     const pts = rawPts.map(p => new THREE.Vector3(p[0], p[1], p[2]));
     paths[name] = pts;
-    const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4, metalness: 0.3 });
+    const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.38, metalness: 0.3 });
 
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1];
       const len = a.distanceTo(b);
       if (len < 1e-4) continue;
-      const geo = new THREE.CylinderGeometry(radius, radius, len, 10);
-      const seg = new THREE.Mesh(geo, mat);
-      const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
-      seg.position.copy(mid);
-      const dir = new THREE.Vector3().subVectors(b, a).normalize();
-      seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10), mat);
+      seg.position.addVectors(a, b).multiplyScalar(0.5);
+      seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(b, a).normalize());
       addonGroup.add(seg);
 
-      // 코너 조인트 캡
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.18, 10, 10), mat);
-      cap.position.copy(b);
-      addonGroup.add(cap);
+      if (i < pts.length - 2) {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.15, 10, 10), mat);
+        cap.position.copy(b);
+        addonGroup.add(cap);
+      }
     }
+    addConnector(pts[0], colorHex);
+    addConnector(pts[pts.length - 1], colorHex);
   }
 
-  // Vision PC <-> 3D Scanner 실시간 동적 직각 케이블 (상부 트레이 경유 -> 겹침 방지)
+  // Vision PC <-> 3D Scanner 실시간 동적 직교 케이블 (단일 그룹, 중복 선 없음)
   function updateDynamicScannerCable(scannerRef) {
     if (!scannerRef || !addonGroup) return;
     scannerRef.updateMatrixWorld(true);
     scannerRef.getWorldPosition(tmpScannerPos);
 
-    // 변경이 거의 없으면 재생성 생략 (성능 최적화)
     const key = `${tmpScannerPos.x.toFixed(2)},${tmpScannerPos.y.toFixed(2)},${tmpScannerPos.z.toFixed(2)}`;
     if (key === dynamicLastKey) return;
     dynamicLastKey = key;
 
-    const topY = Math.max(TRAY_Y, tmpScannerPos.y + 1.05);
+    const topY = Math.max(TRAY_Y, tmpScannerPos.y + 1.0);
     const pts = [
-      new THREE.Vector3(POS_VISION.x, 1.82, POS_VISION.z),          // Vision PC 모니터 상단
-      new THREE.Vector3(TRAY_X,       1.82, POS_VISION.z),          // 우측 외곽 수평 인출
-      new THREE.Vector3(TRAY_X,       topY, POS_VISION.z),          // 상부 트레이까지 수직 상승
-      new THREE.Vector3(TRAY_X,       topY, tmpScannerPos.z),       // 스캐너 Z 라인으로 수평 이동
-      new THREE.Vector3(tmpScannerPos.x, topY, tmpScannerPos.z),    // 스캐너 X 직상공까지 수평 이동
-      new THREE.Vector3(tmpScannerPos.x, tmpScannerPos.y + 0.35, tmpScannerPos.z) // 스캐너 상단 커넥터 수직 하강
+      new THREE.Vector3(POS_VISION.x,     2.05, POS_VISION.z),     // Vision PC 상단 커넥터
+      new THREE.Vector3(POS_VISION.x,     topY, POS_VISION.z),     // 수직 상승 (우측 공간)
+      new THREE.Vector3(POS_VISION.x,     topY, tmpScannerPos.z),  // 스캐너 Z 정렬 수평 이동
+      new THREE.Vector3(tmpScannerPos.x,  topY, tmpScannerPos.z),  // 스캐너 X 직상공 수평 이동
+      new THREE.Vector3(tmpScannerPos.x,  tmpScannerPos.y + 0.34, tmpScannerPos.z) // 스캐너 상단 수직 하강
     ];
     paths.vision_scanner = pts;
 
-    // 기존 동적 케이블 제거
-    if (dynamicCableLine) { addonGroup.remove(dynamicCableLine); dynamicCableLine.geometry.dispose(); }
-    if (dynamicCableTube) {
-      dynamicCableTube.traverse(obj => { if (obj.geometry) obj.geometry.dispose(); });
-      addonGroup.remove(dynamicCableTube);
+    if (dynamicCableGroup) {
+      dynamicCableGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      addonGroup.remove(dynamicCableGroup);
     }
 
-    // 시각 선명도를 위한 직각 튜브 그룹 + 코어 라인
-    const tubeMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35, metalness: 0.35 });
     const g = new THREE.Group();
-    const r = 0.036;
+    const mat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35, metalness: 0.35 });
+    const r = 0.04;
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1];
       const len = a.distanceTo(b);
       if (len < 1e-3) continue;
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), tubeMat);
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
       seg.position.addVectors(a, b).multiplyScalar(0.5);
       seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(b, a).normalize());
       g.add(seg);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 1.25, 8, 8), tubeMat);
-      cap.position.copy(b);
-      g.add(cap);
+      if (i < pts.length - 2) {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 1.2, 8, 8), mat);
+        cap.position.copy(b);
+        g.add(cap);
+      }
     }
-    dynamicCableTube = g;
-    addonGroup.add(dynamicCableTube);
+    // 양단 커넥터 블록
+    [pts[0], pts[pts.length - 1]].forEach(p => {
+      const plug = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.14, 0.18),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.45 })
+      );
+      plug.position.copy(p);
+      g.add(plug);
+    });
 
-    const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
-    dynamicCableLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
-    addonGroup.add(dynamicCableLine);
+    dynamicCableGroup = g;
+    addonGroup.add(dynamicCableGroup);
   }
 
   function emitPulse(name, colorHex, speed = 0.017, reverse = false) {
     const pts = paths[name];
     if (!pts || !addonGroup) return;
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.11, 12, 12),
+      new THREE.SphereGeometry(0.125, 12, 12),
       new THREE.MeshBasicMaterial({ color: colorHex })
     );
     addonGroup.add(mesh);
@@ -281,9 +292,8 @@
     doorTrim.position.copy(cabinet.position);
     plcGroup.add(doorTrim);
 
-    const ps = createScreenCanvas(256, 160);
-    plcScreenCtx = ps.ctx;
-    plcScreenTex = ps.tex;
+    const ps = createScreenCanvas();
+    plcScreenCtx = ps.ctx; plcScreenTex = ps.tex;
     const hmi = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.7), new THREE.MeshBasicMaterial({ map: plcScreenTex }));
     hmi.position.set(0, 1.65, 0.585);
     plcGroup.add(hmi);
@@ -304,7 +314,7 @@
     towerRed.position.set(0.45, 3.4, 0);
     plcGroup.add(towerGreen, towerYellow, towerRed);
 
-    const plcLabel = makeLabelSprite('PLC PANEL', '#16a34a', 'rgba(255,255,255,0.95)', '#14532d');
+    const plcLabel = makeLabelSprite('PLC PANEL', '#16a34a', '#14532d');
     plcLabel.position.set(0, 4.05, 0);
     plcGroup.add(plcLabel);
 
@@ -320,55 +330,53 @@
     desk.position.set(0, 0.525, 0);
     visGroup.add(desk);
 
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.45, 0.18), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+    const stand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.2, 0.45, 0.18),
+      new THREE.MeshStandardMaterial({ color: 0x64748b })
+    );
     stand.position.set(0, 1.25, -0.05);
     visGroup.add(stand);
 
-    const monitorBody = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.88, 0.1), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    const monitorBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.38, 0.88, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b })
+    );
     monitorBody.position.set(0, 1.72, 0);
     monitorBody.rotation.y = -0.35;
     visGroup.add(monitorBody);
 
-    const vs = createScreenCanvas(256, 160);
-    visionScreenCtx = vs.ctx;
-    visionScreenTex = vs.tex;
+    const vs = createScreenCanvas();
+    visionScreenCtx = vs.ctx; visionScreenTex = vs.tex;
     const monitorFace = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 0.76), new THREE.MeshBasicMaterial({ map: visionScreenTex }));
     monitorFace.position.set(0, 0, 0.056);
     monitorBody.add(monitorFace);
 
-    const visLabel = makeLabelSprite('VISION PC', '#0284c7', 'rgba(255,255,255,0.95)', '#0c4a6e');
+    const visLabel = makeLabelSprite('VISION PC', '#0284c7', '#0c4a6e');
     visLabel.position.set(0, 2.55, 0);
     visGroup.add(visLabel);
 
-    // 3) 작업창 바닥 직선/직각(90°) 케이블 3라인 (겹치지 않게 분리)
-    // PLC <-> Robot (후방 외곽 직각 라인, 보라색)
+    // 3) 깔끔한 바닥 직각 배선 3라인 (겹침 ZERO)
+    // PLC <-> Robot (후방 외곽 덕트, 보라색)
     createStraightFloorCable('plc_robot', [
-      [POS_PLC.x,   FLOOR_Y, POS_PLC.z - 0.58],
-      [POS_PLC.x,   FLOOR_Y, -4.75],
-      [POS_ROBOT.x, FLOOR_Y, -4.75],
-      [POS_ROBOT.x, FLOOR_Y, POS_ROBOT.z - 0.2]
-    ], 0xa855f7, 0.044);
+      [POS_PLC.x,   FLOOR_Y, POS_PLC.z - 0.6],
+      [POS_PLC.x,   FLOOR_Y, -4.4],
+      [POS_ROBOT.x, FLOOR_Y, -4.4],
+      [POS_ROBOT.x, FLOOR_Y, POS_ROBOT.z - 0.5]
+    ], 0xa855f7, 0.048);
 
-    // Robot <-> Vision PC (전방 외곽 직각 라인, 시안)
+    // Robot <-> Vision PC (전방 외곽 덕트, 시안)
     createStraightFloorCable('robot_vision', [
-      [POS_ROBOT.x,  FLOOR_Y, POS_ROBOT.z + 0.3],
-      [POS_ROBOT.x,  FLOOR_Y, 3.85],
-      [POS_VISION.x, FLOOR_Y, 3.85],
-      [POS_VISION.x, FLOOR_Y, POS_VISION.z + 0.5]
-    ], 0x06b6d4, 0.044);
+      [POS_ROBOT.x,  FLOOR_Y, POS_ROBOT.z + 0.45],
+      [POS_ROBOT.x,  FLOOR_Y, 3.8],
+      [POS_VISION.x, FLOOR_Y, 3.8],
+      [POS_VISION.x, FLOOR_Y, POS_VISION.z + 0.52]
+    ], 0x06b6d4, 0.048);
 
-    // PLC <-> Vision PC (우측 직선 라인, 초록색)
+    // PLC <-> Vision PC (우측 일직선, 초록색)
     createStraightFloorCable('plc_vision', [
-      [POS_PLC.x,    FLOOR_Y, POS_PLC.z + 0.58],
-      [POS_VISION.x, FLOOR_Y, POS_VISION.z - 0.5]
-    ], 0x22c55e, 0.046);
-
-    // Sensor(작업물 영역) -> PLC (바닥 우측 직각 라인, 주황색)
-    createStraightFloorCable('sensor_plc', [
-      [2.1,          FLOOR_Y, -1.6],
-      [2.1,          FLOOR_Y, -2.5],
-      [POS_PLC.x - 0.78, FLOOR_Y, POS_PLC.z]
-    ], 0xf97316, 0.038);
+      [POS_PLC.x,    FLOOR_Y, POS_PLC.z + 0.6],
+      [POS_VISION.x, FLOOR_Y, POS_VISION.z - 0.52]
+    ], 0x22c55e, 0.052);
 
     drawPlcScreen(0, false);
     drawVisionScreen(0, false, null);
@@ -383,42 +391,37 @@
     panel.className = 'bg-white/95 backdrop-blur-md rounded-xl shadow-lg border border-slate-300 text-xs overflow-hidden shrink-0';
 
     panel.innerHTML = `
-      <div id="plcAddonHeader" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;background:#0f172a;color:#fff;cursor:pointer;">
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;">
+      <div id="plcAddonHeader" style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#0f172a;color:#fff;cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;">
           <span id="plcAddonLampDot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>
-          <span>PLC 통신 · V0.2.1</span>
-          <span style="background:#f59e0b;color:#0f172a;font-size:8.5px;font-weight:900;padding:1px 4px;border-radius:4px;">BETA</span>
+          <span>PLC 통신 · V0.2.2</span>
         </div>
-        <span id="plcAddonToggleIcon" style="font-size:11px;color:#94a3b8;">▾</span>
+        <span id="plcAddonToggleIcon" style="font-size:10px;color:#94a3b8;">▾</span>
       </div>
-      <div id="plcAddonBody" style="padding:7px 9px;display:flex;flex-direction:column;gap:5px;">
-        <div id="plcCommFlowText" style="font-size:10px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;border-radius:6px;padding:3px 6px;text-align:center;">
+      <div id="plcAddonBody" style="padding:6px 8px;display:flex;flex-direction:column;gap:4px;">
+        <div id="plcCommFlowText" style="font-size:9.5px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;border-radius:5px;padding:3px 5px;text-align:center;">
           STANDBY · 대기 중
         </div>
-        <div id="plcAddonIoList" style="display:grid;grid-template-columns:1fr 1fr;gap:3px;"></div>
-        <details style="border-top:1px solid #e2e8f0;padding-top:4px;">
-          <summary style="font-size:10px;font-weight:800;color:#334155;cursor:pointer;user-select:none;">🌐 IP 대역 검증 (/24)</summary>
-          <div style="display:flex;flex-direction:column;gap:2px;margin-top:4px;font-family:monospace;font-size:9.5px;">
-            <label style="display:flex;justify-content:space-between;align-items:center;">PLC <input id="addonIpPlc" value="192.168.10.10" style="width:118px;border:1px solid #cbd5e1;border-radius:4px;padding:1px 4px;font-size:9.5px;"/></label>
-            <label style="display:flex;justify-content:space-between;align-items:center;">Vision <input id="addonIpVis" value="192.168.10.20" style="width:118px;border:1px solid #cbd5e1;border-radius:4px;padding:1px 4px;font-size:9.5px;"/></label>
-            <label style="display:flex;justify-content:space-between;align-items:center;">Scanner <input id="addonIpScan" value="192.168.10.30" style="width:118px;border:1px solid #cbd5e1;border-radius:4px;padding:1px 4px;font-size:9.5px;"/></label>
-            <label style="display:flex;justify-content:space-between;align-items:center;">Robot <input id="addonIpRob" value="192.168.10.40" style="width:118px;border:1px solid #cbd5e1;border-radius:4px;padding:1px 4px;font-size:9.5px;"/></label>
-            <div style="display:flex;gap:4px;margin-top:3px;">
-              <button id="addonVerifyBtn" type="button" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px;font-size:9.5px;font-weight:700;cursor:pointer;">검증</button>
-              <button id="addonFixBtn" type="button" style="flex:1;background:#e2e8f0;color:#0f172a;border:none;border-radius:4px;padding:3px;font-size:9.5px;font-weight:700;cursor:pointer;">정상화</button>
+        <div id="plcAddonIoList" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;"></div>
+        <details style="border-top:1px solid #e2e8f0;padding-top:3px;">
+          <summary style="font-size:9.5px;font-weight:800;color:#334155;cursor:pointer;user-select:none;">🌐 IP 대역 검증 (/24)</summary>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:3px;font-family:monospace;font-size:9px;">
+            <label style="display:flex;justify-content:space-between;align-items:center;">PLC <input id="addonIpPlc" value="192.168.10.10" style="width:112px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
+            <label style="display:flex;justify-content:space-between;align-items:center;">Vis <input id="addonIpVis" value="192.168.10.20" style="width:112px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
+            <label style="display:flex;justify-content:space-between;align-items:center;">Scn <input id="addonIpScan" value="192.168.10.30" style="width:112px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
+            <label style="display:flex;justify-content:space-between;align-items:center;">Rob <input id="addonIpRob" value="192.168.10.40" style="width:112px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
+            <div style="display:flex;gap:3px;margin-top:2px;">
+              <button id="addonVerifyBtn" type="button" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px;font-size:9px;font-weight:700;cursor:pointer;">검증</button>
+              <button id="addonFixBtn" type="button" style="flex:1;background:#e2e8f0;color:#0f172a;border:none;border-radius:4px;padding:2px;font-size:9px;font-weight:700;cursor:pointer;">정상화</button>
             </div>
-            <div id="addonNetMsg" style="font-size:9px;color:#15803d;font-weight:700;">✓ 192.168.10.x 정상</div>
+            <div id="addonNetMsg" style="font-size:8.5px;color:#15803d;font-weight:700;">✓ 192.168.10.x 정상</div>
           </div>
         </details>
       </div>
     `;
 
-    if (slot) {
-      slot.appendChild(panel);
-    } else {
-      panel.style.cssText = 'position:fixed;right:14px;top:66px;width:248px;z-index:40;';
-      document.body.appendChild(panel);
-    }
+    if (slot) slot.appendChild(panel);
+    else document.body.appendChild(panel);
 
     document.getElementById('plcAddonHeader').addEventListener('click', () => {
       panelCollapsed = !panelCollapsed;
@@ -457,7 +460,7 @@
     const uniq = new Set(parsed.map(p => p.join('.'))).size === 4;
     if (!same || !uniq) {
       netOk = false; msg.style.color = '#dc2626';
-      msg.textContent = !same ? '⚠ 서브넷 불일치 (/24)' : '⚠ 중복 IP 감지';
+      msg.textContent = !same ? '⚠ 서브넷 불일치' : '⚠ 중복 IP';
       return;
     }
     netOk = true; msg.style.color = '#15803d'; msg.textContent = `✓ ${sub}.x 정상`;
@@ -471,46 +474,43 @@
       const isAlarm = d.key === 'ALM_TOL_NG' && on;
       const color = isAlarm ? '#ef4444' : (on ? '#22c55e' : '#cbd5e1');
       const glow = on ? `box-shadow:0 0 5px ${color};` : '';
-      const short = d.label.split(' ')[0];
-      return `<div title="${d.label}" style="display:flex;align-items:center;justify-content:space-between;font-size:9.5px;font-family:monospace;padding:2px 5px;border-radius:4px;background:${isAlarm ? '#fef2f2' : '#f8fafc'};border:1px solid ${isAlarm ? '#fca5a5' : '#e2e8f0'};">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${short}</span>
-        <span style="width:7px;height:7px;border-radius:50%;background:${color};${glow}flex-shrink:0;"></span>
+      return `<div style="display:flex;align-items:center;justify-content:space-between;font-size:9px;font-family:monospace;padding:2px 4px;border-radius:3px;background:${isAlarm ? '#fef2f2' : '#f8fafc'};border:1px solid ${isAlarm ? '#fca5a5' : '#e2e8f0'};">
+        <span style="white-space:nowrap;">${d.label}</span>
+        <span style="width:6.5px;height:6.5px;border-radius:50%;background:${color};${glow}flex-shrink:0;"></span>
       </div>`;
     }).join('');
   }
 
-  // 스텝별 신호 펄스 연속 발송 (PLC / Vision / Scanner / Robot 모두 가시화)
   function dispatchStepPulses(stepIdx, isNg) {
     if (stepIdx === 0) {
-      emitPulse('plc_vision', 0x22c55e, 0.012, false);
+      emitPulse('plc_vision', 0x22c55e, 0.014, false);
     } else if (stepIdx >= 1 && stepIdx <= 4) {
       emitPulse('plc_robot', 0xa855f7, 0.015, false);
-      emitPulse('plc_vision', 0x22c55e, 0.018, false);
-    } else if (stepIdx === 5) {
-      emitPulse('sensor_plc', 0xf97316, 0.02, false);
-      emitPulse('plc_vision', 0x22c55e, 0.018, false);
-    } else if (stepIdx === 6) {
       emitPulse('plc_vision', 0x22c55e, 0.02, false);
+    } else if (stepIdx === 5) {
+      emitPulse('plc_vision', 0x22c55e, 0.02, false);
+      emitPulse('robot_vision', 0x06b6d4, 0.016, false);
+    } else if (stepIdx === 6) {
+      emitPulse('plc_vision', 0x22c55e, 0.022, false);
       emitPulse('vision_scanner', 0x0ea5e9, 0.018, false);
     } else if (stepIdx === 7) {
       emitPulse('vision_scanner', 0x38bdf8, 0.018, true);
-      emitPulse('plc_vision', isNg ? 0xef4444 : 0x22c55e, 0.02, true);
-      if (!isNg) emitPulse('robot_vision', 0x06b6d4, 0.016, true);
+      emitPulse('plc_vision', isNg ? 0xef4444 : 0x22c55e, 0.022, true);
+      if (!isNg) emitPulse('robot_vision', 0x06b6d4, 0.017, true);
     } else if (stepIdx === 8) {
-      if (isNg) {
-        emitPulse('plc_robot', 0xef4444, 0.02, false);
-      } else {
+      if (isNg) emitPulse('plc_robot', 0xef4444, 0.02, false);
+      else {
         emitPulse('plc_robot', 0xa855f7, 0.018, false);
-        emitPulse('robot_vision', 0x06b6d4, 0.016, true);
+        emitPulse('robot_vision', 0x06b6d4, 0.017, true);
       }
     } else if (stepIdx === 9) {
-      emitPulse('plc_robot', isNg ? 0xef4444 : 0x22c55e, 0.017, true);
-      emitPulse('plc_vision', isNg ? 0xef4444 : 0x22c55e, 0.018, true);
+      emitPulse('plc_robot', isNg ? 0xef4444 : 0x22c55e, 0.018, true);
+      emitPulse('plc_vision', isNg ? 0xef4444 : 0x22c55e, 0.02, true);
     }
   }
 
   function onStepChanged(stepIdx, isNg, shift) {
-    const io = {
+    renderIo({
       NET_OK: netOk,
       DI12_PART_IN: stepIdx >= 5,
       DO15_SCAN: stepIdx === 6,
@@ -519,8 +519,7 @@
       ALM_TOL_NG: stepIdx >= 7 && isNg,
       DO17_ROBOT: stepIdx === 8 && !isNg,
       DI18_DONE: stepIdx === 9
-    };
-    renderIo(io);
+    });
     drawPlcScreen(stepIdx, isNg);
     drawVisionScreen(stepIdx, isNg, shift);
 
@@ -528,20 +527,20 @@
     const dotEl = document.getElementById('plcAddonLampDot');
 
     let lamp = 'ok';
-    let flow = 'STANDBY · 대기 중';
-    if (stepIdx === 0) { lamp = 'ok'; flow = 'PLC ↔ Vision Heartbeat 대기'; }
-    else if (stepIdx >= 1 && stepIdx <= 4) { lamp = 'busy'; flow = 'PLC → Robot · Vision (UF5 기준)'; }
-    else if (stepIdx === 5) { lamp = 'busy'; flow = 'Sensor → PLC → Vision (DI12)'; }
-    else if (stepIdx === 6) { lamp = 'busy'; flow = 'PLC → Vision → Scanner (DO15)'; }
+    let flow = 'STANDBY';
+    if (stepIdx === 0) { lamp = 'ok'; flow = 'PLC ↔ Vision 대기'; }
+    else if (stepIdx >= 1 && stepIdx <= 4) { lamp = 'busy'; flow = 'PLC → Robot · Vision'; }
+    else if (stepIdx === 5) { lamp = 'busy'; flow = 'PLC ↔ Vision · Robot (DI12)'; }
+    else if (stepIdx === 6) { lamp = 'busy'; flow = 'PLC → Vision → Scanner'; }
     else if (stepIdx === 7) {
       lamp = isNg ? 'ng' : 'ok';
-      flow = isNg ? '⚠ Vision → PLC (NG 인터락!)' : 'Vision → PLC · Robot ([R|T])';
+      flow = isNg ? '⚠ Vision → PLC (NG 인터락)' : 'Vision → PLC · Robot [R|T]';
     } else if (stepIdx === 8) {
       lamp = isNg ? 'ng' : 'ok';
-      flow = isNg ? '⚠ 인터락: 로봇 안전 복귀' : 'PLC · Vision → Robot (UF6 주행)';
+      flow = isNg ? '⚠ 로봇 안전 복귀' : 'PLC · Vision → Robot 주행';
     } else if (stepIdx === 9) {
       lamp = isNg ? 'ng' : 'ok';
-      flow = isNg ? '사이클 중단 (NG 정지)' : '✓ Robot → PLC · Vision 완료';
+      flow = isNg ? '사이클 중단 (NG)' : '✓ Robot → PLC 완료';
     }
 
     setTowerLamp(lamp);
@@ -562,7 +561,7 @@
   }
 
   global.PlcCommAddon = {
-    VERSION: 'V0.2.1 (Dec.20)',
+    VERSION: 'V0.2.2 (Dec.20)',
     init(scene) {
       sceneRef = scene;
       build3DModels();
@@ -577,8 +576,7 @@
       if (stepIdx !== lastStep) {
         lastStep = stepIdx;
         onStepChanged(stepIdx, !!isNg, shift);
-      } else if (now - lastPulseAt > 950) {
-        // 같은 스텝에 머무는 동안에도 통신 신호가 살아있음을 연속 표현
+      } else if (now - lastPulseAt > 900) {
         dispatchStepPulses(stepIdx, !!isNg);
         lastPulseAt = now;
       }

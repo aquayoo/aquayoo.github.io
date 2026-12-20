@@ -83,7 +83,7 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
   </style>
-  <script src="plc_comm_addon.js"></script>
+  <script src="plc_comm_addon.js?v=20261220_022"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col justify-between p-2 overflow-hidden">
 
@@ -162,8 +162,8 @@
         </div>
       </div>
 
-      <!-- 좌측 영역: 10단계 시나리오 제어 + 6축 관절 조정 -->
-      <div class="absolute top-2.5 left-2.5 w-[208px] z-20 flex flex-col gap-2 max-h-[96%] overflow-y-auto pr-0.5">
+      <!-- 좌측 영역: 10단계 시나리오 제어 + PLC 통신 + 6축 관절 조정 -->
+      <div class="absolute top-2.5 left-2.5 w-[224px] z-20 flex flex-col gap-1.5 max-h-[97%] overflow-y-auto pr-0.5">
         <div class="bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-slate-300 text-xs flex flex-col gap-1.5">
           <div class="flex items-center justify-between border-b border-slate-200 pb-1">
             <div class="flex items-center gap-1.5 font-black text-slate-900 text-xs whitespace-nowrap"><span class="text-blue-600">📋</span><span>공정 단계 제어</span></div>
@@ -192,7 +192,7 @@
             <button id="nextBtn" onclick="nextStep()" class="py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold transition shadow-xs">다음 ▶</button>
           </div>
 
-          <div id="stepListContent" class="flex flex-col gap-1 pt-1 border-t border-slate-200 text-[11px] font-semibold tracking-tight">
+          <div id="stepListContent" class="flex flex-col gap-0.5 pt-1 border-t border-slate-200 text-[10.5px] font-semibold tracking-tight">
             <button onclick="goToStep(0)" class="step-btn active text-left px-2 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 transition flex items-center justify-between"><span>01. Base 좌표계</span><span class="step-subtag text-[9.5px] text-slate-500">시스템 준비</span></button>
             <button onclick="goToStep(1)" class="step-btn text-left px-2 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 transition flex items-center justify-between"><span>02. U5 마스터 기준</span><span class="step-subtag text-[9.5px] text-slate-500">Org(U5) 생성</span></button>
             <button onclick="goToStep(2)" class="step-btn text-left px-2 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 transition flex items-center justify-between"><span>03. U6 시트 중첩</span><span class="step-subtag text-[9.5px] text-slate-500">Org'(U6) 생성</span></button>
