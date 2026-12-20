@@ -3,8 +3,8 @@
 ATM 3D 비전·스캐너·로봇 교육용 인터랙티브 웹 시뮬레이터 및 매뉴얼 포털입니다.
 
 ## 포털 구성
-- `index.html` — 공개 교육 포털 (Season 1 · 3D 스캐너 로그 분석 · Season 3 형성평가)
-- `admin.html` / `aquayoo.html` — 관리자 포털 (Beta 모듈·현장 유틸리티·QR/PIN 관리)
+- `index.html` — 공개 교육 포털 (Hero + 2×2 Bento 대시보드, 전체 15종 · `field_kit` / `log_diag` BETA 2 공개)
+- `aquayoo.html` — 교육관 전용 포털 (Hero + 학습 흐름형 5·4·3·2 커리큘럼, 전체 15종 · QR/링크 복사 도구 포함)
 
 ## 주요 모듈
 ### Season 1: 3D 시뮬레이터 & 매뉴얼
