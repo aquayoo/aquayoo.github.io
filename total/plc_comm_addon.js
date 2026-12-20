@@ -5,6 +5,13 @@
  *  - LAN / 통신선 (4라인): 시안 (#0ea5e9) — PC↔PLC, PC↔콘트롤러, 콘트롤러↔로봇(통신), PC↔스캐너
  *  - PLC 제어/I/O선:      웜 브라운 (#9a5b25) — PLC↔콘트롤러
  *  - 로봇 하넥스 전원선:   차콜 (#374151) — 콘트롤러↔로봇(전원)
+ *
+ * 현장 고정 IP 정보 (IP 대역 검증 기능 제외):
+ *  - PLC                     : 192.168.1.101
+ *  - Robot                   : 10.10.10.61
+ *  - Vision PC               : 192.168.81.100
+ *  - 3D Scanner (Camera)     : 192.168.81.135
+ *  - 3D Scanner (Beam Module): 192.168.1.10
  */
 (function (global) {
   'use strict';
@@ -22,9 +29,9 @@
   const activePulses = [];
   let relayQueue = [];
   let lastStep = -1;
-  let lastIsNg = false;
+  let lastEffectiveNg = false;
+  let lastRawNg = false;
   let lastShift = null;
-  let netOk = true;
   let panelCollapsed = false;
 
   // 실시간 동적 스캐너 케이블
@@ -33,22 +40,30 @@
   const tmpScannerPos = new THREE.Vector3();
 
   // 기기 기준 좌표 (uf6_pc.html baseOriginPos = -4.5, 0, 3.2 기준)
-  const POS_PLC     = { x: 6.7,  z: -2.5 };
-  const POS_CTRL    = { x: 3.65, z: -2.5 }; // PLC 왼쪽
-  const POS_VISION  = { x: 6.7,  z: 1.55 };
-  const POS_HARNESS = { x: -5.28, y: 0.36, z: 3.2 }; // 로봇 Base_X 반대 방향(-X) 하넥스 단자
+  const POS_PLC     = { x: 6.7,   z: -2.5 };
+  const POS_CTRL    = { x: 3.65,  z: -2.5 };
+  const POS_VISION  = { x: 6.7,   z: 1.55 };
+  const POS_HARNESS = { x: -5.28, y: 0.36, z: 3.2 };
   const FLOOR_Y     = 0.04;
-  const TRAY_Y      = 4.75;
+  const TRAY_Y      = 5.15; // 상부 트레이 높이 (UF5 상승 시에도 여유 확보)
+
+  const FIXED_IPS = [
+    { name: 'PLC',                 ip: '192.168.1.101' },
+    { name: 'Robot',               ip: '10.10.10.61'   },
+    { name: 'Vision PC',           ip: '192.168.81.100'},
+    { name: 'Scanner (Camera)',    ip: '192.168.81.135'},
+    { name: 'Scanner (Beam Mod.)', ip: '192.168.1.10'  }
+  ];
 
   const IO_DEFS = [
-    { key: 'NET_OK',       label: 'NET /24' },
-    { key: 'PLC_PC_RUN',   label: 'PLC→PC' },
-    { key: 'PLC_CTRL',     label: 'PLC↔CTRL' },
-    { key: 'PC_SCAN',      label: 'PC↔SCAN' },
-    { key: 'PC_CTRL_RT',   label: 'PC→[R|T]' },
-    { key: 'CTRL_ROB',     label: '하넥스' },
-    { key: 'ALM_TOL_NG',   label: 'ALM NG' },
-    { key: 'END_DONE',     label: 'END 완료' }
+    { key: 'PWR_ON',     label: 'PWR 하넥스' },
+    { key: 'PLC_PC_RUN', label: 'PLC→PC' },
+    { key: 'PLC_CTRL',   label: 'PLC↔CTRL' },
+    { key: 'PC_SCAN',    label: 'PC↔SCAN' },
+    { key: 'PC_CTRL_RT', label: 'PC→[R|T]' },
+    { key: 'CTRL_ROB',   label: '통신선' },
+    { key: 'ALM_TOL_NG', label: 'ALM NG' },
+    { key: 'END_DONE',   label: 'END 완료' }
   ];
 
   function samplePolyline(pts, t) {
@@ -101,47 +116,49 @@
     return { ctx: c.getContext('2d'), tex: new THREE.CanvasTexture(c) };
   }
 
-  function drawPlcScreen(stepIdx, isNg) {
+  function drawPlcScreen(stepIdx, effectiveNg) {
     if (!plcScreenCtx) return;
     const ctx = plcScreenCtx;
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, 256, 160);
-    ctx.fillStyle = isNg ? '#ef4444' : (netOk ? '#22c55e' : '#f59e0b');
+    ctx.fillStyle = effectiveNg ? '#ef4444' : '#22c55e';
     ctx.fillRect(0, 0, 256, 30);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 16px monospace';
-    ctx.fillText(isNg ? 'PLC ALARM [NG]' : (netOk ? 'PLC RUN [OK]' : 'PLC NET WAIT'), 12, 21);
+    ctx.fillText(effectiveNg ? 'PLC ALARM [NG]' : 'PLC RUN [OK]', 12, 21);
     ctx.fillStyle = '#94a3b8';
     ctx.font = '13px monospace';
     ctx.fillText(`STEP : ${stepIdx + 1} / 10`, 12, 58);
-    ctx.fillText(`NET  : ${netOk ? '192.168.10.x' : 'SUBNET ERR'}`, 12, 82);
+    ctx.fillText('IP   : 192.168.1.101', 12, 82);
     ctx.fillText(`MODE : ${stepIdx === 9 ? 'END / HOME' : 'SEQUENCE'}`, 12, 108);
-    ctx.fillText(`TOL  : ${isNg ? 'NG OVER!' : 'OK LIMIT'}`, 12, 134);
+    const tolTxt = stepIdx < 7 ? 'PENDING' : (effectiveNg ? 'NG OVER!' : 'OK LIMIT');
+    ctx.fillStyle = stepIdx < 7 ? '#fde68a' : (effectiveNg ? '#f87171' : '#86efac');
+    ctx.fillText(`TOL  : ${tolTxt}`, 12, 134);
     plcScreenTex.needsUpdate = true;
   }
 
-  function drawCtrlScreen(stepIdx, isNg) {
+  function drawCtrlScreen(stepIdx, effectiveNg) {
     if (!ctrlScreenCtx) return;
     const ctx = ctrlScreenCtx;
     ctx.fillStyle = '#111827';
     ctx.fillRect(0, 0, 256, 160);
-    ctx.fillStyle = isNg ? '#dc2626' : '#d97706';
+    ctx.fillStyle = effectiveNg ? '#dc2626' : '#d97706';
     ctx.fillRect(0, 0, 256, 30);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 15px monospace';
     ctx.fillText('ROBOT CONTROLLER', 12, 21);
     ctx.fillStyle = '#fde68a';
     ctx.font = '13px monospace';
-    ctx.fillText(`PWR  : ON (HARNESS)`, 12, 58);
+    ctx.fillText('IP   : 10.10.10.61', 12, 58);
     ctx.fillText(`COMM : ${stepIdx >= 1 && stepIdx <= 8 ? 'ACTIVE' : 'STANDBY'}`, 12, 84);
-    ctx.fillStyle = isNg ? '#f87171' : '#86efac';
-    ctx.fillText(isNg ? 'STATE: INTERLOCK' : (stepIdx === 8 ? 'STATE: MOVING UF6' : 'STATE: READY'), 12, 114);
+    ctx.fillStyle = effectiveNg ? '#f87171' : '#86efac';
+    ctx.fillText(effectiveNg ? 'STATE: INTERLOCK' : (stepIdx === 8 ? 'STATE: MOVING UF6' : 'STATE: READY'), 12, 114);
     ctx.fillStyle = '#94a3b8';
     ctx.fillText('PORT : -X HARNESS', 12, 140);
     ctrlScreenTex.needsUpdate = true;
   }
 
-  function drawVisionScreen(stepIdx, isNg, shift) {
+  function drawVisionScreen(stepIdx, effectiveNg, shift) {
     if (!visionScreenCtx) return;
     const ctx = visionScreenCtx;
     ctx.fillStyle = '#0b1120';
@@ -151,19 +168,24 @@
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 14px monospace';
     ctx.fillText('VISION PC  [UF5->UF6]', 10, 19);
-    ctx.fillStyle = isNg ? '#f87171' : '#7dd3fc';
+    ctx.fillStyle = effectiveNg ? '#f87171' : '#7dd3fc';
     ctx.font = 'bold 13px monospace';
-    const stateTxt = stepIdx < 5 ? 'READY / RESET' : (stepIdx === 5 ? 'SCAN CMD SENT' : (stepIdx === 6 ? '3DU SCANNING...' : (isNg ? 'CALC: NG OVER' : 'CALC: LOCKED OK')));
+    const stateTxt = stepIdx < 5 ? 'READY / RESET'
+      : (stepIdx === 5 ? 'SCAN CMD SENT'
+      : (stepIdx === 6 ? '3DU MEASURING...'
+      : (effectiveNg ? 'CALC: NG OVER' : 'CALC: LOCKED OK')));
     ctx.fillText(stateTxt, 12, 54);
     ctx.fillStyle = '#fde68a';
     ctx.font = '12px monospace';
-    if (shift) {
+    if (shift && stepIdx >= 5) {
       const f = (v) => (v >= 0 ? '+' : '') + Number(v).toFixed(2);
       ctx.fillText(`dX:${f(shift.dx)} dY:${f(shift.dy)}`, 12, 84);
       ctx.fillText(`dZ:${f(shift.dz)} dRz:${f(shift.rz)}°`, 12, 106);
+    } else {
+      ctx.fillText('IP: 192.168.81.100', 12, 88);
     }
-    ctx.fillStyle = isNg ? '#ef4444' : '#4ade80';
-    ctx.fillText(isNg ? 'SEND -> PLC ALARM' : 'SEND -> CTRL [R|T]', 12, 136);
+    ctx.fillStyle = stepIdx < 7 ? '#94a3b8' : (effectiveNg ? '#ef4444' : '#4ade80');
+    ctx.fillText(stepIdx < 7 ? 'SEND -> PENDING' : (effectiveNg ? 'SEND -> PLC ALARM' : 'SEND -> CTRL [R|T]'), 12, 136);
     visionScreenTex.needsUpdate = true;
   }
 
@@ -211,7 +233,7 @@
     if (key === dynamicLastKey) return;
     dynamicLastKey = key;
 
-    const topY = Math.max(TRAY_Y, tmpScannerPos.y + 1.0);
+    const topY = Math.max(TRAY_Y, tmpScannerPos.y + 1.15);
     const pts = [
       new THREE.Vector3(POS_VISION.x,    2.05, POS_VISION.z),
       new THREE.Vector3(POS_VISION.x,    topY, POS_VISION.z),
@@ -270,7 +292,6 @@
     towerGreen.material.emissiveIntensity = mode === 'ok' ? 0.9 : 0;
   }
 
-  // 기존 진행 중/대기 중 릴레이 펄스 초기화
   function clearPulses() {
     relayQueue = [];
     for (let i = activePulses.length - 1; i >= 0; i--) {
@@ -302,7 +323,6 @@
     if (flowEl && seg.label) flowEl.textContent = seg.label;
   }
 
-  // 순차 1회 릴레이 시퀀스 등록
   function enqueueRelaySequence(seq) {
     clearPulses();
     relayQueue = seq.slice();
@@ -314,7 +334,7 @@
     addonGroup.name = 'plcCommAddonGroup';
     sceneRef.add(addonGroup);
 
-    // 1) PLC PANEL (우측 후방)
+    // 1) PLC PANEL
     const plcGroup = new THREE.Group();
     plcGroup.position.set(POS_PLC.x, 0, POS_PLC.z);
     addonGroup.add(plcGroup);
@@ -351,7 +371,7 @@
     plcLabel.position.set(0, 3.95, 0);
     plcGroup.add(plcLabel);
 
-    // 2) 로봇 콘트롤러 (신규 추가 - PLC PANEL 바로 왼쪽)
+    // 2) 로봇 콘트롤러
     const ctrlGroup = new THREE.Group();
     ctrlGroup.position.set(POS_CTRL.x, 0, POS_CTRL.z);
     addonGroup.add(ctrlGroup);
@@ -371,7 +391,6 @@
     ctrlHmi.position.set(0, 1.25, 0.52);
     ctrlGroup.add(ctrlHmi);
 
-    // 전면 비상정지(빨간 버튼) 표현
     const estop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 14), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }));
     estop.rotation.x = Math.PI / 2;
     estop.position.set(-0.36, 0.68, 0.53);
@@ -381,7 +400,7 @@
     ctrlLabel.position.set(0, 2.32, 0);
     ctrlGroup.add(ctrlLabel);
 
-    // 3) VISION PC 워크스테이션 (우측 전방)
+    // 3) VISION PC
     const visGroup = new THREE.Group();
     visGroup.position.set(POS_VISION.x, 0, POS_VISION.z);
     addonGroup.add(visGroup);
@@ -408,7 +427,7 @@
     visLabel.position.set(0, 2.55, 0);
     visGroup.add(visLabel);
 
-    // 4) 로봇 베이스 -X 방향 하넥스 단자 박스 (빨간색)
+    // 4) 로봇 베이스 -X 방향 하넥스 단자 박스
     const harnessBox = new THREE.Mesh(
       new THREE.BoxGeometry(0.32, 0.52, 0.48),
       new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.35 })
@@ -420,7 +439,7 @@
     harnessLbl.position.set(POS_HARNESS.x - 0.15, 1.05, POS_HARNESS.z);
     addonGroup.add(harnessLbl);
 
-    // 5) V1.0 3색 통일 케이블 배선 (시안=통신 / 웜브라운=PLC제어 / 차콜=전원)
+    // 5) V1.0 3색 통일 케이블 배선
     // ① PLC <-> 로봇 콘트롤러 (웜 브라운 - 제어 I/O선)
     createCable('plc_ctrl', [
       [POS_PLC.x - 0.76,  0.55, POS_PLC.z],
@@ -435,7 +454,6 @@
     ], 0x0ea5e9, 0.044, true);
 
     // ③ 로봇 콘트롤러 <-> 로봇 하넥스 2가닥 (-X 단자)
-    //    ③-a 통신신호선 (시안 - 신호 펄스 이동)
     createCable('ctrl_robot_comm', [
       [POS_CTRL.x - 0.72, 0.46, POS_CTRL.z - 0.18],
       [-5.65,             0.46, POS_CTRL.z - 0.18],
@@ -443,7 +461,6 @@
       [POS_HARNESS.x - 0.14, POS_HARNESS.y + 0.1, POS_HARNESS.z - 0.1]
     ], 0x0ea5e9, 0.036, false);
 
-    //    ③-b 전원선 (차콜 / 밝은 블랙 - 상시 전원 인가)
     createCable('ctrl_robot_pwr', [
       [POS_CTRL.x - 0.72, 0.24, POS_CTRL.z + 0.18],
       [-5.92,             0.24, POS_CTRL.z + 0.18],
@@ -465,6 +482,13 @@
   function injectPanel() {
     if (document.getElementById('plcAddonPanel')) return;
     const slot = document.getElementById('plcCommSlot');
+
+    const ipRowsHtml = FIXED_IPS.map(item =>
+      `<div style="display:flex;justify-content:space-between;align-items:center;font-size:8.8px;font-family:monospace;padding:1px 3px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:3px;">
+        <span style="color:#334155;font-weight:700;">${item.name}</span>
+        <span style="color:#0369a1;font-weight:800;">${item.ip}</span>
+      </div>`
+    ).join('');
 
     const panel = document.createElement('div');
     panel.id = 'plcAddonPanel';
@@ -491,18 +515,10 @@
           <span><b style="color:#9a5b25;">━</b> 제어(PLC)</span>
           <span><b style="color:#374151;">━</b> 전원</span>
         </div>
-        <details style="border-top:1px solid #e2e8f0;padding-top:3px;">
-          <summary style="font-size:9.5px;font-weight:800;color:#334155;cursor:pointer;user-select:none;">🌐 IP 대역 검증 (/24)</summary>
-          <div style="display:flex;flex-direction:column;gap:2px;margin-top:3px;font-family:monospace;font-size:9px;">
-            <label style="display:flex;justify-content:space-between;align-items:center;">PLC <input id="addonIpPlc" value="192.168.10.10" style="width:110px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
-            <label style="display:flex;justify-content:space-between;align-items:center;">Ctrl <input id="addonIpCtrl" value="192.168.10.15" style="width:110px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
-            <label style="display:flex;justify-content:space-between;align-items:center;">Vis <input id="addonIpVis" value="192.168.10.20" style="width:110px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
-            <label style="display:flex;justify-content:space-between;align-items:center;">Scn <input id="addonIpScan" value="192.168.10.30" style="width:110px;border:1px solid #cbd5e1;border-radius:3px;padding:1px 3px;font-size:9px;"/></label>
-            <div style="display:flex;gap:3px;margin-top:2px;">
-              <button id="addonVerifyBtn" type="button" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px;font-size:9px;font-weight:700;cursor:pointer;">검증</button>
-              <button id="addonFixBtn" type="button" style="flex:1;background:#e2e8f0;color:#0f172a;border:none;border-radius:4px;padding:2px;font-size:9px;font-weight:700;cursor:pointer;">정상화</button>
-            </div>
-            <div id="addonNetMsg" style="font-size:8.5px;color:#15803d;font-weight:700;">✓ 192.168.10.x 정상</div>
+        <details open style="border-top:1px solid #e2e8f0;padding-top:3px;">
+          <summary style="font-size:9.5px;font-weight:800;color:#334155;cursor:pointer;user-select:none;">🌐 기기별 고정 IP 안내</summary>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:3px;">
+            ${ipRowsHtml}
           </div>
         </details>
       </div>
@@ -518,45 +534,10 @@
     });
 
     document.getElementById('btnReplayRelay').addEventListener('click', () => {
-      triggerStepRelay(lastStep, lastIsNg, lastShift);
+      triggerStepRelay(Math.max(0, lastStep), lastRawNg, lastShift);
     });
 
-    document.getElementById('addonVerifyBtn').addEventListener('click', verifyNetwork);
-    document.getElementById('addonFixBtn').addEventListener('click', () => {
-      document.getElementById('addonIpPlc').value = '192.168.10.10';
-      document.getElementById('addonIpCtrl').value = '192.168.10.15';
-      document.getElementById('addonIpVis').value = '192.168.10.20';
-      document.getElementById('addonIpScan').value = '192.168.10.30';
-      verifyNetwork();
-    });
-
-    renderIo({});
-  }
-
-  function parseIp(v) {
-    const m = String(v).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-    if (!m) return null;
-    const nums = m.slice(1).map(Number);
-    return nums.some(n => n > 255) ? null : nums;
-  }
-
-  function verifyNetwork() {
-    const ids = ['addonIpPlc', 'addonIpCtrl', 'addonIpVis', 'addonIpScan'];
-    const parsed = ids.map(id => parseIp(document.getElementById(id).value));
-    const msg = document.getElementById('addonNetMsg');
-    if (parsed.some(p => !p)) { netOk = false; msg.style.color = '#dc2626'; msg.textContent = '⚠ IPv4 형식 오류'; drawPlcScreen(Math.max(0, lastStep), lastIsNg); return; }
-    const sub = `${parsed[0][0]}.${parsed[0][1]}.${parsed[0][2]}`;
-    const same = parsed.every(p => `${p[0]}.${p[1]}.${p[2]}` === sub);
-    const uniq = new Set(parsed.map(p => p.join('.'))).size === 4;
-    if (!same || !uniq) {
-      netOk = false; msg.style.color = '#dc2626';
-      msg.textContent = !same ? '⚠ 서브넷 불일치' : '⚠ 중복 IP';
-      drawPlcScreen(Math.max(0, lastStep), lastIsNg);
-      return;
-    }
-    netOk = true; msg.style.color = '#15803d'; msg.textContent = `✓ ${sub}.x 정상`;
-    drawPlcScreen(Math.max(0, lastStep), lastIsNg);
-    triggerStepRelay(Math.max(0, lastStep), lastIsNg, lastShift);
+    renderIo({ PWR_ON: true });
   }
 
   function renderIo(ioMap) {
@@ -574,21 +555,24 @@
     }).join('');
   }
 
-  // 교육관님 수기 이미지 2 기반 순차 1회 릴레이 시퀀스
-  function triggerStepRelay(stepIdx, isNg, shift) {
+  // 수기 시퀀스 기반 순차 1회 릴레이 시퀀스
+  // ※ OK/NG 판정 및 적색 알람은 Step 7(UF6 연산 확정) 이후부터 반영
+  function triggerStepRelay(stepIdx, rawNg, shift) {
+    const effectiveNg = stepIdx >= 7 && !!rawNg;
+
     renderIo({
-      NET_OK: netOk,
+      PWR_ON: true,
       PLC_PC_RUN: stepIdx === 0 || stepIdx === 5 || stepIdx === 9,
-      PLC_CTRL: stepIdx >= 1 && stepIdx <= 4 || stepIdx === 8 || (stepIdx === 7 && isNg),
+      PLC_CTRL: (stepIdx >= 1 && stepIdx <= 4) || stepIdx === 8 || (stepIdx === 7 && effectiveNg),
       PC_SCAN: stepIdx === 5 || stepIdx === 6,
-      PC_CTRL_RT: stepIdx === 7 && !isNg,
-      CTRL_ROB: (stepIdx >= 1 && stepIdx <= 4) || (stepIdx === 7 && !isNg) || (stepIdx === 8 && !isNg),
-      ALM_TOL_NG: stepIdx >= 7 && isNg,
+      PC_CTRL_RT: stepIdx === 7 && !effectiveNg,
+      CTRL_ROB: (stepIdx >= 1 && stepIdx <= 4) || (stepIdx === 7 && !effectiveNg) || (stepIdx === 8 && !effectiveNg),
+      ALM_TOL_NG: effectiveNg,
       END_DONE: stepIdx === 9
     });
-    drawPlcScreen(stepIdx, isNg);
-    drawCtrlScreen(stepIdx, isNg);
-    drawVisionScreen(stepIdx, isNg, shift);
+    drawPlcScreen(stepIdx, effectiveNg);
+    drawCtrlScreen(stepIdx, effectiveNg);
+    drawVisionScreen(stepIdx, effectiveNg, shift);
 
     let lamp = 'ok';
     let seq = [];
@@ -623,7 +607,7 @@
         { cable: 'vision_scanner', color: 0xfacc15, speed: 0.018, reverse: true, label: '스캐너 → PC : 3D 점군 전송' }
       ];
     } else if (stepIdx === 7) {
-      if (isNg) {
+      if (effectiveNg) {
         lamp = 'ng';
         seq = [
           { cable: 'plc_vision', color: 0xef4444, speed: 0.026, reverse: true,  label: '⚠ PC → PLC : NG 알람' },
@@ -637,7 +621,7 @@
         ];
       }
     } else if (stepIdx === 8) {
-      if (isNg) {
+      if (effectiveNg) {
         lamp = 'ng';
         seq = [
           { cable: 'plc_ctrl', color: 0xef4444, speed: 0.030, reverse: false, label: '⚠ 작업 실패 로직 유지' }
@@ -650,9 +634,9 @@
         ];
       }
     } else if (stepIdx === 9) {
-      lamp = isNg ? 'ng' : 'ok';
+      lamp = effectiveNg ? 'ng' : 'ok';
       seq = [
-        { cable: 'plc_vision', color: isNg ? 0xef4444 : 0x22c55e, speed: 0.024, reverse: false, label: isNg ? 'PLC → PC : END (NG 종료)' : 'PLC → PC : END 작업종료' }
+        { cable: 'plc_vision', color: effectiveNg ? 0xef4444 : 0x22c55e, speed: 0.024, reverse: false, label: effectiveNg ? 'PLC → PC : END (NG 종료)' : 'PLC → PC : END 작업종료' }
       ];
     }
 
@@ -675,23 +659,30 @@
 
   global.PlcCommAddon = {
     VERSION: 'V1.0 (Dec.21)',
+    FIXED_IPS,
     init(scene) {
       sceneRef = scene;
       build3DModels();
       injectPanel();
       lastStep = -1;
+      lastEffectiveNg = false;
+    },
+    replay() {
+      triggerStepRelay(Math.max(0, lastStep), lastRawNg, lastShift);
     },
     update(stepIdx, isNg, shift, scannerRef) {
       if (scannerRef) updateDynamicScannerCable(scannerRef);
 
-      if (stepIdx !== lastStep || !!isNg !== lastIsNg) {
+      const effectiveNg = stepIdx >= 7 && !!isNg;
+      lastRawNg = !!isNg;
+      lastShift = shift;
+
+      if (stepIdx !== lastStep || effectiveNg !== lastEffectiveNg) {
         lastStep = stepIdx;
-        lastIsNg = !!isNg;
-        lastShift = shift;
-        triggerStepRelay(stepIdx, lastIsNg, shift);
+        lastEffectiveNg = effectiveNg;
+        triggerStepRelay(stepIdx, lastRawNg, shift);
       }
 
-      // 순차 1회 릴레이 펄스 이동 -> 완료 시 다음 릴레이 자동 출발
       for (let i = activePulses.length - 1; i >= 0; i--) {
         const p = activePulses[i];
         p.t += p.reverse ? -p.speed : p.speed;
@@ -700,10 +691,7 @@
           p.mesh.geometry.dispose();
           p.mesh.material.dispose();
           activePulses.splice(i, 1);
-
-          if (relayQueue.length > 0) {
-            spawnPulse(relayQueue.shift());
-          }
+          if (relayQueue.length > 0) spawnPulse(relayQueue.shift());
         } else {
           const pts = paths[p.cable];
           if (pts) p.mesh.position.copy(samplePolyline(pts, p.t));

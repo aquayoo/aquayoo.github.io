@@ -83,7 +83,7 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
   </style>
-  <script src="plc_comm_addon.js?v=20261221_100"></script>
+  <script src="plc_comm_addon.js?v=20261221_101"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col justify-between p-2 overflow-hidden">
 
@@ -722,22 +722,22 @@
     function logStepScenarioPackets(stepIdx) {
       const tol = checkToleranceStatus(), payload = getShiftPayloadString();
       stepSubLogFlags = { step6_flash: false };
-      if (stepIdx === 0) appendPacketLog('SYS', `INIT_SYSTEM :: Base_Org(0,0,0), Robot=HOME_STANDBY, Scanner=AITZ_3DU`);
-      else if (stepIdx === 1) appendPacketLog('TX', `SET_UFRAME 5 :: Master_Org(${ufParams.uf5_x.toFixed(1)}, ${ufParams.uf5_y.toFixed(1)}, ${ufParams.uf5_z.toFixed(1)}), Rz=${ufParams.uf5_rz}°`);
-      else if (stepIdx === 2) appendPacketLog('TX', `MOVE P, P_READY :: Entering Scanner FOV-Free Standby Pos`);
-      else if (stepIdx === 3) appendPacketLog('SYS', `TARGET_3D_SET :: Pt_A(${ufParams.pta_x.toFixed(1)},${ufParams.pta_y.toFixed(1)},${ufParams.pta_z.toFixed(1)}) -> Pt_B(${ufParams.ptb_x.toFixed(1)},${ufParams.ptb_y.toFixed(1)},${ufParams.ptb_z.toFixed(1)}) -> Pt_C(+Z 0.4m)`);
-      else if (stepIdx === 4) appendPacketLog('TX', `VERIFY_3D_PATH :: MOVE L (Pt_A -> Pt_B -> Pt_C Step-Sealing Check)`);
-      else if (stepIdx === 5) { appendPacketLog('RX', `DI12=ON (PART_IN_DETECTED) :: Shifted Workpiece Injected [${payload}]`); if (tol.isOver) appendPacketLog('WARN', `PRE_CHECK_WARNING :: Shift out of tolerance bounds!`); }
-      else if (stepIdx === 6) appendPacketLog('TX', `CALL UF6.JOB -> DO15=ON :: Trigger AITZ 3DU Structured Light 3D Scan (T=2.5s)`);
+      if (stepIdx === 0) appendPacketLog('SYS', `[PLC→PC] 0_RESET & START_WAIT :: Base_Org(0,0,0), Robot=HOME, Scanner=AITZ_3DU`);
+      else if (stepIdx === 1) appendPacketLog('TX', `[PLC→CTRL→ROBOT] SET_UFRAME 5 :: Master_Org(${ufParams.uf5_x.toFixed(1)}, ${ufParams.uf5_y.toFixed(1)}, ${ufParams.uf5_z.toFixed(1)}), Rz=${ufParams.uf5_rz}°`);
+      else if (stepIdx === 2) appendPacketLog('TX', `[PLC→CTRL→ROBOT] MOVE P, P_READY :: UF6 Sheet Overlay & Scanner FOV-Free Pos`);
+      else if (stepIdx === 3) appendPacketLog('SYS', `[ROBOT→CTRL] TARGET_3D_SET :: Pt_A(${ufParams.pta_x.toFixed(1)},${ufParams.pta_y.toFixed(1)},${ufParams.pta_z.toFixed(1)}) -> Pt_B(${ufParams.ptb_x.toFixed(1)},${ufParams.ptb_y.toFixed(1)},${ufParams.ptb_z.toFixed(1)}) -> Pt_C(+Z 0.4m)`);
+      else if (stepIdx === 4) appendPacketLog('TX', `[ROBOT→CTRL→PLC] VERIFY_3D_PATH :: MOVE L (A->B->C Check) OK`);
+      else if (stepIdx === 5) { appendPacketLog('RX', `[PLC→PC→SCANNER] PART_IN & SCAN_CMD :: Shifted Workpiece [${payload}]`); }
+      else if (stepIdx === 6) appendPacketLog('TX', `[SCANNER→PC] 3DU_SCAN_DATA :: Structured Light 3D Point Cloud Acquired (T=2.5s)`);
       else if (stepIdx === 7) { 
-        appendPacketLog('RX', `VISION_CALC_DONE :: [R|T] Solved (${payload})`); 
-        if (tol.isOver) appendPacketLog('WARN', `ALARM_TOLERANCE_OVER :: Interlock Armed! Bypassing Steps 8~9 -> Direct Home Return!`);
-        else appendPacketLog('TX', `SET_UFRAME 6, UF5, SHIFT :: UF6 Work Frame & 3D (A-B-C) Displacement Locked`); 
+        appendPacketLog('RX', `[VISION] CALC_DONE :: [R|T] Solved (${payload})`); 
+        if (tol.isOver) appendPacketLog('WARN', `[PC→PLC→CTRL] ALARM_TOLERANCE_OVER :: Interlock Armed! Bypassing Steps 8~9 -> Safe Home!`);
+        else appendPacketLog('TX', `[PC→CTRL→ROBOT] SET_UFRAME 6, [R|T] :: UF6 Work Frame & 3D (A-B-C) Locked`); 
       }
-      else if (stepIdx === 8) { appendPacketLog('TX', `UFRAME 6 :: 6-DOF Compensated MOVE L (Pt_A' -> Pt_B' -> Pt_C') 3D Sealing Bead Applied`); }
+      else if (stepIdx === 8) { appendPacketLog('TX', `[ROBOT→CTRL→PLC] UFRAME 6 :: 6-DOF Compensated Sealing Bead Applied (OK)`); }
       else if (stepIdx === 9) { 
-        if (tol.isOver) appendPacketLog('WARN', `CYCLE_TERMINATED :: The work Fails! Robot secured at Home.`); 
-        else appendPacketLog('TX', `MOVE P, P_HOME :: Cycle Completed !! 3D Contoured Purple Bead Preserved.`); 
+        if (tol.isOver) appendPacketLog('WARN', `[PLC→PC] END (NG_FAIL) :: Cycle Terminated! Robot secured at Home.`); 
+        else appendPacketLog('TX', `[PLC→PC] END (OK_DONE) :: Cycle Completed !! 3D Purple Bead Preserved.`); 
       }
     }
 
@@ -2027,6 +2027,7 @@
       manualJointMode = false; setUF5Rotation(0); onVectorChange();
       clearPacketLogs("Parameters Reloaded to Defaults.");
       lastLoggedStep = -1; resetTrajectoryTrail(); resetMoveMotionTrails(); goToStep(0); setCameraView('iso');
+      if (window.PlcCommAddon && typeof window.PlcCommAddon.replay === 'function') window.PlcCommAddon.replay();
     }
 
     function updateButtonActiveStates() {
@@ -2760,6 +2761,7 @@
       updateButtonActiveStates();
       clearPacketLogs("Cycle Reset :: Ready for a new operation sequence.");
       lastLoggedStep = -1; resetTrajectoryTrail(); resetMoveMotionTrails(); goToStep(0); setCameraView('iso');
+      if (window.PlcCommAddon && typeof window.PlcCommAddon.replay === 'function') window.PlcCommAddon.replay();
     }
 
     function onWindowResize() {
