@@ -19,7 +19,7 @@
   -->
   <meta name="application-version" content="3.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ATM / 3D Vision System Simulator | V1.0 (Dec.21)</title>
+  <title>ATM / 3D Vision System Simulator | V1.2 (Dec.21)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -83,7 +83,7 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
   </style>
-  <script src="plc_comm_addon.js?v=20261221_101"></script>
+  <script src="plc_comm_addon.js?v=20261221_120"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col justify-between p-2 overflow-hidden">
 
@@ -91,7 +91,7 @@
   <header class="w-full bg-white rounded-xl shadow-xs border border-slate-200 px-4 py-1.5 flex items-center justify-between shrink-0 mb-1.5">
     <div class="flex items-center gap-2.5">
       <div class="bg-blue-600 text-white px-2.5 py-1 rounded-md shadow-xs flex items-center justify-center leading-none">
-        <span class="text-xs font-black tracking-tight" title="ATM / 3D Vision System Simulator">V1.0 (Dec.21)</span>
+        <span class="text-xs font-black tracking-tight" title="ATM / 3D Vision System Simulator">V1.2 (Dec.21)</span>
       </div>
       <h1 class="text-sm md:text-base font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
         ATM / 3D Vision System Simulator
@@ -2027,7 +2027,6 @@
       manualJointMode = false; setUF5Rotation(0); onVectorChange();
       clearPacketLogs("Parameters Reloaded to Defaults.");
       lastLoggedStep = -1; resetTrajectoryTrail(); resetMoveMotionTrails(); goToStep(0); setCameraView('iso');
-      if (window.PlcCommAddon && typeof window.PlcCommAddon.replay === 'function') window.PlcCommAddon.replay();
     }
 
     function updateButtonActiveStates() {
@@ -2519,12 +2518,18 @@
         badgeEl.innerText = `${stepData[currentStep].badge} DONE ✓`;
         badgeEl.className = "bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded transition-all transform scale-105 shadow-xs";
       }
+      if (window.PlcCommAddon && typeof window.PlcCommAddon.onStepComplete === 'function') {
+        window.PlcCommAddon.onStepComplete(currentStep, isToleranceError, ufParams);
+      }
     }
 
     let activeStepAnimationId = null;
     function trigger3DAnimation() {
       if (activeStepAnimationId !== null) { cancelAnimationFrame(activeStepAnimationId); activeStepAnimationId = null; }
       animProgress = 0; isAnimating = true; const startTime = performance.now();
+      if (window.PlcCommAddon && typeof window.PlcCommAddon.onStepStart === 'function') {
+        window.PlcCommAddon.onStepStart(currentStep, isToleranceError, ufParams);
+      }
       let duration = 1000;
       if (currentStep === 0 || currentStep === 1) duration = 500;
       else if (currentStep === 2) duration = 1200;
@@ -2697,11 +2702,16 @@
       if (!isAutoPlaying) return;
       if (autoPlayTimeoutId !== null) clearTimeout(autoPlayTimeoutId);
       let waitTime = 4200;
-      if (currentStep === 0 || currentStep === 1 || currentStep === 2) waitTime = 2100;
-      else if (currentStep === 4) waitTime = 6800;
-      else if (currentStep === 6) waitTime = 2100;
-      else if (currentStep === 8) waitTime = 6800;
-      else if (currentStep === 9) waitTime = 3200;
+      if (currentStep === 0) waitTime = 2400;
+      else if (currentStep === 1) waitTime = 2600;
+      else if (currentStep === 2) waitTime = 3200;
+      else if (currentStep === 3) waitTime = 2800;
+      else if (currentStep === 4) waitTime = 8800;
+      else if (currentStep === 5) waitTime = 3400;
+      else if (currentStep === 6) waitTime = 3800;
+      else if (currentStep === 7) waitTime = 4600;
+      else if (currentStep === 8) waitTime = 8800;
+      else if (currentStep === 9) waitTime = 5200;
 
       const pWrap = document.getElementById('autoPlayProgressWrapper');
       const pBar = document.getElementById('autoPlayProgressBar');
@@ -2761,7 +2771,6 @@
       updateButtonActiveStates();
       clearPacketLogs("Cycle Reset :: Ready for a new operation sequence.");
       lastLoggedStep = -1; resetTrajectoryTrail(); resetMoveMotionTrails(); goToStep(0); setCameraView('iso');
-      if (window.PlcCommAddon && typeof window.PlcCommAddon.replay === 'function') window.PlcCommAddon.replay();
     }
 
     function onWindowResize() {

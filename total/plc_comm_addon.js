@@ -1,17 +1,10 @@
 /**
- * ATM / 3D Vision System Simulator V1.0 (Dec.21) - PLC / Robot Controller / Vision / Scanner Addon
+ * ATM / 3D Vision System Simulator V1.2 (Dec.21) - PLC / Robot Controller / Vision / Scanner Addon
  *
- * 3색 통일 배선 체계:
- *  - LAN / 통신선 (4라인): 시안 (#0ea5e9) — PC↔PLC, PC↔콘트롤러, 콘트롤러↔로봇(통신), PC↔스캐너
- *  - PLC 제어/I/O선:      웜 브라운 (#9a5b25) — PLC↔콘트롤러
- *  - 로봇 하넥스 전원선:   차콜 (#374151) — 콘트롤러↔로봇(전원)
- *
- * 현장 고정 IP 정보 (IP 대역 검증 기능 제외):
- *  - PLC                     : 192.168.1.101
- *  - Robot                   : 10.10.10.61
- *  - Vision PC               : 192.168.81.100
- *  - 3D Scanner (Camera)     : 192.168.81.135
- *  - 3D Scanner (Beam Module): 192.168.1.10
+ * V1.2 핵심 개선 — 실제 현장 인과관계(PRE -> ACTION -> DELAY -> POST) 타이밍 동기화:
+ *  - onStepStart()    : 명령/지시(PRE) 신호만 발송 (또는 3D 동작 진행 상태 표시)
+ *  - onStepComplete() : 실제 3D 동작 완료 후 0.4~0.6초 딜레이를 두고 결과/완료 보고(POST) 신호 발송
+ *  - replay()         : 현재 스텝의 PRE -> POST 전체 흐름 재시연
  */
 (function (global) {
   'use strict';
@@ -28,10 +21,11 @@
   const paths = {};
   const activePulses = [];
   let relayQueue = [];
-  let lastStep = -1;
-  let lastEffectiveNg = false;
+  let postDelayTimer = null;
+  let lastStep = 0;
   let lastRawNg = false;
   let lastShift = null;
+  let lastEffectiveNg = false;
   let panelCollapsed = false;
 
   // 실시간 동적 스캐너 케이블
@@ -45,7 +39,7 @@
   const POS_VISION  = { x: 6.7,   z: 1.55 };
   const POS_HARNESS = { x: -5.28, y: 0.36, z: 3.2 };
   const FLOOR_Y     = 0.04;
-  const TRAY_Y      = 5.15; // 상부 트레이 높이 (UF5 상승 시에도 여유 확보)
+  const TRAY_Y      = 5.15;
 
   const FIXED_IPS = [
     { name: 'PLC',                 ip: '192.168.1.101' },
@@ -116,6 +110,22 @@
     return { ctx: c.getContext('2d'), tex: new THREE.CanvasTexture(c) };
   }
 
+  function setStatusBadge(text, lamp) {
+    const flowEl = document.getElementById('plcCommFlowText');
+    const dotEl = document.getElementById('plcAddonLampDot');
+    if (flowEl && text) {
+      flowEl.textContent = text;
+      flowEl.style.background = lamp === 'ng' ? '#fee2e2' : (lamp === 'busy' ? '#fef3c7' : '#dcfce7');
+      flowEl.style.borderColor = lamp === 'ng' ? '#fca5a5' : (lamp === 'busy' ? '#fcd34d' : '#86efac');
+      flowEl.style.color = lamp === 'ng' ? '#991b1b' : (lamp === 'busy' ? '#92400e' : '#166534');
+    }
+    if (dotEl) {
+      const c = lamp === 'ng' ? '#ef4444' : (lamp === 'busy' ? '#f59e0b' : '#22c55e');
+      dotEl.style.background = c;
+      dotEl.style.boxShadow = `0 0 6px ${c}`;
+    }
+  }
+
   function drawPlcScreen(stepIdx, effectiveNg) {
     if (!plcScreenCtx) return;
     const ctx = plcScreenCtx;
@@ -150,7 +160,7 @@
     ctx.fillStyle = '#fde68a';
     ctx.font = '13px monospace';
     ctx.fillText('IP   : 10.10.10.61', 12, 58);
-    ctx.fillText(`COMM : ${stepIdx >= 1 && stepIdx <= 8 ? 'ACTIVE' : 'STANDBY'}`, 12, 84);
+    ctx.fillText(`COMM : ${stepIdx >= 1 && stepIdx <= 9 ? 'ACTIVE' : 'STANDBY'}`, 12, 84);
     ctx.fillStyle = effectiveNg ? '#f87171' : '#86efac';
     ctx.fillText(effectiveNg ? 'STATE: INTERLOCK' : (stepIdx === 8 ? 'STATE: MOVING UF6' : 'STATE: READY'), 12, 114);
     ctx.fillStyle = '#94a3b8';
@@ -158,7 +168,7 @@
     ctrlScreenTex.needsUpdate = true;
   }
 
-  function drawVisionScreen(stepIdx, effectiveNg, shift) {
+  function drawVisionScreen(stepIdx, effectiveNg, shift, subTxt) {
     if (!visionScreenCtx) return;
     const ctx = visionScreenCtx;
     ctx.fillStyle = '#0b1120';
@@ -170,10 +180,13 @@
     ctx.fillText('VISION PC  [UF5->UF6]', 10, 19);
     ctx.fillStyle = effectiveNg ? '#f87171' : '#7dd3fc';
     ctx.font = 'bold 13px monospace';
-    const stateTxt = stepIdx < 5 ? 'READY / RESET'
-      : (stepIdx === 5 ? 'SCAN CMD SENT'
-      : (stepIdx === 6 ? '3DU MEASURING...'
-      : (effectiveNg ? 'CALC: NG OVER' : 'CALC: LOCKED OK')));
+    const stateTxt = subTxt || (
+      stepIdx < 5 ? 'READY / RESET'
+      : (stepIdx === 5 ? 'PART IN DETECT'
+      : (stepIdx === 6 ? '3DU SCANNING...'
+      : (stepIdx === 7 && !lastEffectiveNg && !effectiveNg ? 'CALC [R|T]...'
+      : (effectiveNg ? 'CALC: NG OVER' : 'CALC: LOCKED OK'))))
+    );
     ctx.fillText(stateTxt, 12, 54);
     ctx.fillStyle = '#fde68a';
     ctx.font = '12px monospace';
@@ -211,7 +224,6 @@
       seg.position.addVectors(a, b).multiplyScalar(0.5);
       seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(b, a).normalize());
       addonGroup.add(seg);
-
       if (i < pts.length - 2) {
         const cap = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.15, 10, 10), mat);
         cap.position.copy(b);
@@ -292,7 +304,11 @@
     towerGreen.material.emissiveIntensity = mode === 'ok' ? 0.9 : 0;
   }
 
-  function clearPulses() {
+  function clearPendingAndPulses() {
+    if (postDelayTimer !== null) {
+      clearTimeout(postDelayTimer);
+      postDelayTimer = null;
+    }
     relayQueue = [];
     for (let i = activePulses.length - 1; i >= 0; i--) {
       const p = activePulses[i];
@@ -307,7 +323,7 @@
     const pts = paths[seg.cable];
     if (!pts || !addonGroup) return;
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 14, 14),
+      new THREE.SphereGeometry(0.135, 14, 14),
       new THREE.MeshBasicMaterial({ color: seg.color })
     );
     addonGroup.add(mesh);
@@ -316,17 +332,16 @@
       cable: seg.cable,
       t: seg.reverse ? 1 : 0,
       speed: seg.speed || 0.022,
-      reverse: !!seg.reverse,
-      label: seg.label || ''
+      reverse: !!seg.reverse
     });
-    const flowEl = document.getElementById('plcCommFlowText');
-    if (flowEl && seg.label) flowEl.textContent = seg.label;
+    if (seg.label) setStatusBadge(seg.label, seg.lamp || 'busy');
   }
 
-  function enqueueRelaySequence(seq) {
-    clearPulses();
+  function enqueueRelay(seq) {
     relayQueue = seq.slice();
-    if (relayQueue.length > 0) spawnPulse(relayQueue.shift());
+    if (activePulses.length === 0 && relayQueue.length > 0) {
+      spawnPulse(relayQueue.shift());
+    }
   }
 
   function build3DModels() {
@@ -427,7 +442,7 @@
     visLabel.position.set(0, 2.55, 0);
     visGroup.add(visLabel);
 
-    // 4) 로봇 베이스 -X 방향 하넥스 단자 박스
+    // 4) 로봇 -X 방향 하넥스 단자 박스
     const harnessBox = new THREE.Mesh(
       new THREE.BoxGeometry(0.32, 0.52, 0.48),
       new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.35 })
@@ -439,21 +454,18 @@
     harnessLbl.position.set(POS_HARNESS.x - 0.15, 1.05, POS_HARNESS.z);
     addonGroup.add(harnessLbl);
 
-    // 5) V1.0 3색 통일 케이블 배선
-    // ① PLC <-> 로봇 콘트롤러 (웜 브라운 - 제어 I/O선)
+    // 5) 3색 통일 케이블 배선
     createCable('plc_ctrl', [
       [POS_PLC.x - 0.76,  0.55, POS_PLC.z],
       [POS_CTRL.x + 0.72, 0.55, POS_CTRL.z]
     ], 0x9a5b25, 0.044, true);
 
-    // ② Vision PC <-> 로봇 콘트롤러 (시안 - LAN 통신선)
     createCable('vision_ctrl', [
       [POS_VISION.x - 0.76, FLOOR_Y, POS_VISION.z],
       [POS_CTRL.x,          FLOOR_Y, POS_VISION.z],
       [POS_CTRL.x,          FLOOR_Y, POS_CTRL.z + 0.52]
     ], 0x0ea5e9, 0.044, true);
 
-    // ③ 로봇 콘트롤러 <-> 로봇 하넥스 2가닥 (-X 단자)
     createCable('ctrl_robot_comm', [
       [POS_CTRL.x - 0.72, 0.46, POS_CTRL.z - 0.18],
       [-5.65,             0.46, POS_CTRL.z - 0.18],
@@ -468,7 +480,6 @@
       [POS_HARNESS.x - 0.14, POS_HARNESS.y - 0.12, POS_HARNESS.z + 0.1]
     ], 0x374151, 0.042, false);
 
-    // ④ PLC <-> Vision PC (시안 - LAN 통신선)
     createCable('plc_vision', [
       [POS_PLC.x,    FLOOR_Y, POS_PLC.z + 0.56],
       [POS_VISION.x, FLOOR_Y, POS_VISION.z - 0.52]
@@ -498,7 +509,7 @@
       <div id="plcAddonHeader" style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#0f172a;color:#fff;cursor:pointer;">
         <div style="display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;">
           <span id="plcAddonLampDot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>
-          <span>PLC 통신 · V1.0</span>
+          <span>PLC 통신 · V1.2</span>
         </div>
         <span id="plcAddonToggleIcon" style="font-size:10px;color:#94a3b8;">▾</span>
       </div>
@@ -534,7 +545,7 @@
     });
 
     document.getElementById('btnReplayRelay').addEventListener('click', () => {
-      triggerStepRelay(Math.max(0, lastStep), lastRawNg, lastShift);
+      global.PlcCommAddon.replay();
     });
 
     renderIo({ PWR_ON: true });
@@ -555,133 +566,179 @@
     }).join('');
   }
 
-  // 수기 시퀀스 기반 순차 1회 릴레이 시퀀스
-  // ※ OK/NG 판정 및 적색 알람은 Step 7(UF6 연산 확정) 이후부터 반영
-  function triggerStepRelay(stepIdx, rawNg, shift) {
-    const effectiveNg = stepIdx >= 7 && !!rawNg;
+  // PRE 단계 (스텝 진입 0.0s — 명령/진행 상태만 발송)
+  function runStepStart(stepIdx, rawNg, shift) {
+    clearPendingAndPulses();
+    lastStep = stepIdx;
+    lastRawNg = !!rawNg;
+    lastShift = shift;
+    lastEffectiveNg = false; // 연산 완료(POST) 전에는 NG 점등 금지
 
-    renderIo({
+    const io = {
       PWR_ON: true,
-      PLC_PC_RUN: stepIdx === 0 || stepIdx === 5 || stepIdx === 9,
-      PLC_CTRL: (stepIdx >= 1 && stepIdx <= 4) || stepIdx === 8 || (stepIdx === 7 && effectiveNg),
-      PC_SCAN: stepIdx === 5 || stepIdx === 6,
-      PC_CTRL_RT: stepIdx === 7 && !effectiveNg,
-      CTRL_ROB: (stepIdx >= 1 && stepIdx <= 4) || (stepIdx === 7 && !effectiveNg) || (stepIdx === 8 && !effectiveNg),
-      ALM_TOL_NG: effectiveNg,
-      END_DONE: stepIdx === 9
-    });
-    drawPlcScreen(stepIdx, effectiveNg);
-    drawCtrlScreen(stepIdx, effectiveNg);
-    drawVisionScreen(stepIdx, effectiveNg, shift);
-
-    let lamp = 'ok';
-    let seq = [];
+      PLC_PC_RUN: stepIdx === 0 || stepIdx === 5,
+      PLC_CTRL: stepIdx >= 1 && stepIdx <= 4,
+      PC_SCAN: stepIdx === 6,
+      PC_CTRL_RT: false,
+      CTRL_ROB: (stepIdx >= 1 && stepIdx <= 4) || (stepIdx === 8 && !rawNg) || stepIdx === 9,
+      ALM_TOL_NG: false,
+      END_DONE: false
+    };
+    renderIo(io);
+    drawPlcScreen(stepIdx, false);
+    drawCtrlScreen(stepIdx, false);
+    drawVisionScreen(stepIdx, false, shift);
 
     if (stepIdx === 0) {
-      lamp = 'ok';
-      seq = [
-        { cable: 'plc_vision', color: 0x22c55e, speed: 0.025, reverse: false, label: 'PLC → PC : 0 Reset' },
-        { cable: 'plc_vision', color: 0xfacc15, speed: 0.025, reverse: false, label: 'PLC → PC : Start 대기' }
-      ];
+      setTowerLamp('ok');
+      enqueueRelay([
+        { cable: 'plc_vision', color: 0x22c55e, speed: 0.028, reverse: false, label: 'PLC → PC : 0 Reset', lamp: 'ok' },
+        { cable: 'plc_vision', color: 0xfacc15, speed: 0.028, reverse: false, label: 'PLC → PC : Start 대기', lamp: 'ok' }
+      ]);
     } else if (stepIdx === 1 || stepIdx === 2) {
-      lamp = 'busy';
-      seq = [
-        { cable: 'plc_ctrl',        color: 0xf97316, speed: 0.032, reverse: false, label: 'PLC → 콘트롤러 (UF5/UF6)' },
-        { cable: 'ctrl_robot_comm', color: 0xfacc15, speed: 0.022, reverse: false, label: '콘트롤러 → 로봇 (하넥스)' }
-      ];
-    } else if (stepIdx === 3 || stepIdx === 4) {
-      lamp = 'busy';
-      seq = [
-        { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.022, reverse: true, label: '로봇 → 콘트롤러 (검증 OK)' },
-        { cable: 'plc_ctrl',        color: 0x22c55e, speed: 0.032, reverse: true, label: '콘트롤러 → PLC : OK' }
-      ];
+      setTowerLamp('busy');
+      enqueueRelay([
+        { cable: 'plc_ctrl',        color: 0xf97316, speed: 0.032, reverse: false, label: 'PLC → 콘트롤러 (UF5/UF6)', lamp: 'busy' },
+        { cable: 'ctrl_robot_comm', color: 0xfacc15, speed: 0.026, reverse: false, label: '콘트롤러 → 로봇 (하넥스)', lamp: 'busy' }
+      ]);
+    } else if (stepIdx === 3) {
+      setTowerLamp('busy');
+      enqueueRelay([
+        { cable: 'plc_ctrl',        color: 0xf97316, speed: 0.032, reverse: false, label: 'PLC → 콘트롤러 (3점 등록)', lamp: 'busy' },
+        { cable: 'ctrl_robot_comm', color: 0xfacc15, speed: 0.026, reverse: false, label: '콘트롤러 → 로봇 (A·B·C)', lamp: 'busy' }
+      ]);
+    } else if (stepIdx === 4) {
+      setTowerLamp('busy');
+      enqueueRelay([
+        { cable: 'plc_ctrl',        color: 0xf97316, speed: 0.032, reverse: false, label: 'PLC → 콘트롤러 (검증 시작)', lamp: 'busy' },
+        { cable: 'ctrl_robot_comm', color: 0xfacc15, speed: 0.026, reverse: false, label: '콘트롤러 → 로봇 (A-B-C 주행)', lamp: 'busy' }
+      ]);
     } else if (stepIdx === 5) {
-      lamp = 'busy';
-      seq = [
-        { cable: 'plc_vision',     color: 0xf97316, speed: 0.025, reverse: false, label: 'PLC → PC : 모델 안착/스캔 명령' },
-        { cable: 'vision_scanner', color: 0xf97316, speed: 0.020, reverse: false, label: 'PC → 스캐너 : 스캔 트리거' }
-      ];
+      setTowerLamp('busy');
+      enqueueRelay([
+        { cable: 'plc_vision', color: 0xf97316, speed: 0.026, reverse: false, label: 'PLC → PC : 모델 안착 (DI12)', lamp: 'busy' }
+      ]);
     } else if (stepIdx === 6) {
-      lamp = 'busy';
-      seq = [
-        { cable: 'vision_scanner', color: 0xfacc15, speed: 0.018, reverse: true, label: '스캐너 → PC : 3D 점군 전송' }
-      ];
+      setTowerLamp('busy');
+      setStatusBadge('3DU 스캔 진행 중... (완료 후 전송)', 'busy');
     } else if (stepIdx === 7) {
-      if (effectiveNg) {
-        lamp = 'ng';
-        seq = [
-          { cable: 'plc_vision', color: 0xef4444, speed: 0.026, reverse: true,  label: '⚠ PC → PLC : NG 알람' },
-          { cable: 'plc_ctrl',   color: 0xef4444, speed: 0.030, reverse: false, label: '⚠ PLC → 콘트롤러 : 인터락' }
-        ];
-      } else {
-        lamp = 'ok';
-        seq = [
-          { cable: 'vision_ctrl',     color: 0xfacc15, speed: 0.022, reverse: false, label: 'PC → 콘트롤러 : [R|T] 전송' },
-          { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.022, reverse: false, label: '콘트롤러 → 로봇 : UF6 적용' }
-        ];
-      }
+      setTowerLamp('busy');
+      setStatusBadge('Vision PC [R|T] 연산 중...', 'busy');
     } else if (stepIdx === 8) {
-      if (effectiveNg) {
-        lamp = 'ng';
-        seq = [
-          { cable: 'plc_ctrl', color: 0xef4444, speed: 0.030, reverse: false, label: '⚠ 작업 실패 로직 유지' }
-        ];
+      if (rawNg) {
+        lastEffectiveNg = true;
+        setTowerLamp('ng');
+        drawPlcScreen(stepIdx, true);
+        drawCtrlScreen(stepIdx, true);
+        drawVisionScreen(stepIdx, true, shift, 'CALC: NG OVER');
+        renderIo({ PWR_ON: true, PLC_CTRL: true, ALM_TOL_NG: true });
+        setStatusBadge('⚠ 인터락: 보정 주행 차단', 'ng');
       } else {
-        lamp = 'ok';
-        seq = [
-          { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.022, reverse: true, label: '로봇 → 콘트롤러 : 보정 완료' },
-          { cable: 'plc_ctrl',        color: 0x22c55e, speed: 0.032, reverse: true, label: '콘트롤러 → PLC : OK' }
-        ];
+        setTowerLamp('busy');
+        setStatusBadge('로봇 6-DOF 보정 실링 주행 중...', 'busy');
       }
     } else if (stepIdx === 9) {
-      lamp = effectiveNg ? 'ng' : 'ok';
-      seq = [
-        { cable: 'plc_vision', color: effectiveNg ? 0xef4444 : 0x22c55e, speed: 0.024, reverse: false, label: effectiveNg ? 'PLC → PC : END (NG 종료)' : 'PLC → PC : END 작업종료' }
-      ];
+      setTowerLamp(rawNg ? 'ng' : 'busy');
+      setStatusBadge('로봇 홈 원점 안전 복귀 중...', rawNg ? 'ng' : 'busy');
     }
+  }
 
-    setTowerLamp(lamp);
-    const flowEl = document.getElementById('plcCommFlowText');
-    const dotEl = document.getElementById('plcAddonLampDot');
-    if (flowEl) {
-      flowEl.style.background = lamp === 'ng' ? '#fee2e2' : (lamp === 'busy' ? '#fef3c7' : '#dcfce7');
-      flowEl.style.borderColor = lamp === 'ng' ? '#fca5a5' : (lamp === 'busy' ? '#fcd34d' : '#86efac');
-      flowEl.style.color = lamp === 'ng' ? '#991b1b' : (lamp === 'busy' ? '#92400e' : '#166534');
-    }
-    if (dotEl) {
-      const c = lamp === 'ng' ? '#ef4444' : (lamp === 'busy' ? '#f59e0b' : '#22c55e');
-      dotEl.style.background = c;
-      dotEl.style.boxShadow = `0 0 6px ${c}`;
-    }
+  // POST 단계 (실제 3D 동작 완료 후 0.4~0.6s 딜레이 뒤 결과/완료 보고 발송)
+  function runStepComplete(stepIdx, rawNg, shift) {
+    if (stepIdx !== lastStep) return;
+    if (postDelayTimer !== null) clearTimeout(postDelayTimer);
 
-    enqueueRelaySequence(seq);
+    const delayMap = { 4: 450, 5: 400, 6: 600, 7: 500, 8: 450, 9: 500 };
+    const delayMs = delayMap[stepIdx];
+    if (!delayMs) return;
+
+    postDelayTimer = setTimeout(() => {
+      postDelayTimer = null;
+      if (stepIdx !== lastStep) return;
+
+      if (stepIdx === 4) {
+        renderIo({ PWR_ON: true, PLC_CTRL: true, CTRL_ROB: true });
+        enqueueRelay([
+          { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.026, reverse: true, label: '로봇 → 콘트롤러 (검증 OK)', lamp: 'ok' },
+          { cable: 'plc_ctrl',        color: 0x22c55e, speed: 0.032, reverse: true, label: '콘트롤러 → PLC : 검증 OK', lamp: 'ok' }
+        ]);
+      } else if (stepIdx === 5) {
+        renderIo({ PWR_ON: true, PLC_PC_RUN: true, PC_SCAN: true });
+        enqueueRelay([
+          { cable: 'plc_vision',     color: 0xf97316, speed: 0.026, reverse: false, label: 'PLC → PC : 스캔 명령', lamp: 'busy' },
+          { cable: 'vision_scanner', color: 0xf97316, speed: 0.024, reverse: false, label: 'PC → 스캐너 : 트리거', lamp: 'busy' }
+        ]);
+      } else if (stepIdx === 6) {
+        renderIo({ PWR_ON: true, PC_SCAN: true });
+        drawVisionScreen(stepIdx, false, shift, 'SCAN DATA RX');
+        enqueueRelay([
+          { cable: 'vision_scanner', color: 0xfacc15, speed: 0.022, reverse: true, label: '스캐너 → PC : 3D 점군 전송', lamp: 'busy' }
+        ]);
+      } else if (stepIdx === 7) {
+        const effectiveNg = !!rawNg;
+        lastEffectiveNg = effectiveNg;
+        drawPlcScreen(stepIdx, effectiveNg);
+        drawCtrlScreen(stepIdx, effectiveNg);
+        drawVisionScreen(stepIdx, effectiveNg, shift);
+
+        if (effectiveNg) {
+          setTowerLamp('ng');
+          renderIo({ PWR_ON: true, PLC_CTRL: true, ALM_TOL_NG: true });
+          enqueueRelay([
+            { cable: 'plc_vision', color: 0xef4444, speed: 0.028, reverse: true,  label: '⚠ PC → PLC : NG 알람', lamp: 'ng' },
+            { cable: 'plc_ctrl',   color: 0xef4444, speed: 0.032, reverse: false, label: '⚠ PLC → 콘트롤러 : 인터락', lamp: 'ng' }
+          ]);
+        } else {
+          setTowerLamp('ok');
+          renderIo({ PWR_ON: true, PC_CTRL_RT: true, CTRL_ROB: true });
+          enqueueRelay([
+            { cable: 'vision_ctrl',     color: 0xfacc15, speed: 0.026, reverse: false, label: 'PC → 콘트롤러 : [R|T] 전송', lamp: 'ok' },
+            { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.026, reverse: false, label: '콘트롤러 → 로봇 : UF6 적용', lamp: 'ok' }
+          ]);
+        }
+      } else if (stepIdx === 8) {
+        if (!rawNg) {
+          setTowerLamp('ok');
+          renderIo({ PWR_ON: true, PLC_CTRL: true, CTRL_ROB: true });
+          enqueueRelay([
+            { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.026, reverse: true, label: '로봇 → 콘트롤러 (보정 완료)', lamp: 'ok' },
+            { cable: 'plc_ctrl',        color: 0x22c55e, speed: 0.032, reverse: true, label: '콘트롤러 → PLC : OK', lamp: 'ok' }
+          ]);
+        }
+      } else if (stepIdx === 9) {
+        const effectiveNg = !!rawNg;
+        setTowerLamp(effectiveNg ? 'ng' : 'ok');
+        renderIo({ PWR_ON: true, PLC_PC_RUN: true, PLC_CTRL: true, ALM_TOL_NG: effectiveNg, END_DONE: true });
+        enqueueRelay([
+          { cable: 'ctrl_robot_comm', color: effectiveNg ? 0xef4444 : 0x22c55e, speed: 0.026, reverse: true,  label: '로봇 → 콘트롤러 (HOME)', lamp: effectiveNg ? 'ng' : 'ok' },
+          { cable: 'plc_ctrl',        color: effectiveNg ? 0xef4444 : 0x22c55e, speed: 0.032, reverse: true,  label: '콘트롤러 → PLC : HOME', lamp: effectiveNg ? 'ng' : 'ok' },
+          { cable: 'plc_vision',      color: effectiveNg ? 0xef4444 : 0x22c55e, speed: 0.028, reverse: false, label: effectiveNg ? 'PLC → PC : END (NG 종료)' : 'PLC → PC : END 작업종료', lamp: effectiveNg ? 'ng' : 'ok' }
+        ]);
+      }
+    }, delayMs);
   }
 
   global.PlcCommAddon = {
-    VERSION: 'V1.0 (Dec.21)',
+    VERSION: 'V1.2 (Dec.21)',
     FIXED_IPS,
     init(scene) {
       sceneRef = scene;
       build3DModels();
       injectPanel();
-      lastStep = -1;
-      lastEffectiveNg = false;
+    },
+    onStepStart(stepIdx, isNg, shift) {
+      runStepStart(stepIdx, isNg, shift);
+    },
+    onStepComplete(stepIdx, isNg, shift) {
+      runStepComplete(stepIdx, isNg, shift);
     },
     replay() {
-      triggerStepRelay(Math.max(0, lastStep), lastRawNg, lastShift);
+      runStepStart(lastStep, lastRawNg, lastShift);
+      runStepComplete(lastStep, lastRawNg, lastShift);
     },
-    update(stepIdx, isNg, shift, scannerRef) {
+    // 애니메이션 루프 전담: 스캐너 동적 케이블 + 펄스 이동
+    update(_stepIdx, _isNg, _shift, scannerRef) {
       if (scannerRef) updateDynamicScannerCable(scannerRef);
-
-      const effectiveNg = stepIdx >= 7 && !!isNg;
-      lastRawNg = !!isNg;
-      lastShift = shift;
-
-      if (stepIdx !== lastStep || effectiveNg !== lastEffectiveNg) {
-        lastStep = stepIdx;
-        lastEffectiveNg = effectiveNg;
-        triggerStepRelay(stepIdx, lastRawNg, shift);
-      }
 
       for (let i = activePulses.length - 1; i >= 0; i--) {
         const p = activePulses[i];
