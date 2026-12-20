@@ -19,7 +19,7 @@
   -->
   <meta name="application-version" content="3.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ATM Total Simulator (BETA) | V0.3 (Dec.20) - UF6 + PLC + Controller</title>
+  <title>ATM / 3D Vision System Simulator | V1.0 (Dec.21)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -83,7 +83,7 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
   </style>
-  <script src="plc_comm_addon.js?v=20261220_030"></script>
+  <script src="plc_comm_addon.js?v=20261221_100"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col justify-between p-2 overflow-hidden">
 
@@ -91,10 +91,10 @@
   <header class="w-full bg-white rounded-xl shadow-xs border border-slate-200 px-4 py-1.5 flex items-center justify-between shrink-0 mb-1.5">
     <div class="flex items-center gap-2.5">
       <div class="bg-blue-600 text-white px-2.5 py-1 rounded-md shadow-xs flex items-center justify-center leading-none">
-        <span class="text-xs font-black tracking-tight" title="ATM / Robot 위치보정 3D Simulator">V4.0 (Dec.20)</span>
+        <span class="text-xs font-black tracking-tight" title="ATM / 3D Vision System Simulator">V1.0 (Dec.21)</span>
       </div>
       <h1 class="text-sm md:text-base font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
-        ATM / Robot 위치보정 3D Simulator
+        ATM / 3D Vision System Simulator
       </h1>
     </div>
     
@@ -131,7 +131,7 @@
       </div>
 
       <!-- 상단 카메라 뷰 프리셋 & FOV 슬라이더 -->
-      <div class="absolute top-2.5 left-[222px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm">
+      <div class="absolute top-2.5 left-[240px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm">
         <button id="camBtn_iso" onclick="setCameraView('iso')" class="cam-preset-btn active-cam px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">입체(ISO)</button>
         <button id="camBtn_top" onclick="setCameraView('top')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">평면도(Top)</button>
         <button id="camBtn_front" onclick="setCameraView('front')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">정면(Front)</button>

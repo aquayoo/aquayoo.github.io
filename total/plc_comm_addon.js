@@ -1,16 +1,10 @@
 /**
- * ATM Total Integration Simulator V0.3 (Dec.20) - PLC / Robot Controller / Vision / Scanner Addon
+ * ATM / 3D Vision System Simulator V1.0 (Dec.21) - PLC / Robot Controller / Vision / Scanner Addon
  *
- * 반영 사항 (교육관님 첨부 이미지 1 & 2 기반):
- *  - 로봇 콘트롤러 3D 신규 배치 (PLC PANEL 왼쪽)
- *  - 기존 바닥 전/후방 긴 케이블 삭제
- *  - 신규 5개 깔끔 배선:
- *      1) PLC <-> 로봇 콘트롤러 (빨강 직선)
- *      2) Vision PC <-> 로봇 콘트롤러 (파랑 직각)
- *      3) 로봇 콘트롤러 <-> 로봇 본체 하넥스 2가닥 (전원선 상시 + 통신신호선 동적, Base_X 반대 -X 단자)
- *      4) PLC <-> Vision PC (초록 직선)
- *      5) Vision PC <-> 3D Scanner (상부 직교 실시간 동적 케이블)
- *  - 무한 반복 펄스 제거 -> 수기 시퀀스 기반 순차 1회 릴레이 큐 + [신호 재전송] 버튼
+ * 3색 통일 배선 체계:
+ *  - LAN / 통신선 (4라인): 시안 (#0ea5e9) — PC↔PLC, PC↔콘트롤러, 콘트롤러↔로봇(통신), PC↔스캐너
+ *  - PLC 제어/I/O선:      웜 브라운 (#9a5b25) — PLC↔콘트롤러
+ *  - 로봇 하넥스 전원선:   차콜 (#374151) — 콘트롤러↔로봇(전원)
  */
 (function (global) {
   'use strict';
@@ -426,42 +420,42 @@
     harnessLbl.position.set(POS_HARNESS.x - 0.15, 1.05, POS_HARNESS.z);
     addonGroup.add(harnessLbl);
 
-    // 5) 신규 정리된 케이블 배선
-    // ① PLC <-> 로봇 콘트롤러 (빨간 직선)
+    // 5) V1.0 3색 통일 케이블 배선 (시안=통신 / 웜브라운=PLC제어 / 차콜=전원)
+    // ① PLC <-> 로봇 콘트롤러 (웜 브라운 - 제어 I/O선)
     createCable('plc_ctrl', [
       [POS_PLC.x - 0.76,  0.55, POS_PLC.z],
       [POS_CTRL.x + 0.72, 0.55, POS_CTRL.z]
-    ], 0xef4444, 0.044, true);
+    ], 0x9a5b25, 0.044, true);
 
-    // ② Vision PC <-> 로봇 콘트롤러 (파란 직각 라인)
+    // ② Vision PC <-> 로봇 콘트롤러 (시안 - LAN 통신선)
     createCable('vision_ctrl', [
       [POS_VISION.x - 0.76, FLOOR_Y, POS_VISION.z],
       [POS_CTRL.x,          FLOOR_Y, POS_VISION.z],
       [POS_CTRL.x,          FLOOR_Y, POS_CTRL.z + 0.52]
-    ], 0x2563eb, 0.044, true);
+    ], 0x0ea5e9, 0.044, true);
 
     // ③ 로봇 콘트롤러 <-> 로봇 하넥스 2가닥 (-X 단자)
-    //    ③-a 통신신호선 (남색/블루 - 신호 펄스 이동)
+    //    ③-a 통신신호선 (시안 - 신호 펄스 이동)
     createCable('ctrl_robot_comm', [
       [POS_CTRL.x - 0.72, 0.46, POS_CTRL.z - 0.18],
       [-5.65,             0.46, POS_CTRL.z - 0.18],
       [-5.65,             POS_HARNESS.y + 0.1, POS_HARNESS.z - 0.1],
       [POS_HARNESS.x - 0.14, POS_HARNESS.y + 0.1, POS_HARNESS.z - 0.1]
-    ], 0x1d4ed8, 0.036, false);
+    ], 0x0ea5e9, 0.036, false);
 
-    //    ③-b 전원선 (고정 적색/주황 - 상시 전원 인가)
+    //    ③-b 전원선 (차콜 / 밝은 블랙 - 상시 전원 인가)
     createCable('ctrl_robot_pwr', [
       [POS_CTRL.x - 0.72, 0.24, POS_CTRL.z + 0.18],
       [-5.92,             0.24, POS_CTRL.z + 0.18],
       [-5.92,             POS_HARNESS.y - 0.12, POS_HARNESS.z + 0.1],
       [POS_HARNESS.x - 0.14, POS_HARNESS.y - 0.12, POS_HARNESS.z + 0.1]
-    ], 0xb91c1c, 0.042, false);
+    ], 0x374151, 0.042, false);
 
-    // ④ PLC <-> Vision PC (우측 직선, 초록색)
+    // ④ PLC <-> Vision PC (시안 - LAN 통신선)
     createCable('plc_vision', [
       [POS_PLC.x,    FLOOR_Y, POS_PLC.z + 0.56],
       [POS_VISION.x, FLOOR_Y, POS_VISION.z - 0.52]
-    ], 0x22c55e, 0.048, true);
+    ], 0x0ea5e9, 0.046, true);
 
     drawPlcScreen(0, false);
     drawCtrlScreen(0, false);
@@ -480,7 +474,7 @@
       <div id="plcAddonHeader" style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#0f172a;color:#fff;cursor:pointer;">
         <div style="display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;">
           <span id="plcAddonLampDot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>
-          <span>PLC 통신 · V0.3</span>
+          <span>PLC 통신 · V1.0</span>
         </div>
         <span id="plcAddonToggleIcon" style="font-size:10px;color:#94a3b8;">▾</span>
       </div>
@@ -493,9 +487,9 @@
         </button>
         <div id="plcAddonIoList" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;"></div>
         <div style="font-size:8.5px;color:#64748b;display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;padding-top:3px;">
-          <span><b style="color:#1d4ed8;">━</b> 통신신호</span>
-          <span><b style="color:#b91c1c;">━</b> 전원선</span>
-          <span><b style="color:#0ea5e9;">━</b> 스캐너</span>
+          <span><b style="color:#0ea5e9;">━</b> 통신</span>
+          <span><b style="color:#9a5b25;">━</b> 제어(PLC)</span>
+          <span><b style="color:#374151;">━</b> 전원</span>
         </div>
         <details style="border-top:1px solid #e2e8f0;padding-top:3px;">
           <summary style="font-size:9.5px;font-weight:800;color:#334155;cursor:pointer;user-select:none;">🌐 IP 대역 검증 (/24)</summary>
@@ -550,16 +544,19 @@
     const ids = ['addonIpPlc', 'addonIpCtrl', 'addonIpVis', 'addonIpScan'];
     const parsed = ids.map(id => parseIp(document.getElementById(id).value));
     const msg = document.getElementById('addonNetMsg');
-    if (parsed.some(p => !p)) { netOk = false; msg.style.color = '#dc2626'; msg.textContent = '⚠ IPv4 형식 오류'; return; }
+    if (parsed.some(p => !p)) { netOk = false; msg.style.color = '#dc2626'; msg.textContent = '⚠ IPv4 형식 오류'; drawPlcScreen(Math.max(0, lastStep), lastIsNg); return; }
     const sub = `${parsed[0][0]}.${parsed[0][1]}.${parsed[0][2]}`;
     const same = parsed.every(p => `${p[0]}.${p[1]}.${p[2]}` === sub);
     const uniq = new Set(parsed.map(p => p.join('.'))).size === 4;
     if (!same || !uniq) {
       netOk = false; msg.style.color = '#dc2626';
       msg.textContent = !same ? '⚠ 서브넷 불일치' : '⚠ 중복 IP';
+      drawPlcScreen(Math.max(0, lastStep), lastIsNg);
       return;
     }
     netOk = true; msg.style.color = '#15803d'; msg.textContent = `✓ ${sub}.x 정상`;
+    drawPlcScreen(Math.max(0, lastStep), lastIsNg);
+    triggerStepRelay(Math.max(0, lastStep), lastIsNg, lastShift);
   }
 
   function renderIo(ioMap) {
@@ -600,30 +597,30 @@
       lamp = 'ok';
       seq = [
         { cable: 'plc_vision', color: 0x22c55e, speed: 0.025, reverse: false, label: 'PLC → PC : 0 Reset' },
-        { cable: 'plc_vision', color: 0x38bdf8, speed: 0.025, reverse: false, label: 'PLC → PC : Start 대기' }
+        { cable: 'plc_vision', color: 0xfacc15, speed: 0.025, reverse: false, label: 'PLC → PC : Start 대기' }
       ];
     } else if (stepIdx === 1 || stepIdx === 2) {
       lamp = 'busy';
       seq = [
-        { cable: 'plc_ctrl',        color: 0xef4444, speed: 0.032, reverse: false, label: 'PLC → 콘트롤러 (UF5/UF6)' },
-        { cable: 'ctrl_robot_comm', color: 0x1d4ed8, speed: 0.022, reverse: false, label: '콘트롤러 → 로봇 (하넥스)' }
+        { cable: 'plc_ctrl',        color: 0xf97316, speed: 0.032, reverse: false, label: 'PLC → 콘트롤러 (UF5/UF6)' },
+        { cable: 'ctrl_robot_comm', color: 0xfacc15, speed: 0.022, reverse: false, label: '콘트롤러 → 로봇 (하넥스)' }
       ];
     } else if (stepIdx === 3 || stepIdx === 4) {
       lamp = 'busy';
       seq = [
-        { cable: 'ctrl_robot_comm', color: 0x1d4ed8, speed: 0.022, reverse: true, label: '로봇 → 콘트롤러 (검증 OK)' },
+        { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.022, reverse: true, label: '로봇 → 콘트롤러 (검증 OK)' },
         { cable: 'plc_ctrl',        color: 0x22c55e, speed: 0.032, reverse: true, label: '콘트롤러 → PLC : OK' }
       ];
     } else if (stepIdx === 5) {
       lamp = 'busy';
       seq = [
-        { cable: 'plc_vision',     color: 0x22c55e, speed: 0.025, reverse: false, label: 'PLC → PC : 모델 안착/스캔 명령' },
+        { cable: 'plc_vision',     color: 0xf97316, speed: 0.025, reverse: false, label: 'PLC → PC : 모델 안착/스캔 명령' },
         { cable: 'vision_scanner', color: 0xf97316, speed: 0.020, reverse: false, label: 'PC → 스캐너 : 스캔 트리거' }
       ];
     } else if (stepIdx === 6) {
       lamp = 'busy';
       seq = [
-        { cable: 'vision_scanner', color: 0x0ea5e9, speed: 0.018, reverse: true, label: '스캐너 → PC : 3D 점군 전송' }
+        { cable: 'vision_scanner', color: 0xfacc15, speed: 0.018, reverse: true, label: '스캐너 → PC : 3D 점군 전송' }
       ];
     } else if (stepIdx === 7) {
       if (isNg) {
@@ -635,8 +632,8 @@
       } else {
         lamp = 'ok';
         seq = [
-          { cable: 'vision_ctrl',     color: 0x2563eb, speed: 0.022, reverse: false, label: 'PC → 콘트롤러 : [R|T] 전송' },
-          { cable: 'ctrl_robot_comm', color: 0x1d4ed8, speed: 0.022, reverse: false, label: '콘트롤러 → 로봇 : UF6 적용' }
+          { cable: 'vision_ctrl',     color: 0xfacc15, speed: 0.022, reverse: false, label: 'PC → 콘트롤러 : [R|T] 전송' },
+          { cable: 'ctrl_robot_comm', color: 0x22c55e, speed: 0.022, reverse: false, label: '콘트롤러 → 로봇 : UF6 적용' }
         ];
       }
     } else if (stepIdx === 8) {
@@ -677,7 +674,7 @@
   }
 
   global.PlcCommAddon = {
-    VERSION: 'V0.3 (Dec.20)',
+    VERSION: 'V1.0 (Dec.21)',
     init(scene) {
       sceneRef = scene;
       build3DModels();
