@@ -209,26 +209,32 @@
           </div>
         </div>
 
-        <!-- 6축 관절 조정 패널 -->
-        <div class="bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-slate-300 text-xs flex flex-col gap-1.5">
-          <div class="flex items-center justify-between gap-2.5 border-b border-slate-200 pb-1">
+        <!-- PLC 통신 패널 슬롯 (공정단계 제어 창 아래 ~ 6축 관절 조정 창 위) -->
+        <div id="plcCommSlot"></div>
+
+        <!-- 6축 관절 조정 패널 (기본 접힘 - 사용 빈도 낮음) -->
+        <details class="bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-slate-300 text-xs group">
+          <summary class="flex items-center justify-between gap-2.5 cursor-pointer select-none list-none">
             <div class="flex items-center gap-1.5 font-black text-slate-900 text-xs shrink-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="ikStatusDot"></span><span>6축 관절 조정</span>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[10px] font-bold text-slate-500 group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="flex flex-col gap-1.5 mt-1.5 pt-1.5 border-t border-slate-200">
+            <div class="flex items-center justify-end gap-1 shrink-0">
               <button id="trackModeBtn" onclick="toggleRobotTracking()" class="px-2 py-0.5 bg-teal-600 hover:bg-teal-700 text-white rounded text-[11px] font-bold transition">추종 ON</button>
               <button onclick="resetJointSliders()" class="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded text-[11px] font-bold transition">복귀</button>
             </div>
+            <div class="space-y-1 pt-0.5">
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J1:</span><input id="joint1" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(0,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal1" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J2:</span><input id="joint2" type="range" min="-60" max="135" value="45" step="1" oninput="setJointAngle(1,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal2" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+45°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J3:</span><input id="joint3" type="range" min="-160" max="60" value="-85" step="1" oninput="setJointAngle(2,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal3" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">-85°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J4:</span><input id="joint4" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(3,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal4" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J5:</span><input id="joint5" type="range" min="-125" max="125" value="40" step="1" oninput="setJointAngle(4,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal5" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+40°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J6:</span><input id="joint6" type="range" min="-360" max="360" value="0" step="1" oninput="setJointAngle(5,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal6" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
+            </div>
           </div>
-          <div class="space-y-1 pt-0.5">
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J1:</span><input id="joint1" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(0,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal1" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J2:</span><input id="joint2" type="range" min="-60" max="135" value="45" step="1" oninput="setJointAngle(1,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal2" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+45°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J3:</span><input id="joint3" type="range" min="-160" max="60" value="-85" step="1" oninput="setJointAngle(2,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal3" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">-85°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J4:</span><input id="joint4" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(3,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal4" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J5:</span><input id="joint5" type="range" min="-125" max="125" value="40" step="1" oninput="setJointAngle(4,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal5" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+40°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J6:</span><input id="joint6" type="range" min="-360" max="360" value="0" step="1" oninput="setJointAngle(5,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal6" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
-          </div>
-        </div>
+        </details>
       </div>
 
       <!-- 우측 영역: 파라미터 패널 + TP JOB + 진단 LED ICP 미니뷰 -->
@@ -2781,7 +2787,7 @@
       }
       if (controls) controls.update();
       if (isAnimating && currentStep >= 6 && currentStep <= 9) updateICPMiniView(animProgress);
-      if (window.PlcCommAddon) window.PlcCommAddon.update(currentStep, isToleranceError, ufParams);
+      if (window.PlcCommAddon) window.PlcCommAddon.update(currentStep, isToleranceError, ufParams, typeof scannerGroup !== 'undefined' ? scannerGroup : null);
       renderer.render(scene, camera);
     }
     window.computeUF5ToUF6StandardMatrix = computeUF5ToUF6StandardMatrix;
