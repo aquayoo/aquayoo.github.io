@@ -1,10 +1,9 @@
 /**
- * ATM / 3D Vision System Simulator V1.2 (Dec.21) - PLC / Robot Controller / Vision / Scanner Addon
+ * ATM / 3D Vision System Simulator V1.3 (Dec.24) - PLC / Robot Controller / Vision / Scanner Addon
  *
- * V1.2 핵심 개선 — 실제 현장 인과관계(PRE -> ACTION -> DELAY -> POST) 타이밍 동기화:
- *  - onStepStart()    : 명령/지시(PRE) 신호만 발송 (또는 3D 동작 진행 상태 표시)
- *  - onStepComplete() : 실제 3D 동작 완료 후 0.4~0.6초 딜레이를 두고 결과/완료 보고(POST) 신호 발송
- *  - replay()         : 현재 스텝의 PRE -> POST 전체 흐름 재시연
+ * V1.3 개선:
+ *  - 고장·이상 주입(Fault Injection) 훈련 모드 추가 (PLC 타임아웃 / 스캐너 트리거 미응답 / ICP 정합 NG)
+ *  - V1.2 인과관계(PRE -> ACTION -> DELAY -> POST) 타이밍 동기화 유지
  */
 (function (global) {
   'use strict';
@@ -27,6 +26,13 @@
   let lastShift = null;
   let lastEffectiveNg = false;
   let panelCollapsed = false;
+  let faultMode = 'NONE';
+
+  const FAULT_GUIDES = {
+    PLC_TIMEOUT: '점검: PLC(192.168.1.101)↔PC 이더넷 링크·방화벽 및 DI12 핸드셰이크 신호 확인',
+    SCAN_NO_TRIG: '점검: 스캐너 LAN(1.0Gbps)·RJ45 체결 확인 후 PC 랙 후면 CP 차단기 20초 재부팅',
+    ICP_NG: '점검: Fitness(오차)·Overlap(매칭률)·Shift Limit 확인 → 대상물 정렬 후 리셋'
+  };
 
   // 실시간 동적 스캐너 케이블
   let dynamicCableGroup = null;
@@ -509,7 +515,7 @@
       <div id="plcAddonHeader" style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#0f172a;color:#fff;cursor:pointer;">
         <div style="display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;">
           <span id="plcAddonLampDot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>
-          <span>PLC 통신 · V1.2</span>
+          <span>PLC 통신 · V1.3</span>
         </div>
         <span id="plcAddonToggleIcon" style="font-size:10px;color:#94a3b8;">▾</span>
       </div>
@@ -520,6 +526,16 @@
         <button id="btnReplayRelay" type="button" style="width:100%;background:#1e293b;color:#f8fafc;border:none;border-radius:5px;padding:3px 6px;font-size:9.5px;font-weight:700;cursor:pointer;">
           ↻ 현재 단계 신호 재전송
         </button>
+        <div style="border-top:1px solid #e2e8f0;padding-top:4px;display:flex;flex-direction:column;gap:3px;">
+          <label for="plcFaultSelect" style="font-size:9px;font-weight:800;color:#475569;">🧪 고장·이상 주입 훈련</label>
+          <select id="plcFaultSelect" style="width:100%;font-size:9.5px;font-weight:700;padding:3px 4px;border-radius:5px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;cursor:pointer;">
+            <option value="NONE">정상 모드 (Normal)</option>
+            <option value="PLC_TIMEOUT">⚠ PLC 통신 타임아웃 (Step 6~8)</option>
+            <option value="SCAN_NO_TRIG">⚠ 스캐너 트리거 미응답 (Step 7)</option>
+            <option value="ICP_NG">⚠ ICP 정합 임계치 초과 (Step 8~9)</option>
+          </select>
+          <div id="plcFaultGuide" style="display:none;font-size:8.8px;line-height:1.35;color:#991b1b;background:#fef2f2;border:1px solid #fca5a5;border-radius:5px;padding:4px 5px;font-weight:600;"></div>
+        </div>
         <div id="plcAddonIoList" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;"></div>
         <div style="font-size:8.5px;color:#64748b;display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;padding-top:3px;">
           <span><b style="color:#0ea5e9;">━</b> 통신</span>
@@ -548,6 +564,26 @@
       global.PlcCommAddon.replay();
     });
 
+    const faultSel = document.getElementById('plcFaultSelect');
+    const faultGuide = document.getElementById('plcFaultGuide');
+    if (faultSel) {
+      faultSel.addEventListener('change', (e) => {
+        faultMode = e.target.value || 'NONE';
+        if (faultGuide) {
+          if (faultMode !== 'NONE' && FAULT_GUIDES[faultMode]) {
+            faultGuide.textContent = FAULT_GUIDES[faultMode];
+            faultGuide.style.display = 'block';
+          } else {
+            faultGuide.style.display = 'none';
+          }
+        }
+        faultSel.style.borderColor = faultMode === 'NONE' ? '#cbd5e1' : '#ef4444';
+        faultSel.style.background = faultMode === 'NONE' ? '#f8fafc' : '#fef2f2';
+        faultSel.style.color = faultMode === 'NONE' ? '#0f172a' : '#991b1b';
+        global.PlcCommAddon.replay();
+      });
+    }
+
     renderIo({ PWR_ON: true });
   }
 
@@ -573,6 +609,8 @@
     lastRawNg = !!rawNg;
     lastShift = shift;
     lastEffectiveNg = false; // 연산 완료(POST) 전에는 NG 점등 금지
+    const forcedIcpNg = faultMode === 'ICP_NG';
+    const effectiveRawNg = !!rawNg || forcedIcpNg;
 
     const io = {
       PWR_ON: true,
@@ -580,7 +618,7 @@
       PLC_CTRL: stepIdx >= 1 && stepIdx <= 4,
       PC_SCAN: stepIdx === 6,
       PC_CTRL_RT: false,
-      CTRL_ROB: (stepIdx >= 1 && stepIdx <= 4) || (stepIdx === 8 && !rawNg) || stepIdx === 9,
+      CTRL_ROB: (stepIdx >= 1 && stepIdx <= 4) || (stepIdx === 8 && !effectiveRawNg) || stepIdx === 9,
       ALM_TOL_NG: false,
       END_DONE: false
     };
@@ -625,21 +663,21 @@
       setTowerLamp('busy');
       setStatusBadge('Vision PC [R|T] 연산 중...', 'busy');
     } else if (stepIdx === 8) {
-      if (rawNg) {
+      if (effectiveRawNg) {
         lastEffectiveNg = true;
         setTowerLamp('ng');
         drawPlcScreen(stepIdx, true);
         drawCtrlScreen(stepIdx, true);
-        drawVisionScreen(stepIdx, true, shift, 'CALC: NG OVER');
+        drawVisionScreen(stepIdx, true, shift, forcedIcpNg ? 'FAULT: ICP NG' : 'CALC: NG OVER');
         renderIo({ PWR_ON: true, PLC_CTRL: true, ALM_TOL_NG: true });
-        setStatusBadge('⚠ 인터락: 보정 주행 차단', 'ng');
+        setStatusBadge(forcedIcpNg ? '⚠ FAULT: ICP 정합 NG (인터락 차단)' : '⚠ 인터락: 보정 주행 차단', 'ng');
       } else {
         setTowerLamp('busy');
         setStatusBadge('로봇 6-DOF 보정 실링 주행 중...', 'busy');
       }
     } else if (stepIdx === 9) {
-      setTowerLamp(rawNg ? 'ng' : 'busy');
-      setStatusBadge('로봇 홈 원점 안전 복귀 중...', rawNg ? 'ng' : 'busy');
+      setTowerLamp(effectiveRawNg ? 'ng' : 'busy');
+      setStatusBadge('로봇 홈 원점 안전 복귀 중...', effectiveRawNg ? 'ng' : 'busy');
     }
   }
 
@@ -655,6 +693,37 @@
     postDelayTimer = setTimeout(() => {
       postDelayTimer = null;
       if (stepIdx !== lastStep) return;
+
+      const forcedIcpNg = faultMode === 'ICP_NG';
+      const effectiveRawNg = !!rawNg || forcedIcpNg;
+
+      // 고장 주입 1: PLC 통신 타임아웃 (Step 6~8)
+      if (faultMode === 'PLC_TIMEOUT' && stepIdx >= 5 && stepIdx <= 7) {
+        lastEffectiveNg = true;
+        setTowerLamp('ng');
+        drawPlcScreen(stepIdx, true);
+        drawCtrlScreen(stepIdx, true);
+        drawVisionScreen(stepIdx, true, shift, 'ERR: PLC TIMEOUT');
+        renderIo({ PWR_ON: true, PLC_PC_RUN: true, ALM_TOL_NG: true });
+        enqueueRelay([
+          { cable: 'plc_vision', color: 0xef4444, speed: 0.024, reverse: false, label: '⚠ FAULT: PLC ↔ PC 타임아웃', lamp: 'ng' }
+        ]);
+        return;
+      }
+
+      // 고장 주입 2: 스캐너 트리거 미응답 (Step 7)
+      if (faultMode === 'SCAN_NO_TRIG' && stepIdx === 6) {
+        lastEffectiveNg = true;
+        setTowerLamp('ng');
+        drawPlcScreen(stepIdx, true);
+        drawCtrlScreen(stepIdx, false);
+        drawVisionScreen(stepIdx, true, shift, 'ERR: SCAN NO TRIG');
+        renderIo({ PWR_ON: true, PC_SCAN: false, ALM_TOL_NG: true });
+        enqueueRelay([
+          { cable: 'vision_scanner', color: 0xef4444, speed: 0.022, reverse: false, label: '⚠ FAULT: 스캐너 트리거 미응답', lamp: 'ng' }
+        ]);
+        return;
+      }
 
       if (stepIdx === 4) {
         renderIo({ PWR_ON: true, PLC_CTRL: true, CTRL_ROB: true });
@@ -675,17 +744,17 @@
           { cable: 'vision_scanner', color: 0xfacc15, speed: 0.022, reverse: true, label: '스캐너 → PC : 3D 점군 전송', lamp: 'busy' }
         ]);
       } else if (stepIdx === 7) {
-        const effectiveNg = !!rawNg;
+        const effectiveNg = effectiveRawNg;
         lastEffectiveNg = effectiveNg;
         drawPlcScreen(stepIdx, effectiveNg);
         drawCtrlScreen(stepIdx, effectiveNg);
-        drawVisionScreen(stepIdx, effectiveNg, shift);
+        drawVisionScreen(stepIdx, effectiveNg, shift, forcedIcpNg ? 'FAULT: ICP NG' : undefined);
 
         if (effectiveNg) {
           setTowerLamp('ng');
           renderIo({ PWR_ON: true, PLC_CTRL: true, ALM_TOL_NG: true });
           enqueueRelay([
-            { cable: 'plc_vision', color: 0xef4444, speed: 0.028, reverse: true,  label: '⚠ PC → PLC : NG 알람', lamp: 'ng' },
+            { cable: 'plc_vision', color: 0xef4444, speed: 0.028, reverse: true,  label: forcedIcpNg ? '⚠ FAULT: ICP 정합 NG 알람' : '⚠ PC → PLC : NG 알람', lamp: 'ng' },
             { cable: 'plc_ctrl',   color: 0xef4444, speed: 0.032, reverse: false, label: '⚠ PLC → 콘트롤러 : 인터락', lamp: 'ng' }
           ]);
         } else {
@@ -697,7 +766,7 @@
           ]);
         }
       } else if (stepIdx === 8) {
-        if (!rawNg) {
+        if (!effectiveRawNg) {
           setTowerLamp('ok');
           renderIo({ PWR_ON: true, PLC_CTRL: true, CTRL_ROB: true });
           enqueueRelay([
@@ -706,7 +775,7 @@
           ]);
         }
       } else if (stepIdx === 9) {
-        const effectiveNg = !!rawNg;
+        const effectiveNg = effectiveRawNg;
         setTowerLamp(effectiveNg ? 'ng' : 'ok');
         renderIo({ PWR_ON: true, PLC_PC_RUN: true, PLC_CTRL: true, ALM_TOL_NG: effectiveNg, END_DONE: true });
         enqueueRelay([
@@ -719,12 +788,21 @@
   }
 
   global.PlcCommAddon = {
-    VERSION: 'V1.2 (Dec.21)',
+    VERSION: 'V1.3 (Dec.24)',
     FIXED_IPS,
     init(scene) {
       sceneRef = scene;
       build3DModels();
       injectPanel();
+    },
+    getFaultMode() {
+      return faultMode;
+    },
+    setFaultMode(mode) {
+      faultMode = mode || 'NONE';
+      const sel = document.getElementById('plcFaultSelect');
+      if (sel) sel.value = faultMode;
+      this.replay();
     },
     onStepStart(stepIdx, isNg, shift) {
       runStepStart(stepIdx, isNg, shift);

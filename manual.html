@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ATM Manual Collection | V1.0 (Nov.21)</title>
+  <link rel="icon" type="image/png" href="image/atm_red.png">
+  <meta name="description" content="ATM 사내 표준 매뉴얼 23종 핵심 정리 및 형성평가 퀴즈 포털">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ATM 직무 기술 교육 시스템">
+  <meta property="og:title" content="ATM Manual Collection">
+  <meta property="og:description" content="ATM 사내 표준 매뉴얼 23종 핵심 정리 및 형성평가 퀴즈 포털">
+  <meta property="og:image" content="https://aquayoo.github.io/image/atm_red.png">
+  <meta property="og:url" content="https://aquayoo.github.io/manual.html">
+  <meta name="twitter:card" content="summary">
   <style>
     :root {
       --bg-dark: #0a1117;
@@ -1403,9 +1412,12 @@
         const simHtml = doc.simLink ? `
           <div class="sim-link-box">
             <div style="font-size:12.5px; color:#d7f3f5;">
-              <b>💡 연계 실습 시뮬레이터:</b> 본 매뉴얼의 원리를 3D 가상 환경에서 직접 조작해 볼 수 있습니다.
+              <b>💡 연계 실습 시뮬레이터:</b> 본 매뉴얼의 원리를 3D 가상 환경 및 현장 도구에서 직접 조작해 볼 수 있습니다.
             </div>
-            <a href="${doc.simLink.url}" class="sim-link-btn">${doc.simLink.label} ↗</a>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <a href="${doc.simLink.url}" class="sim-link-btn">${doc.simLink.label} ↗</a>
+              ${doc.subSimLink ? `<a href="${doc.subSimLink.url}" class="sim-link-btn" style="background:rgba(15,23,42,0.75); border:1px solid #38bdf8; color:#e0f2fe;">${doc.subSimLink.label} ↗</a>` : ''}
+            </div>
           </div>
         ` : '';
 

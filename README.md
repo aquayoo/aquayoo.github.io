@@ -7,20 +7,21 @@ ATM 3D 비전·스캐너·로봇 교육용 인터랙티브 웹 시뮬레이터 �
 - `aquayoo.html` — 교육관 전용 포털 (Hero + 학습 흐름형 5·4·3·2 커리큘럼, 전체 15종 · QR/링크 복사 도구 포함)
 
 ## 주요 모듈
-### Season 1: 3D 시뮬레이터 & 매뉴얼
-- `uf6_pc.html` / `uf6_mo.html` — UF5 & UF6 위치보정 3D 시뮬레이터 (PC / Mobile V3.0)
-- `icp_pc.html` — 3D Vision ICP 정합 시뮬레이터
+### Season 1: 통합 & 3D 시뮬레이터 · 매뉴얼
+- `total/total_sim.html` / `total/plc_comm_addon.js` — ATM / 3D Vision 통합 시스템 시뮬레이터 (V1.3 · PLC-로봇-비전 신호 릴레이, 고장 주입 훈련, 반응형 패널)
+- `uf6_pc.html` / `uf6_mo.html` — UF5 & UF6 위치보정 3D 시뮬레이터 (PC / Mobile V4.0)
+- `icp_pc.html` — 3D Vision ICP 정합 시뮬레이터 (V2.5)
 - `eye_correct.html` — 3D Vision 원점보정(Eye Calibration) 시뮬레이터 (V2.0)
 - `3D_scan.html` — 3D 구조광 스캔 시뮬레이터 (V2.5)
-- `comm_uf.html` — 다중 로봇 공통좌표계(CC) 시뮬레이터
-- `net_comm.html` — 3D Vision - PLC - Robot 통신 시뮬레이터 (V2.6)
+- `comm_uf.html` — 다중 로봇 공통좌표계(CC) 시뮬레이터 (V2.0)
+- `net_comm.html` — 3D Vision - PLC - Robot 통신 시뮬레이터 (V3.0)
 - `fov_mo.html` — FOV & WD 광학 시뮬레이터 (Mobile V3.0)
-- `manual.html` / `manual_data.js` — ATM 사내 표준 매뉴얼 23종 포털 & 퀴즈 DB
+- `manual.html` / `manual_data.js` — ATM 사내 표준 매뉴얼 23종 포털 & 퀴즈 DB (시뮬레이터 연계 포함)
 
 ### Season 2: 진단 · 현장 유틸리티
 - `log_analyzer.html` — 구조광 3D 스캐너 다중 로그 분석기
-- `log_diag.html` — 로그·알람 진단 훈련 (12종, 관리자 포털)
-- `field_kit.html` — 현장 툴킷 (관리자 포털)
+- `log_diag.html` — ATMC 로그·알람 진단 훈련 (12종, 공개 포털 BETA 2)
+- `field_kit.html` — ATM 현장 툴킷 (IP·시운전·LED·6-DOF, 공개 포털 BETA 2)
 
 ### Season 3: 직무 형성평가
 - `test_new.html` — 신입사원 교육과정 형성평가

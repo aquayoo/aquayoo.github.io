@@ -19,7 +19,16 @@
   -->
   <meta name="application-version" content="3.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ATM / 3D Vision System Simulator | V1.2 (Dec.21)</title>
+  <title>ATM / 3D Vision System Simulator | V1.3 (Dec.24)</title>
+  <link rel="icon" type="image/png" href="../image/atm_red.png">
+  <meta name="description" content="PLC-로봇 콘트롤러-3D 비전 PC-스캐너 통합 신호 릴레이 및 위치보정 3D 시뮬레이터">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ATM 직무 기술 교육 시스템">
+  <meta property="og:title" content="ATM / 3D Vision System Simulator">
+  <meta property="og:description" content="PLC-로봇 콘트롤러-3D 비전 PC-스캐너 통합 신호 릴레이 및 위치보정 3D 시뮬레이터">
+  <meta property="og:image" content="https://aquayoo.github.io/image/atm_red.png">
+  <meta property="og:url" content="https://aquayoo.github.io/total/total_sim.html">
+  <meta name="twitter:card" content="summary">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -82,8 +91,48 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0) scale(1);
     }
+
+    /* 태블릿·모바일 반응형 드로어 지원 (V1.3) */
+    .mobile-drawer-btns { display: none; }
+    @media (max-width: 1180px) {
+      .mobile-drawer-btns { display: flex; align-items: center; gap: 6px; }
+      #camPresetBar {
+        left: 10px !important;
+        right: 10px !important;
+        max-width: calc(100% - 20px);
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      #leftControlPanel {
+        top: 56px !important;
+        max-height: calc(100% - 66px) !important;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        z-index: 35 !important;
+      }
+      #rightControlPanel {
+        top: 56px !important;
+        max-height: calc(100% - 66px) !important;
+        max-width: calc(100vw - 24px);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        z-index: 35 !important;
+      }
+      #leftControlPanel.drawer-hidden {
+        transform: translateX(-115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #rightControlPanel.drawer-hidden {
+        transform: translateX(115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #bottomOverlayBar {
+        left: 10px !important;
+        right: 10px !important;
+      }
+    }
   </style>
-  <script src="plc_comm_addon.js?v=20261221_120"></script>
+  <script src="plc_comm_addon.js?v=20261224_130"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col justify-between p-2 overflow-hidden">
 
@@ -91,14 +140,20 @@
   <header class="w-full bg-white rounded-xl shadow-xs border border-slate-200 px-4 py-1.5 flex items-center justify-between shrink-0 mb-1.5">
     <div class="flex items-center gap-2.5">
       <div class="bg-blue-600 text-white px-2.5 py-1 rounded-md shadow-xs flex items-center justify-center leading-none">
-        <span class="text-xs font-black tracking-tight" title="ATM / 3D Vision System Simulator">V1.2 (Dec.21)</span>
+        <span class="text-xs font-black tracking-tight" title="ATM / 3D Vision System Simulator">V1.3 (Dec.24)</span>
       </div>
       <h1 class="text-sm md:text-base font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
         ATM / 3D Vision System Simulator
       </h1>
     </div>
     
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5">
+      <!-- 태블릿·모바일 전용 패널 토글 버튼 (1180px 이하에서만 표시) -->
+      <div class="mobile-drawer-btns">
+        <button id="btnDrawerLeft" type="button" onclick="toggleResponsiveDrawer('left')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 border border-slate-300 text-xs font-extrabold transition">☰ 제어·PLC</button>
+        <button id="btnDrawerRight" type="button" onclick="toggleResponsiveDrawer('right')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 border border-slate-300 text-xs font-extrabold transition">⚙ 파라미터</button>
+      </div>
+
       <!-- 상태 모니터 뱃지: PT C 신설 -->
       <div class="hidden lg:flex items-center gap-3 text-xs font-mono bg-slate-50 px-3.5 py-1 rounded-lg border border-slate-200">
         <div><span class="text-slate-500 font-bold">TCP:</span> <span id="toolCoord" class="font-extrabold text-slate-900">대기 중</span></div>
@@ -131,7 +186,7 @@
       </div>
 
       <!-- 상단 카메라 뷰 프리셋 & FOV 슬라이더 -->
-      <div class="absolute top-2.5 left-[240px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm">
+      <div id="camPresetBar" class="absolute top-2.5 left-[240px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm">
         <button id="camBtn_iso" onclick="setCameraView('iso')" class="cam-preset-btn active-cam px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">입체(ISO)</button>
         <button id="camBtn_top" onclick="setCameraView('top')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">평면도(Top)</button>
         <button id="camBtn_front" onclick="setCameraView('front')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">정면(Front)</button>
@@ -163,7 +218,7 @@
       </div>
 
       <!-- 좌측 영역: 10단계 시나리오 제어 + PLC 통신 + 6축 관절 조정 -->
-      <div class="absolute top-2.5 left-2.5 w-[224px] z-20 flex flex-col gap-1.5 max-h-[97%] overflow-y-auto pr-0.5">
+      <div id="leftControlPanel" class="absolute top-2.5 left-2.5 w-[224px] z-20 flex flex-col gap-1.5 max-h-[97%] overflow-y-auto pr-0.5">
         <div class="bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-slate-300 text-xs flex flex-col gap-1.5">
           <div class="flex items-center justify-between border-b border-slate-200 pb-1">
             <div class="flex items-center gap-1.5 font-black text-slate-900 text-xs whitespace-nowrap"><span class="text-blue-600">📋</span><span>공정 단계 제어</span></div>
@@ -238,7 +293,7 @@
       </div>
 
       <!-- 우측 영역: 파라미터 패널 + TP JOB + 진단 LED ICP 미니뷰 -->
-      <div class="absolute top-2.5 right-2.5 w-[316px] z-20 flex flex-col gap-2 max-h-[96%] overflow-y-auto pl-0.5">
+      <div id="rightControlPanel" class="absolute top-2.5 right-2.5 w-[316px] z-20 flex flex-col gap-2 max-h-[96%] overflow-y-auto pl-0.5">
         
         <!-- 1. UF5 ORG 및 3점 설정 패널 -->
         <div id="paramPanel" class="bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-slate-300 text-xs shrink-0">
@@ -455,7 +510,7 @@
       </div>
 
       <!-- 하단 플로팅 바: TCP/IP 로그 터미널 + 6-DOF 대시보드 -->
-      <div class="absolute bottom-[14px] left-[222px] right-[326px] z-20 flex items-stretch gap-2 pointer-events-none">
+      <div id="bottomOverlayBar" class="absolute bottom-[14px] left-[222px] right-[326px] z-20 flex items-stretch gap-2 pointer-events-none">
         <div id="packetTerminal" class="pointer-events-auto flex-1 min-w-0 h-[136px] bg-white/95 backdrop-blur-md rounded-xl border border-slate-300 shadow-xl flex flex-col overflow-hidden text-xs">
           <div class="bg-slate-800 px-3 py-1.5 border-b border-slate-700 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
@@ -507,7 +562,7 @@
     <!-- 푸터 영역 -->
     <div class="bg-slate-50 border-t border-slate-200 px-4 py-1.5 flex items-center justify-between gap-3 shrink-0 z-30">
       <a id="atmLogoBtn" href="http://www.atmc.co.kr" target="_blank" rel="noopener noreferrer" class="flex items-center bg-white hover:bg-slate-100 px-3 py-1 rounded-lg border border-slate-300 hover:border-blue-400 shadow-2xs shrink-0 transition-all cursor-pointer group" title="ATM 로고 (10단계 완료 후 마우스 오버 시 3DU 구조광 세레머니)">
-        <img src="../atm_red.png" alt="ATM ROBOT AUTOMATION" class="h-4 w-auto object-contain group-hover:scale-105 transition-transform">
+        <img src="../image/atm_red.png" alt="ATM ROBOT AUTOMATION" class="h-4 w-auto object-contain group-hover:scale-105 transition-transform">
         <span class="ml-2 text-xs font-extrabold text-slate-500 group-hover:text-blue-600 tracking-wider border-l border-slate-300 pl-2 hidden sm:inline">ROBOT AUTOMATION</span>
       </a>
 
@@ -2903,6 +2958,63 @@
     }
 
     window.onload = function() { init3D(); onVectorChange(); setupEasterEggListeners(); };
+  </script>
+  <script>
+    (function initResponsiveDrawers() {
+      const leftEl = document.getElementById('leftControlPanel');
+      const rightEl = document.getElementById('rightControlPanel');
+      const btnLeft = document.getElementById('btnDrawerLeft');
+      const btnRight = document.getElementById('btnDrawerRight');
+
+      function syncDrawerButtons() {
+        if (!leftEl || !rightEl) return;
+        const leftOpen = !leftEl.classList.contains('drawer-hidden');
+        const rightOpen = !rightEl.classList.contains('drawer-hidden');
+        if (btnLeft) {
+          btnLeft.style.background = leftOpen ? '#2563eb' : '';
+          btnLeft.style.color = leftOpen ? '#ffffff' : '';
+        }
+        if (btnRight) {
+          btnRight.style.background = rightOpen ? '#2563eb' : '';
+          btnRight.style.color = rightOpen ? '#ffffff' : '';
+        }
+      }
+
+      window.toggleResponsiveDrawer = function (side) {
+        if (!leftEl || !rightEl) return;
+        if (side === 'left') {
+          const willOpen = leftEl.classList.contains('drawer-hidden');
+          leftEl.classList.toggle('drawer-hidden', !willOpen);
+          if (willOpen && window.innerWidth <= 900) rightEl.classList.add('drawer-hidden');
+        } else if (side === 'right') {
+          const willOpen = rightEl.classList.contains('drawer-hidden');
+          rightEl.classList.toggle('drawer-hidden', !willOpen);
+          if (willOpen && window.innerWidth <= 900) leftEl.classList.add('drawer-hidden');
+        }
+        syncDrawerButtons();
+      };
+
+      function applyInitialResponsiveState() {
+        if (!leftEl || !rightEl) return;
+        if (window.innerWidth <= 1180) {
+          leftEl.classList.add('drawer-hidden');
+          rightEl.classList.add('drawer-hidden');
+        } else {
+          leftEl.classList.remove('drawer-hidden');
+          rightEl.classList.remove('drawer-hidden');
+        }
+        syncDrawerButtons();
+      }
+
+      applyInitialResponsiveState();
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1180) {
+          leftEl.classList.remove('drawer-hidden');
+          rightEl.classList.remove('drawer-hidden');
+          syncDrawerButtons();
+        }
+      });
+    })();
   </script>
 </body>
 </html>

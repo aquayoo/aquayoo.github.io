@@ -172,6 +172,7 @@ window.manualDocs = [
       '3Du 스캐너와 캘리브레이션 보드 간 기본 거리는 700mm이며 정면 자세로 고정합니다.'
     ],
     simLink: { label: 'PLC-Robot 네트워크 시뮬레이터 실행', url: 'net_comm.html' },
+    subSimLink: { label: 'ATM 현장 툴킷 (IP·LED·시운전)', url: 'field_kit.html' },
     quiz: [
       {
         q: '3Du 스캐너에 통신 케이블과 전원 케이블을 연결 및 해제할 때 올바른 순서는?',
@@ -1156,6 +1157,7 @@ window.manualDocs = [
       'RobotController의 `Generate vision program`으로 만든 파일은 기본 이름이 `?.JOB`이므로 반드시 사용자 프로그램 번호(예: `1500`)로 변경한 뒤 로봇에 업로드(↑)하세요.'
     ],
     simLink: { label: 'UF6 3D 좌표계 시뮬레이터 실행', url: 'uf6_pc.html' },
+    subSimLink: { label: 'ATM 3D Vision 통합 시스템 시뮬레이터', url: 'total/total_sim.html' },
     quiz: [
       {
         q: '비전 시스템에서 유저좌표계(UF)를 생성해 사용하는 가장 핵심적인 목적은?',
@@ -1580,7 +1582,8 @@ window.manualDocs = [
     warnings: [
       'DOCX 원본 파일입니다. 우측 [다운로드] 버튼을 눌러 Word 또는 한글 뷰어에서 확인하세요.'
     ],
-    simLink: { label: 'UF6 3D 위치보정 시뮬레이터 실행', url: 'uf6_pc.html' },
+    simLink: { label: 'ATM 3D Vision 통합 시스템 시뮬레이터 실행', url: 'total/total_sim.html' },
+    subSimLink: { label: 'UF6 3D 위치보정 시뮬레이터', url: 'uf6_pc.html' },
     deferred: true,
     quiz: []
   },
@@ -1849,7 +1852,8 @@ window.manualDocs = [
     warnings: [
       '분량이 방대한 통합본이므로 좌측 검색창이나 PDF 내 목차 검색(Ctrl+F)을 활용해 필요한 파트를 빠르게 찾아보세요.'
     ],
-    simLink: { label: '3D 스캐너 로그 분석기 실행', url: 'log_analyzer.html' },
+    simLink: { label: 'ATM 3D Vision 통합 시스템 시뮬레이터 실행', url: 'total/total_sim.html' },
+    subSimLink: { label: '3D 스캐너 로그 분석기', url: 'log_analyzer.html' },
     deferred: true,
     quiz: []
   },
@@ -1879,7 +1883,8 @@ window.manualDocs = [
       'PC 랙 후면 CP 차단기로 스캐너 전원을 재부팅할 때는 반드시 **20초 이상** 내린 후 다시 올려야 완전 방전·재부팅됩니다.',
       '정상 작동 중인 기본 SSD는 데이터 복구가 불가능할 수 있으므로 절대 임의로 분리하지 마세요.'
     ],
-    simLink: { label: '트러블슈팅 시뮬레이터 실행', url: 'net_comm.html' },
+    simLink: { label: 'ATMC 로그·알람 진단 시뮬레이터 실행', url: 'log_diag.html' },
+    subSimLink: { label: 'ATM 현장 툴킷 (긴급조치·LED)', url: 'field_kit.html' },
     quiz: [
       {
         q: '현장 비전 프로그램에서 로봇·PLC·스캐너의 연결이 끊어져 하단 아이콘이 빨간색으로 떴을 때 가장 먼저 시도하는 재연결 단축 조작은?',
@@ -2080,7 +2085,7 @@ window.manualDocs = [
     warnings: [
       'USB 메모리에 파일 복사/삭제 작업을 수행하는 중에는 절대 USB 메모리를 분리하지 마십시오.'
     ],
-    simLink: null,
+    simLink: { label: 'ATM 현장 툴킷 (시운전·신호·6-DOF) 실행', url: 'field_kit.html' },
     deferred: true,
     quiz: []
   }
