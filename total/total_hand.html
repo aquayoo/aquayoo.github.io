@@ -620,7 +620,7 @@
     let scene, camera, renderer, controls;
     let baseAxes, masterGroup, sheetGroup, robotGroup, robotArmGroup;
     let jointPivots = [], robotJointAngles = [0, 45, -85, 0, 40, 0], manualJointMode = false;
-    const ROBOT_DH = { d1: 1.50, a1: 0.35, L2: 3.75, L3: 3.90, toolX: 0.24, toolY: 0.56 };
+    const ROBOT_DH = { d1: 1.50, a1: 0.35, L2: 3.75, L3: 3.90, toolX: 0.24, toolY: 0.96 };
 
     // Point A, B, C 관련 인스턴스 (마스터 UF5 및 변위 시트 UF6)
     let masterPointA, masterPointB, masterPointC, masterSealingLine, masterBlockMesh, masterBlockEdges;
@@ -1734,8 +1734,8 @@
       scanningBadgeSprite.renderOrder = 1001;
       scanVisualGroup.add(scanningBadgeSprite);
 
-      // j6 툴 전방(+X, 팔 바깥쪽) 브랜치 브래킷 끝단에 부착 (노즐 팁 -0.56 대비 높은 안전 단차)
-      scannerGroup.position.set(0.62, -0.18, 0);
+      // j6 툴 상단 전방(+X, 팔 바깥쪽) 브랜치 브래킷 끝단에 부착 (노즐 팁 -0.96 대비 넉넉한 수직 단차 0.65 확보)
+      scannerGroup.position.set(0.62, -0.10, 0);
       if (parentFlange) parentFlange.add(scannerGroup);
       else scene.add(scannerGroup);
     }
@@ -1845,23 +1845,26 @@
       const j6 = new THREE.Group(); j6.position.set(ROBOT_DH.toolX, 0, 0); j5.add(j6); jointPivots.push(j6);
       addCyl(j6, 0.14, 0.14, 0.10, [0, -0.05, 0], steelMetal, 'y');
       addBox(j6, [0.22, 0.20, 0.22], [0, -0.18, 0], orangeTool);
-      addCyl(j6, 0.065, 0.08, 0.14, [0, -0.33, 0], darkGraph, 'y');
+      // 실링 건 익스텐션 배럴 (긴 디스펜싱 건 형상으로 스캐너-부품 간 넉넉한 안전 공간 확보)
+      addCyl(j6, 0.068, 0.082, 0.14, [0, -0.34, 0], darkGraph, 'y');
+      addCyl(j6, 0.046, 0.056, 0.38, [0, -0.59, 0], steelMetal, 'y');
+      addCyl(j6, 0.058, 0.058, 0.05, [0, -0.76, 0], darkGraph, 'y');
 
-      const nozzleCone = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.18, 24), redTipMat);
-      nozzleCone.rotation.x = Math.PI; nozzleCone.position.set(0, -0.47, 0); j6.add(nozzleCone);
+      const nozzleCone = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.18, 24), redTipMat);
+      nozzleCone.rotation.x = Math.PI; nozzleCone.position.set(0, -0.87, 0); j6.add(nozzleCone);
       const tcpBall = new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 16), redTipMat);
       tcpBall.position.set(0, -ROBOT_DH.toolY, 0); j6.add(tcpBall);
 
       const tpTag = createTextSprite("Tool", "#dc2626", 24, "#ffffff"); 
-      tpTag.position.set(-0.34, -0.54, 0); 
+      tpTag.position.set(-0.34, -0.92, 0); 
       j6.add(tpTag);
 
-      // [Eye-in-Hand] 6축 툴 전방(+X, 팔 바깥쪽) 경량 알루미늄 브랜치 브래킷 + 3DU 스캐너 부착
+      // [Eye-in-Hand] 6축 툴 상단 전방(+X, 팔 바깥쪽) 경량 알루미늄 브랜치 브래킷 + 3DU 스캐너 부착
       const bracketMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.30 });
-      addBox(j6, [0.56, 0.065, 0.09], [0.36, -0.09, 0], bracketMat);
-      addBox(j6, [0.18, 0.04, 0.22], [0.62, -0.12, 0], steelMetal);
-      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.06), bracketMat);
-      brace.position.set(0.24, -0.16, 0);
+      addBox(j6, [0.56, 0.06, 0.09], [0.36, -0.04, 0], bracketMat);
+      addBox(j6, [0.18, 0.036, 0.22], [0.62, -0.06, 0], steelMetal);
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.042, 0.06), bracketMat);
+      brace.position.set(0.24, -0.11, 0);
       brace.rotation.z = THREE.MathUtils.degToRad(26);
       j6.add(brace);
       buildIndustrial3DScanner(j6);
@@ -2505,7 +2508,7 @@
         const qScan = qMasterRadY.clone().multiply(qScanTilt);
         const scanAxisDir = new THREE.Vector3(0, -1, 0).applyQuaternion(qScan).normalize();
         const targetLensPos = partCenter.clone().addScaledVector(scanAxisDir, -1.70);
-        const tcpToLensLocal = new THREE.Vector3(0.62, 0.17, 0);
+        const tcpToLensLocal = new THREE.Vector3(0.62, 0.65, 0);
         const scanTcpPos = targetLensPos.clone().sub(tcpToLensLocal.clone().applyQuaternion(qScan));
 
         if (t < 0.30) {
