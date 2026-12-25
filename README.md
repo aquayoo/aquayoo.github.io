@@ -3,12 +3,12 @@
 ATM 3D 비전·스캐너·로봇 교육용 인터랙티브 웹 시뮬레이터 및 매뉴얼 포털입니다.
 
 ## 포털 구성
-- `index.html` — 공개 교육 포털 (Hero + 2×2 Bento 대시보드, 전체 15종 · `field_kit` / `log_diag` BETA 2 공개)
-- `aquayoo.html` — 교육관 전용 포털 (Hero + 학습 흐름형 5·4·3·2 커리큘럼, 전체 15종 · QR/링크 복사 도구 포함)
+- `index.html` — 공개 교육 포털 (Hero 2종 + 2×2 Bento 대시보드, 전체 16종 · `field_kit` / `log_diag` BETA 2 공개)
+- `aquayoo.html` — 교육관 전용 포털 (Hero 2종 + 학습 흐름형 5·4·3·2 커리큘럼, 전체 16종 · QR/링크 복사 도구 포함)
 
 ## 주요 모듈
 ### Season 1: 통합 & 3D 시뮬레이터 · 매뉴얼
-- `total/total_sim.html` / `total/plc_comm_addon.js` — ATM / 3D Vision 통합 시스템 시뮬레이터 (V1.3 · PLC-로봇-비전 신호 릴레이, 고장 주입 훈련, 반응형 패널)
+- `total/total_fix.html` / `total/total_hand.html` / `total/plc_comm_addon.js` — ATM / 3D Vision 통합 시스템 시뮬레이터 2종 (V1.5 · 고정형 Eye-to-Hand & 로봇 탑재형 Eye-in-Hand, 팔 추종 드레스팩 케이블, 거리 비례 신호 릴레이, 고장 주입 훈련, 반응형 패널)
 - `uf6_pc.html` / `uf6_mo.html` — UF5 & UF6 위치보정 3D 시뮬레이터 (PC / Mobile V4.0)
 - `icp_pc.html` — 3D Vision ICP 정합 시뮬레이터 (V2.5)
 - `eye_correct.html` — 3D Vision 원점보정(Eye Calibration) 시뮬레이터 (V2.0)

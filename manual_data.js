@@ -1157,7 +1157,7 @@ window.manualDocs = [
       'RobotController의 `Generate vision program`으로 만든 파일은 기본 이름이 `?.JOB`이므로 반드시 사용자 프로그램 번호(예: `1500`)로 변경한 뒤 로봇에 업로드(↑)하세요.'
     ],
     simLink: { label: 'UF6 3D 좌표계 시뮬레이터 실행', url: 'uf6_pc.html' },
-    subSimLink: { label: 'ATM 3D Vision 통합 시스템 시뮬레이터', url: 'total/total_sim.html' },
+    subSimLink: { label: 'ATM 3D Vision 통합 시스템 시뮬레이터 (고정형)', url: 'total/total_fix.html' },
     quiz: [
       {
         q: '비전 시스템에서 유저좌표계(UF)를 생성해 사용하는 가장 핵심적인 목적은?',
@@ -1582,8 +1582,8 @@ window.manualDocs = [
     warnings: [
       'DOCX 원본 파일입니다. 우측 [다운로드] 버튼을 눌러 Word 또는 한글 뷰어에서 확인하세요.'
     ],
-    simLink: { label: 'ATM 3D Vision 통합 시스템 시뮬레이터 실행', url: 'total/total_sim.html' },
-    subSimLink: { label: 'UF6 3D 위치보정 시뮬레이터', url: 'uf6_pc.html' },
+    simLink: { label: 'ATM 3D Vision 통합 시뮬레이터 (고정형) 실행', url: 'total/total_fix.html' },
+    subSimLink: { label: '로봇 탑재형(Eye-in-Hand) 통합 시뮬레이터', url: 'total/total_hand.html' },
     deferred: true,
     quiz: []
   },
@@ -1852,8 +1852,8 @@ window.manualDocs = [
     warnings: [
       '분량이 방대한 통합본이므로 좌측 검색창이나 PDF 내 목차 검색(Ctrl+F)을 활용해 필요한 파트를 빠르게 찾아보세요.'
     ],
-    simLink: { label: 'ATM 3D Vision 통합 시스템 시뮬레이터 실행', url: 'total/total_sim.html' },
-    subSimLink: { label: '3D 스캐너 로그 분석기', url: 'log_analyzer.html' },
+    simLink: { label: 'ATM 3D Vision 통합 시뮬레이터 (고정형) 실행', url: 'total/total_fix.html' },
+    subSimLink: { label: '로봇 탑재형(Eye-in-Hand) 통합 시뮬레이터', url: 'total/total_hand.html' },
     deferred: true,
     quiz: []
   },

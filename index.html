@@ -229,25 +229,45 @@
       flex-shrink: 0;
     }
 
-    /* Hero 배너: total_sim.html */
+    /* Hero 배너 2열 그리드: total_fix.html (Fixed) & total_hand.html (Hand) */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .hero-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.25rem;
+      gap: 0.95rem;
       text-decoration: none;
       color: inherit;
-      padding: 1.1rem 1.45rem;
-      border-radius: 1.1rem;
+      padding: 1rem 1.2rem;
+      border-radius: 1.05rem;
       background:
-        linear-gradient(120deg, rgba(14, 165, 233, 0.16) 0%, rgba(45, 212, 191, 0.12) 55%, rgba(15, 23, 42, 0.96) 100%),
+        linear-gradient(120deg, rgba(14, 165, 233, 0.16) 0%, rgba(45, 212, 191, 0.10) 55%, rgba(15, 23, 42, 0.96) 100%),
         var(--panel-bg);
-      border: 1px solid rgba(45, 212, 191, 0.45);
-      box-shadow: 0 10px 30px -12px rgba(45, 212, 191, 0.25);
-      margin-bottom: 1.15rem;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 30px -12px rgba(56, 189, 248, 0.25);
       position: relative;
       overflow: hidden;
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .hero-card.hero-hand {
+      background:
+        linear-gradient(120deg, rgba(20, 184, 166, 0.18) 0%, rgba(16, 185, 129, 0.12) 55%, rgba(15, 23, 42, 0.96) 100%),
+        var(--panel-bg);
+      border-color: rgba(45, 212, 191, 0.52);
+      box-shadow: 0 10px 30px -12px rgba(45, 212, 191, 0.28);
     }
 
     .hero-card::after {
@@ -737,8 +757,8 @@
         <h1 class="main-title">ATM 직무 기술 교육 시스템</h1>
       </div>
       <div class="summary-chips">
-        <span class="summary-chip">전체 <strong>15종</strong></span>
-        <span class="summary-chip">통합 시뮬레이터 <strong>1종</strong></span>
+        <span class="summary-chip">전체 <strong>16종</strong></span>
+        <span class="summary-chip">통합 시뮬레이터 <strong>2종</strong></span>
         <span class="summary-chip">BETA 2 <strong>2종</strong></span>
         <span class="summary-chip">형성평가 <strong>2종</strong></span>
       </div>
@@ -750,22 +770,40 @@
       <span>기본 모듈은 PC(1920×1080), <strong>(Mobile)</strong> 표기 모듈은 iPhone 14 Pro 해상도에 최적화되어 있습니다. <strong>BETA 2</strong> 표기 모듈은 현장 시범 운영 중이며, 형성평가는 입장 코드 입력 후 응시 가능합니다.</span>
     </div>
 
-    <!-- 4. HERO: 통합 시뮬레이터 (total_sim.html) -->
-    <a href="total/total_sim.html" class="hero-card">
-      <div class="hero-left">
-        <div class="hero-icon-box">🧩</div>
-        <div class="hero-meta">
-          <div class="hero-badges">
-            <span class="hero-pill">INTEGRATED · 대표 통합 모듈</span>
-            <span class="hero-ver">V1.3 · Dec.24</span>
-            <span class="hero-code">total/total_sim.html</span>
+    <!-- 4. HERO: 통합 시뮬레이터 2종 (Fixed / Hand) -->
+    <div class="hero-grid">
+      <a href="total/total_fix.html" class="hero-card">
+        <div class="hero-left">
+          <div class="hero-icon-box">🧩</div>
+          <div class="hero-meta">
+            <div class="hero-badges">
+              <span class="hero-pill">FIXED · Eye-to-Hand</span>
+              <span class="hero-ver">V1.5 · Dec.25</span>
+              <span class="hero-code">total/total_fix.html</span>
+            </div>
+            <div class="hero-title">3D Vision 통합 시뮬레이터 (고정형)</div>
+            <div class="hero-desc">상부 고정 3DU 스캐너 · 10단계 공정 · PLC / Robot / Vision 신호 동기화</div>
           </div>
-          <div class="hero-title">ATM / 3D Vision System Simulator</div>
-          <div class="hero-desc">10단계 통합 공정 · 3DU 구조광 스캔 · PLC / Robot / Vision 신호 동기화 시뮬레이터</div>
         </div>
-      </div>
-      <span class="hero-cta">시뮬레이터 실행 →</span>
-    </a>
+        <span class="hero-cta">실행 →</span>
+      </a>
+
+      <a href="total/total_hand.html" class="hero-card hero-hand">
+        <div class="hero-left">
+          <div class="hero-icon-box">🦾</div>
+          <div class="hero-meta">
+            <div class="hero-badges">
+              <span class="hero-pill">HAND · Eye-in-Hand</span>
+              <span class="hero-ver">V1.5 · Dec.25</span>
+              <span class="hero-code">total/total_hand.html</span>
+            </div>
+            <div class="hero-title">3D Vision 통합 시뮬레이터 (로봇 탑재형)</div>
+            <div class="hero-desc">6축 툴 브래킷 스캐너 · 15° 경사(WD 700mm) 스캔 · 팔 추종 드레스팩 통신</div>
+          </div>
+        </div>
+        <span class="hero-cta">실행 →</span>
+      </a>
+    </div>
 
     <!-- 5. 2x2 Bento 대시보드 (14종) -->
     <section class="bento-grid" aria-label="ATM 교육 모듈 카테고리">

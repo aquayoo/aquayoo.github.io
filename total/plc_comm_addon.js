@@ -1,14 +1,17 @@
 /**
- * ATM / 3D Vision System Simulator V1.3 (Dec.24) - PLC / Robot Controller / Vision / Scanner Addon
+ * ATM / 3D Vision System Simulator V1.5 (Dec.25) - PLC / Robot Controller / Vision / Scanner Addon
  *
- * V1.3 개선:
- *  - 고장·이상 주입(Fault Injection) 훈련 모드 추가 (PLC 타임아웃 / 스캐너 트리거 미응답 / ICP 정합 NG)
- *  - V1.2 인과관계(PRE -> ACTION -> DELAY -> POST) 타이밍 동기화 유지
+ * V1.5 개선:
+ *  - Fixed(Eye-to-Hand) 및 Hand(Robot-Mounted · Eye-in-Hand) 듀얼 모드 공용 지원 (`init(scene, { mode: 'fix' | 'hand' })`)
+ *  - Hand 모드: Vision PC → 바닥 → 로봇 -X 하넥스 → 로봇 팔(J1~J6) 동적 드레스팩 케이블 추종 구현
+ *  - 실제 3D 케이블 거리 비례 신호 펄스 속도 보정 (긴 케이블에서도 신호 흐름을 또렷하게 인지)
+ *  - V1.3 고장·이상 주입(Fault Injection) 3종 및 V1.2 인과관계(PRE -> ACTION -> POST) 동기화 유지
  */
 (function (global) {
   'use strict';
 
   let sceneRef = null;
+  let simMode = 'fix'; // 'fix' | 'hand'
   let addonGroup = null;
   let towerRed = null;
   let towerYellow = null;
@@ -38,6 +41,9 @@
   let dynamicCableGroup = null;
   let dynamicLastKey = '';
   const tmpScannerPos = new THREE.Vector3();
+  const tmpJointPos = new THREE.Vector3();
+  const tmpDressMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35, metalness: 0.35 });
+  const tmpPlugMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.45 });
 
   // 기기 기준 좌표 (uf6_pc.html baseOriginPos = -4.5, 0, 3.2 기준)
   const POS_PLC     = { x: 6.7,   z: -2.5 };
@@ -65,6 +71,15 @@
     { key: 'ALM_TOL_NG', label: 'ALM NG' },
     { key: 'END_DONE',   label: 'END 완료' }
   ];
+
+  function calcPolylineLength(pts) {
+    if (!pts || pts.length < 2) return 0;
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      total += pts[i].distanceTo(pts[i + 1]);
+    }
+    return total;
+  }
 
   function samplePolyline(pts, t) {
     if (!pts || pts.length < 2) return new THREE.Vector3();
@@ -242,11 +257,67 @@
     }
   }
 
-  function updateDynamicScannerCable(scannerRef) {
+  function updateDynamicScannerCable(scannerRef, jointPivots) {
     if (!scannerRef || !addonGroup) return;
     scannerRef.updateMatrixWorld(true);
     scannerRef.getWorldPosition(tmpScannerPos);
 
+    if (simMode === 'hand' && Array.isArray(jointPivots) && jointPivots.length >= 6) {
+      const ctrlPts = [];
+      const hStart = new THREE.Vector3(POS_HARNESS.x - 0.10, POS_HARNESS.y + 0.04, POS_HARNESS.z + 0.18);
+      ctrlPts.push(hStart);
+
+      // 로봇 팔(J1 -> J2 -> J3 -> J4 -> J5 -> J6) 등쪽을 따라 올라가는 드레스팩 제어점
+      const offsets = [
+        new THREE.Vector3(-0.35, 0.25, 0.28),  // J1 어깨 외측
+        new THREE.Vector3(0.0,   0.32, 0.26),  // J2 하부 관절
+        new THREE.Vector3(0.0,   0.36, 0.22),  // J3 팔꿈치 여유 루프
+        new THREE.Vector3(0.15,  0.24, 0.18),  // J4 전완
+        new THREE.Vector3(0.0,   0.22, 0.14),  // J5 손목
+        new THREE.Vector3(0.10,  0.08, 0.0)    // J6 플랜지
+      ];
+      let keyParts = [tmpScannerPos.x.toFixed(2), tmpScannerPos.y.toFixed(2), tmpScannerPos.z.toFixed(2)];
+      for (let i = 0; i < 6; i++) {
+        const jObj = jointPivots[i];
+        if (!jObj) continue;
+        jObj.updateMatrixWorld(true);
+        tmpJointPos.copy(offsets[i]).applyMatrix4(jObj.matrixWorld);
+        ctrlPts.push(tmpJointPos.clone());
+        if (i === 1 || i === 2 || i === 4) {
+          keyParts.push(tmpJointPos.x.toFixed(2), tmpJointPos.y.toFixed(2), tmpJointPos.z.toFixed(2));
+        }
+      }
+      // 스캐너 후면/상부 커넥터 종점
+      const scanPlug = new THREE.Vector3(0, 0.18, 0).applyMatrix4(scannerRef.matrixWorld);
+      ctrlPts.push(scanPlug);
+
+      const key = keyParts.join(',');
+      if (key === dynamicLastKey) return;
+      dynamicLastKey = key;
+
+      const curve = new THREE.CatmullRomCurve3(ctrlPts, false, 'catmullrom', 0.35);
+      const sampledDress = curve.getPoints(28);
+      const floorPts = paths.vision_harness_floor || [];
+      paths.vision_scanner = floorPts.concat(sampledDress);
+
+      if (dynamicCableGroup) {
+        dynamicCableGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+        addonGroup.remove(dynamicCableGroup);
+      }
+
+      const g = new THREE.Group();
+      const tubeGeo = new THREE.TubeGeometry(curve, 30, 0.030, 7, false);
+      g.add(new THREE.Mesh(tubeGeo, tmpDressMat));
+      const plug = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, 0.12), tmpPlugMat);
+      plug.position.copy(scanPlug);
+      g.add(plug);
+
+      dynamicCableGroup = g;
+      addonGroup.add(dynamicCableGroup);
+      return;
+    }
+
+    // 기본 Fixed 모드: 천장 트레이 경유 수직 드롭 케이블
     const key = `${tmpScannerPos.x.toFixed(2)},${tmpScannerPos.y.toFixed(2)},${tmpScannerPos.z.toFixed(2)}`;
     if (key === dynamicLastKey) return;
     dynamicLastKey = key;
@@ -267,27 +338,23 @@
     }
 
     const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35, metalness: 0.35 });
     const r = 0.038;
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1];
       const len = a.distanceTo(b);
       if (len < 1e-3) continue;
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), tmpDressMat);
       seg.position.addVectors(a, b).multiplyScalar(0.5);
       seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(b, a).normalize());
       g.add(seg);
       if (i < pts.length - 2) {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 1.2, 8, 8), mat);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 1.2, 8, 8), tmpDressMat);
         cap.position.copy(b);
         g.add(cap);
       }
     }
     [pts[0], pts[pts.length - 1]].forEach(p => {
-      const plug = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.14, 0.18),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.45 })
-      );
+      const plug = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.18), tmpPlugMat);
       plug.position.copy(p);
       g.add(plug);
     });
@@ -328,6 +395,13 @@
   function spawnPulse(seg) {
     const pts = paths[seg.cable];
     if (!pts || !addonGroup) return;
+    // 실제 3D 케이블 거리 비례 속도 보정 (짧은 선 최소 ~0.6s, 긴 선 최대 ~1.9s)
+    const totalLen = calcPolylineLength(pts);
+    const worldSpeed = 0.165; // units / frame (~60fps 기준)
+    const rawFrames = totalLen > 0.1 ? (totalLen / worldSpeed) : 42;
+    const clampedFrames = Math.max(36, Math.min(115, rawFrames));
+    const computedSpeed = 1 / clampedFrames;
+
     const mesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.135, 14, 14),
       new THREE.MeshBasicMaterial({ color: seg.color })
@@ -337,7 +411,7 @@
       mesh,
       cable: seg.cable,
       t: seg.reverse ? 1 : 0,
-      speed: seg.speed || 0.022,
+      speed: computedSpeed,
       reverse: !!seg.reverse
     });
     if (seg.label) setStatusBadge(seg.label, seg.lamp || 'busy');
@@ -491,6 +565,16 @@
       [POS_VISION.x, FLOOR_Y, POS_VISION.z - 0.52]
     ], 0x0ea5e9, 0.046, true);
 
+    // Hand 모드 전용: Vision PC -> 바닥 -> 로봇 -X 하넥스 단자 박스 고정 통신선
+    if (simMode === 'hand') {
+      createCable('vision_harness_floor', [
+        [POS_VISION.x - 0.76,  FLOOR_Y + 0.02, POS_VISION.z + 0.24],
+        [-5.48,                FLOOR_Y + 0.02, POS_VISION.z + 0.24],
+        [-5.48,                POS_HARNESS.y + 0.04, POS_HARNESS.z + 0.18],
+        [POS_HARNESS.x - 0.10, POS_HARNESS.y + 0.04, POS_HARNESS.z + 0.18]
+      ], 0x0ea5e9, 0.034, false);
+    }
+
     drawPlcScreen(0, false);
     drawCtrlScreen(0, false);
     drawVisionScreen(0, false, null);
@@ -515,7 +599,7 @@
       <div id="plcAddonHeader" style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#0f172a;color:#fff;cursor:pointer;">
         <div style="display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;">
           <span id="plcAddonLampDot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>
-          <span>PLC 통신 · V1.3</span>
+          <span>${simMode === 'hand' ? 'PLC 통신 (Hand) · V1.5' : 'PLC 통신 · V1.5'}</span>
         </div>
         <span id="plcAddonToggleIcon" style="font-size:10px;color:#94a3b8;">▾</span>
       </div>
@@ -668,10 +752,18 @@
       ]);
     } else if (stepIdx === 6) {
       setTowerLamp('busy');
-      setStatusBadge('3DU 스캔 진행 중... (완료 후 전송)', 'busy');
+      if (simMode === 'hand') {
+        renderIo({ PWR_ON: true, PLC_CTRL: true, CTRL_ROB: true, PC_SCAN: true });
+        enqueueRelay([
+          { cable: 'plc_ctrl',        color: 0xf97316, speed: 0.028, reverse: false, label: 'PLC → 콘트롤러 : P_SCAN 이동', lamp: 'busy' },
+          { cable: 'ctrl_robot_comm', color: 0xfacc15, speed: 0.024, reverse: false, label: '로봇 스캔 포즈(15° · WD 700mm) 진입', lamp: 'busy' }
+        ]);
+      } else {
+        setStatusBadge('3DU 스캔 진행 중... (완료 후 전송)', 'busy');
+      }
     } else if (stepIdx === 7) {
       setTowerLamp('busy');
-      setStatusBadge('Vision PC [R|T] 연산 중...', 'busy');
+      setStatusBadge(simMode === 'hand' ? 'Vision PC Eye-in-Hand [R|T] 연산 중...' : 'Vision PC [R|T] 연산 중...', 'busy');
     } else if (stepIdx === 8) {
       if (effectiveRawNg) {
         lastEffectiveNg = true;
@@ -749,9 +841,9 @@
         ]);
       } else if (stepIdx === 6) {
         renderIo({ PWR_ON: true, PC_SCAN: true });
-        drawVisionScreen(stepIdx, false, shift, 'SCAN DATA RX');
+        drawVisionScreen(stepIdx, false, shift, simMode === 'hand' ? 'HAND-EYE RX' : 'SCAN DATA RX');
         enqueueRelay([
-          { cable: 'vision_scanner', color: 0xfacc15, speed: 0.022, reverse: true, label: '스캐너 → PC : 3D 점군 전송', lamp: 'busy' }
+          { cable: 'vision_scanner', color: 0xfacc15, speed: 0.022, reverse: true, label: simMode === 'hand' ? '스캐너(팔) → PC : 점군+포즈 전송' : '스캐너 → PC : 3D 점군 전송', lamp: 'busy' }
         ]);
       } else if (stepIdx === 7) {
         const effectiveNg = effectiveRawNg;
@@ -798,12 +890,21 @@
   }
 
   global.PlcCommAddon = {
-    VERSION: 'V1.3 (Dec.24)',
+    VERSION: 'V1.5 (Dec.25)',
     FIXED_IPS,
-    init(scene) {
+    init(scene, options) {
       sceneRef = scene;
+      simMode = (options && options.mode === 'hand') ? 'hand' : 'fix';
       build3DModels();
       injectPanel();
+    },
+    getMode() {
+      return simMode;
+    },
+    onHandScanStart() {
+      if (simMode !== 'hand' || lastStep !== 6) return;
+      renderIo({ PWR_ON: true, PC_SCAN: true, CTRL_ROB: true });
+      setStatusBadge('로봇 정지 · 3DU 구조광 스캔 중 (WD 700mm)', 'busy');
     },
     getFaultMode() {
       return faultMode;
@@ -840,8 +941,8 @@
       runStepComplete(lastStep, lastRawNg, lastShift);
     },
     // 애니메이션 루프 전담: 스캐너 동적 케이블 + 펄스 이동
-    update(_stepIdx, _isNg, _shift, scannerRef) {
-      if (scannerRef) updateDynamicScannerCable(scannerRef);
+    update(_stepIdx, _isNg, _shift, scannerRef, jointPivots) {
+      if (scannerRef) updateDynamicScannerCable(scannerRef, jointPivots);
 
       for (let i = activePulses.length - 1; i >= 0; i--) {
         const p = activePulses[i];
