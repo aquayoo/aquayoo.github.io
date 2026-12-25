@@ -689,6 +689,154 @@
     }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
+    /* AITZ 3D 스캐너 후면 4-LED 패널 & 부팅 4단계 시퀀스 */
+    .led-sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0b141e;
+      border: 1px solid #223b50;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .led-panel-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: #11161c;
+      border: 1px solid #2c3845;
+      border-radius: 6px;
+      padding: 7px 14px;
+    }
+    .led-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .led-bulb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #2b343e;
+      border: 1px solid #475569;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .led-bulb.on-green {
+      background: #22c55e;
+      border-color: #86efac;
+      box-shadow: 0 0 8px #22c55e, 0 0 14px rgba(34, 197, 94, 0.55);
+    }
+    .led-bulb.on-yellow {
+      background: #f59e0b;
+      border-color: #fde68a;
+      box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.55);
+    }
+    .led-slot-lbl {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
+    }
+    .led-sim-status {
+      font-size: 11.8px;
+      color: #70e1f5;
+      font-weight: 700;
+      flex: 1;
+      min-width: 170px;
+    }
+    .led-sim-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .led-seq-btn {
+      background: #173046;
+      color: #e2e8f0;
+      border: 1px solid #2c5576;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .led-seq-btn:hover { background: #1f4361; border-color: #38bdf8; }
+    .led-seq-btn.active { background: #0e7490; border-color: #22d3ee; color: #fff; }
+
+    .boot-seq-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #70e1f5;
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .boot-seq-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 680px) { .boot-seq-grid { grid-template-columns: repeat(2, 1fr); } }
+    .boot-step {
+      background: #0d1823;
+      border: 1px solid #1e3549;
+      border-radius: 7px;
+      padding: 8px;
+      text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .boot-step.active-step {
+      border-color: #38bdf8;
+      background: #112638;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .boot-step-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #38bdf8;
+      margin-bottom: 5px;
+    }
+    .boot-mini-leds {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #11161c;
+      border: 1px solid #2b3642;
+      border-radius: 5px;
+      padding: 4px 8px;
+      margin-bottom: 5px;
+    }
+    .boot-mini-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2b343e;
+      display: inline-block;
+    }
+    .boot-mini-dot.g { background: #22c55e; box-shadow: 0 0 5px #22c55e; }
+    .boot-mini-dot.y { background: #f59e0b; box-shadow: 0 0 5px #f59e0b; }
+    .boot-step-label {
+      font-size: 11.3px;
+      font-weight: 800;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    .boot-step-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
     .signal-row {
       display: flex;
       justify-content: space-between;
@@ -1066,31 +1214,125 @@
       <!-- LED & 전원 안전 시퀀스 -->
       <div class="card">
         <div class="card-title-row">
-          <span class="card-title">💡 AITZ 3D 스캐너 LED & 케이블/전원 안전 수칙</span>
+          <span class="card-title">💡 AITZ 3D 스캐너 후면 4-LED · 부팅 4단계 · 전원 안전 수칙</span>
+          <span style="font-size:10.5px; color:var(--text-muted); font-family:var(--font-mono);">좌 → 우: PWR · TRX · LNK · STA</span>
         </div>
+
+        <!-- 실시간 후면 LED 상태 시뮬레이터 -->
+        <div class="led-sim-bar">
+          <div class="led-panel-box" aria-label="스캐너 후면 4개 LED 실물 배치">
+            <div class="led-slot">
+              <span class="led-bulb on-green" id="kit-led-pwr"></span>
+              <span class="led-slot-lbl">PWR</span>
+            </div>
+            <div class="led-slot">
+              <span class="led-bulb" id="kit-led-trx"></span>
+              <span class="led-slot-lbl">TRX</span>
+            </div>
+            <div class="led-slot">
+              <span class="led-bulb" id="kit-led-lnk"></span>
+              <span class="led-slot-lbl">LNK</span>
+            </div>
+            <div class="led-slot">
+              <span class="led-bulb on-yellow" id="kit-led-sta"></span>
+              <span class="led-slot-lbl">STA</span>
+            </div>
+          </div>
+          <div class="led-sim-status" id="kit-led-status">정상 대기: PWR(초록) + STA(노랑) ON / LNK 5초 간격 점멸</div>
+          <div class="led-sim-btns">
+            <button type="button" class="led-seq-btn" id="btn-led-boot" onclick="runLedBootSim()">▶ 부팅 4단계 시연</button>
+            <button type="button" class="led-seq-btn" id="btn-led-scan" onclick="runLedScanSim()">📷 스캔 점멸 시연</button>
+          </div>
+        </div>
+
+        <!-- 전원 인가 시 부팅 4단계 시퀀스 -->
+        <div class="boot-seq-title">
+          <span>🔌 전원/통신 연결 시 부팅 점등 순서 (매뉴얼 4단계)</span>
+          <span style="font-size:10.5px; color:var(--text-muted); font-weight:600;">10.ATM_3D / atm_error / 작업표준서 기준</span>
+        </div>
+        <div class="boot-seq-grid">
+          <div class="boot-step" id="boot-step-1">
+            <div class="boot-step-num">STEP 01</div>
+            <div class="boot-mini-leds" title="PWR OFF / TRX 노랑 / LNK OFF / STA OFF">
+              <span class="boot-mini-dot"></span>
+              <span class="boot-mini-dot y"></span>
+              <span class="boot-mini-dot"></span>
+              <span class="boot-mini-dot"></span>
+            </div>
+            <div class="boot-step-label">TRX 노란불</div>
+            <div class="boot-step-sub">2번 LED 노랑 점등<br>(전원 인가 초기)</div>
+          </div>
+          <div class="boot-step" id="boot-step-2">
+            <div class="boot-step-num">STEP 02</div>
+            <div class="boot-mini-leds" title="PWR OFF / TRX 초록 / LNK OFF / STA OFF">
+              <span class="boot-mini-dot"></span>
+              <span class="boot-mini-dot g"></span>
+              <span class="boot-mini-dot"></span>
+              <span class="boot-mini-dot"></span>
+            </div>
+            <div class="boot-step-label">TRX 초록불</div>
+            <div class="boot-step-sub">2번 LED 초록 전환<br>(내부 초기화 진행)</div>
+          </div>
+          <div class="boot-step" id="boot-step-3">
+            <div class="boot-step-num">STEP 03</div>
+            <div class="boot-mini-leds" title="PWR 초록 / TRX OFF / LNK 초록 / STA 노랑">
+              <span class="boot-mini-dot g"></span>
+              <span class="boot-mini-dot"></span>
+              <span class="boot-mini-dot g"></span>
+              <span class="boot-mini-dot y"></span>
+            </div>
+            <div class="boot-step-label">PWR·LNK 초록 / STA 노랑</div>
+            <div class="boot-step-sub">1·3번 초록 + 4번 노랑<br>(모듈·네트워크 기동)</div>
+          </div>
+          <div class="boot-step" id="boot-step-4">
+            <div class="boot-step-num">STEP 04</div>
+            <div class="boot-mini-leds" title="PWR 초록 / TRX OFF / LNK 5초 점멸 / STA 노랑">
+              <span class="boot-mini-dot g"></span>
+              <span class="boot-mini-dot"></span>
+              <span class="boot-mini-dot"></span>
+              <span class="boot-mini-dot y"></span>
+            </div>
+            <div class="boot-step-label">연결 완료 (정상 대기)</div>
+            <div class="boot-step-sub">1번 PWR(초록) + 4번 STA(노랑)<br>3번 LNK 5초 간격 점멸</div>
+          </div>
+        </div>
+
+        <!-- 4개 LED 점등별 의미 (좌→우 순) -->
         <div class="led-grid">
           <div class="led-item">
-            <div class="led-head"><span class="dot" style="background:#2ed573;"></span>PWR (전원)</div>
-            <div style="font-size:12px; color:var(--text-muted);">부팅 완료 및 정상 대기 시 <b>초록색 상시 점등</b></div>
+            <div class="led-head"><span class="dot" style="background:#22c55e; box-shadow:0 0 6px #22c55e;"></span>① PWR (전원)</div>
+            <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+              <b>ON(초록):</b> 스캐너가 켜진 상태 (연결 완료 시 상시 점등)<br>
+              <b>OFF:</b> 스캐너가 꺼진 상태
+            </div>
           </div>
           <div class="led-item">
-            <div class="led-head"><span class="dot" style="background:#f1c40f;"></span>TRX (스캔/전송)</div>
-            <div style="font-size:12px; color:var(--text-muted);">부팅 시 노랑→초록 전환, <b>스캔 트리거 시 점멸</b></div>
+            <div class="led-head"><span class="dot" style="background:#f59e0b; box-shadow:0 0 6px #f59e0b;"></span>② TRX (작업/스캔)</div>
+            <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+              <b>ON(초록/점멸):</b> 작업 중인 상태 (업데이트 or 스캔)<br>
+              <b>OFF:</b> 대기 중인 상태 (부팅 시 노랑→초록 전환)
+            </div>
           </div>
           <div class="led-item">
-            <div class="led-head"><span class="dot" style="background:#38bdf8;"></span>LNK (하트비트)</div>
-            <div style="font-size:12px; color:var(--text-muted);">프로젝터 모듈 생존 신호 (<b>5초 간격 점멸</b>)</div>
+            <div class="led-head"><span class="dot" style="background:#22c55e; box-shadow:0 0 6px #22c55e;"></span>③ LNK (히트비트)</div>
+            <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+              <b>ON / OFF (초록, 5초 간격):</b> 스캐너 생존 하트비트 신호<br>
+              5초 주기로 정상 점멸 유지 여부 확인
+            </div>
           </div>
           <div class="led-item">
-            <div class="led-head"><span class="dot" style="background:#a55eea;"></span>STA (네트워크)</div>
-            <div style="font-size:12px; color:var(--text-muted);">부팅 시 노랑→초록, PC-스캐너 링크 활성 표시</div>
+            <div class="led-head"><span class="dot" style="background:#f59e0b; box-shadow:0 0 6px #f59e0b;"></span>④ STA (네트워크)</div>
+            <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+              <b>ON(노랑):</b> 네트워크가 연결된 상태 (평상시 1·4번 ON)<br>
+              <b>OFF:</b> 네트워크가 끊어진 상태 (LAN/IP 점검)
+            </div>
           </div>
         </div>
 
         <div class="card-sub">
           <div style="font-weight:800; color:var(--yellow-warn); margin-bottom:5px;">⚡ 케이블 체결/해제 및 CP 전원 재부팅 철칙</div>
           <div style="font-size:12.2px; line-height:1.6;">
-            • <b>단자 위치 (스캐너 뒷면 기준):</b> 왼쪽 = 통신(LAN), 오른쪽 = 전원<br>
+            • <b>단자 위치 (스캐너 뒷면 기준):</b> 왼쪽 = 통신(LAN), 오른쪽 = 전원 / 우측 끝 = LED 4개(좌→우: <code>PWR·TRX·LNK·STA</code>)<br>
             • <b>체결 순서:</b> <code>통신 케이블 → 전원 케이블</code> / <b>해제 순서(쇼트 방지):</b> <code>전원 케이블 → 통신 케이블</code><br>
             • <b>CP 전원 재부팅:</b> 프로젝터 다운 시 PC 랙 후면 <b>CP 차단기를 20초 이상</b> 내린 후 재투입 (초록 프로젝터 조사 시 부팅 완료)<br>
             • <b>PC 랜포트 LED:</b> 초록+주황 고속점멸 = <code>1.0Gbps</code> 정상 / 초록+초록 = <code>100Mbps</code> 불량(케이블 교체)
@@ -1940,6 +2182,117 @@
       evaluate6Dof();
     }
 
+    // =====================================================================
+    // AITZ 3D 스캐너 후면 4-LED 부팅/스캔/하트비트 시뮬레이터
+    // =====================================================================
+    let ledSimTimers = [];
+    let ledSimMode = 'idle'; // 'idle' | 'boot' | 'scan'
+
+    function setKitLeds(pwr, trx, lnk, sta) {
+      const apply = (id, state) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = 'led-bulb' + (state === 'g' ? ' on-green' : state === 'y' ? ' on-yellow' : '');
+      };
+      apply('kit-led-pwr', pwr);
+      apply('kit-led-trx', trx);
+      apply('kit-led-lnk', lnk);
+      apply('kit-led-sta', sta);
+    }
+
+    function highlightBootStep(stepNum) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('boot-step-' + i);
+        if (el) el.classList.toggle('active-step', i === stepNum);
+      }
+    }
+
+    function clearLedSimTimers() {
+      ledSimTimers.forEach(t => clearTimeout(t));
+      ledSimTimers = [];
+    }
+
+    function setLedIdleState() {
+      ledSimMode = 'idle';
+      highlightBootStep(4);
+      const status = document.getElementById('kit-led-status');
+      if (status) status.textContent = '정상 대기: PWR(초록) + STA(노랑) ON / LNK 5초 간격 점멸';
+      const btnBoot = document.getElementById('btn-led-boot');
+      const btnScan = document.getElementById('btn-led-scan');
+      if (btnBoot) btnBoot.classList.remove('active');
+      if (btnScan) btnScan.classList.remove('active');
+      setKitLeds('g', '', '', 'y');
+    }
+
+    function runLedBootSim() {
+      clearLedSimTimers();
+      ledSimMode = 'boot';
+      const status = document.getElementById('kit-led-status');
+      const btnBoot = document.getElementById('btn-led-boot');
+      const btnScan = document.getElementById('btn-led-scan');
+      if (btnBoot) btnBoot.classList.add('active');
+      if (btnScan) btnScan.classList.remove('active');
+
+      // STEP 01: TRX 노란불
+      highlightBootStep(1);
+      setKitLeds('', 'y', '', '');
+      if (status) status.textContent = '[STEP 01] 전원 인가 → 2번 TRX 노란불 점등';
+
+      // STEP 02: TRX 초록불
+      ledSimTimers.push(setTimeout(() => {
+        highlightBootStep(2);
+        setKitLeds('', 'g', '', '');
+        if (status) status.textContent = '[STEP 02] 내부 초기화 → 2번 TRX 초록불 전환';
+      }, 1100));
+
+      // STEP 03: PWR·LNK 초록불 + STA 노란불
+      ledSimTimers.push(setTimeout(() => {
+        highlightBootStep(3);
+        setKitLeds('g', '', 'g', 'y');
+        if (status) status.textContent = '[STEP 03] 모듈·네트워크 기동 → PWR·LNK 초록 / STA 노랑';
+      }, 2200));
+
+      // STEP 04: 연결 완료 (정상 대기)
+      ledSimTimers.push(setTimeout(() => {
+        setLedIdleState();
+      }, 3400));
+    }
+
+    function runLedScanSim() {
+      clearLedSimTimers();
+      ledSimMode = 'scan';
+      highlightBootStep(0);
+      const status = document.getElementById('kit-led-status');
+      const btnBoot = document.getElementById('btn-led-boot');
+      const btnScan = document.getElementById('btn-led-scan');
+      if (btnBoot) btnBoot.classList.remove('active');
+      if (btnScan) btnScan.classList.add('active');
+      if (status) status.textContent = '[스캔·데이터 송수신] TRX(2번) 초록 고속 점멸 / PWR·STA 유지';
+
+      let tick = 0;
+      const blink = () => {
+        if (ledSimMode !== 'scan') return;
+        const on = (tick % 2 === 0);
+        setKitLeds('g', on ? 'g' : '', '', 'y');
+        tick++;
+        if (tick < 12) {
+          ledSimTimers.push(setTimeout(blink, 180));
+        } else {
+          setLedIdleState();
+        }
+      };
+      blink();
+    }
+
+    // 정상 대기 중 LNK 5초 간격 하트비트
+    setInterval(() => {
+      if (ledSimMode !== 'idle') return;
+      setKitLeds('g', '', 'g', 'y');
+      setTimeout(() => {
+        if (ledSimMode === 'idle') setKitLeds('g', '', '', 'y');
+      }, 900);
+    }, 5000);
+
     // 초기화
     buildNetCommands();
     filterTroubleButtons();
@@ -1948,6 +2301,7 @@
     loadMemo();
     evaluate6Dof();
     renderArchiveList();
+    setLedIdleState();
   </script>
 </body>
 </html>

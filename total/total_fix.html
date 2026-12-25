@@ -19,7 +19,7 @@
   -->
   <meta name="application-version" content="3.0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ATM / 3D Vision System Simulator (Fixed) | V1.5 (Dec.25)</title>
+  <title>ATM / 3D Vision System Simulator (Fixed) | V2.0 (Dec.25)</title>
   <link rel="icon" type="image/png" href="../image/atm_red.png">
   <meta name="description" content="PLC-로봇 콘트롤러-3D 비전 PC-스캐너 통합 신호 릴레이 및 위치보정 3D 시뮬레이터">
   <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
   <header class="w-full bg-white rounded-xl shadow-xs border border-slate-200 px-4 py-1.5 flex items-center justify-between shrink-0 mb-1.5">
     <div class="flex items-center gap-2.5">
       <div class="bg-blue-600 text-white px-2.5 py-1 rounded-md shadow-xs flex items-center justify-center leading-none">
-        <span class="text-xs font-black tracking-tight" title="ATM / 3D Vision System Simulator (Fixed Type)">V1.5 (Dec.25)</span>
+        <span class="text-xs font-black tracking-tight" title="ATM / 3D Vision System Simulator (Fixed Type)">V2.0 (Dec.25)</span>
       </div>
       <h1 class="text-sm md:text-base font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
         ATM / 3D Vision System Simulator <span class="text-xs font-bold text-blue-600 ml-1">[Fixed · Eye-to-Hand]</span>
@@ -518,6 +518,13 @@
               <span class="font-mono font-extrabold text-[11px] text-white tracking-tight">TCP/IP PACKET LOG <span class="text-slate-300 font-normal">(Hi6 ⇄ AITZ 3DU)</span></span>
             </div>
             <div class="flex items-center gap-2">
+              <div id="scannerLedHud" onclick="triggerScannerBootSeq()" title="AITZ 3DU 후면 4-LED 실시간 연동 (클릭 시 부팅 4단계 시연)" class="hidden sm:flex items-center gap-1.5 bg-slate-950/90 border border-slate-600/80 rounded px-2 py-0.5 cursor-pointer hover:border-sky-400 transition">
+                <span class="text-[8.5px] font-mono text-slate-400 font-bold mr-0.5">3DU</span>
+                <span class="flex items-center gap-0.5"><span id="hudLedPwr" class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e]"></span><span class="text-[8px] font-mono text-slate-300">PWR</span></span>
+                <span class="flex items-center gap-0.5"><span id="hudLedTrx" class="w-2 h-2 rounded-full bg-slate-700"></span><span class="text-[8px] font-mono text-slate-300">TRX</span></span>
+                <span class="flex items-center gap-0.5"><span id="hudLedLnk" class="w-2 h-2 rounded-full bg-slate-700"></span><span class="text-[8px] font-mono text-slate-300">LNK</span></span>
+                <span class="flex items-center gap-0.5"><span id="hudLedSta" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span><span class="text-[8px] font-mono text-slate-300">STA</span></span>
+              </div>
               <span id="tolStatusBadge" class="px-2 py-0.5 bg-emerald-950/90 text-emerald-300 border border-emerald-500/60 rounded text-[10px] font-mono font-bold">TOL: OK</span>
               <button onclick="clearPacketLogs()" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded text-[10px] font-mono font-bold border border-slate-600 shadow-2xs transition">CLEAR</button>
             </div>
@@ -1581,6 +1588,37 @@
 
       const atmLogoFront = createATMFrontLogoMesh(); atmLogoFront.position.set(0.45, 0.14, bodyDepth / 2 + 0.022); scannerCore.add(atmLogoFront);
       const atmLogoTop = createATMFrontLogoMesh(); atmLogoTop.rotation.x = -Math.PI / 2; atmLogoTop.position.set(0.45, hTop + 0.06, 0); scannerCore.add(atmLogoTop);
+
+      // 후면 디테일: 커넥터 2개(좌:통신, 우:전원) + 상태 LED 4개(후면 기준 좌→우: PWR, TRX, LNK, STA)
+      const connMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
+      [-0.08, 0.10].forEach(cx => {
+        const conn = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 16), connMat);
+        conn.rotation.x = Math.PI / 2;
+        conn.position.set(cx, -0.02, -bodyDepth / 2 - 0.032);
+        scannerCore.add(conn);
+      });
+      const rearLedBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.12, 0.025),
+        new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.45, metalness: 0.3 })
+      );
+      rearLedBezel.position.set(-0.42, -0.02, -bodyDepth / 2 - 0.022);
+      scannerCore.add(rearLedBezel);
+
+      window.scannerRearLeds = {};
+      ['pwr', 'trx', 'lnk', 'sta'].forEach((key, idx) => {
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          emissive: 0x000000,
+          emissiveIntensity: 0.0,
+          roughness: 0.2,
+          metalness: 0.1
+        });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 14), mat);
+        // 후면(-Z 방향)에서 보았을 때 좌→우: PWR(-0.27) → TRX(-0.37) → LNK(-0.47) → STA(-0.57)
+        bulb.position.set(-0.27 - idx * 0.10, -0.02, -bodyDepth / 2 - 0.036);
+        scannerCore.add(bulb);
+        window.scannerRearLeds[key] = mat;
+      });
 
       const buildAngledFilterUnit = (posX, tiltAngleRad, isCamera) => {
         const u = new THREE.Group(); u.position.set(posX, hBot - 0.018, 0); u.rotation.z = tiltAngleRad;
@@ -2847,8 +2885,59 @@
       }
     }
 
+    // AITZ 3DU 후면 4-LED 실시간 상태 연동 (3D 메쉬 + 하단 HUD)
+    let scannerBootStartMs = 0;
+    window._activeFaultMode = 'NONE';
+
+    function triggerScannerBootSeq() {
+      scannerBootStartMs = performance.now();
+      appendPacketLog('SYS', '[3DU LED] 전원 인가 부팅 4단계 시연: TRX(노랑)→TRX(초록)→PWR·LNK/STA→정상대기');
+    }
+
+    function applyScannerLedState(pwr, trx, lnk, sta) {
+      const set3D = (key, mode) => {
+        const mat = window.scannerRearLeds && window.scannerRearLeds[key];
+        if (!mat) return;
+        if (mode === 'g') {
+          mat.color.setHex(0x22c55e); mat.emissive.setHex(0x22c55e); mat.emissiveIntensity = 2.0;
+        } else if (mode === 'y') {
+          mat.color.setHex(0xf59e0b); mat.emissive.setHex(0xf59e0b); mat.emissiveIntensity = 2.0;
+        } else {
+          mat.color.setHex(0x1e293b); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0.0;
+        }
+      };
+      const setHud = (id, mode) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (mode === 'g') el.className = 'w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e]';
+        else if (mode === 'y') el.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]';
+        else el.className = 'w-2 h-2 rounded-full bg-slate-700';
+      };
+      set3D('pwr', pwr); set3D('trx', trx); set3D('lnk', lnk); set3D('sta', sta);
+      setHud('hudLedPwr', pwr); setHud('hudLedTrx', trx); setHud('hudLedLnk', lnk); setHud('hudLedSta', sta);
+    }
+
+    function updateScannerRearLeds() {
+      const now = performance.now();
+      if (scannerBootStartMs > 0) {
+        const elapsed = now - scannerBootStartMs;
+        if (elapsed < 900) { applyScannerLedState('', 'y', '', ''); return; }
+        if (elapsed < 1800) { applyScannerLedState('', 'g', '', ''); return; }
+        if (elapsed < 2800) { applyScannerLedState('g', '', 'g', 'y'); return; }
+        scannerBootStartMs = 0;
+      }
+
+      const isFaultNoTrig = (window._activeFaultMode === 'SCAN_NO_TRIG');
+      const lnkOn = (now % 5000) < 900 ? 'g' : '';
+      const staOn = isFaultNoTrig ? '' : 'y';
+      const isScanningNow = !isFaultNoTrig && ((scanVisualGroup && scanVisualGroup.visible) || isEasterEggScanRunning);
+      const trxOn = isScanningNow ? ((Math.floor(now / 140) % 2 === 0) ? 'g' : '') : '';
+      applyScannerLedState('g', trxOn, lnkOn, staOn);
+    }
+
     function animate() {
       requestAnimationFrame(animate);
+      updateScannerRearLeds();
       if (camTransition.active && camera && controls) {
         const rawT = Math.min(1.0, (performance.now() - camTransition.startTime) / camTransition.duration);
         const easeT = 1.0 - Math.pow(1.0 - rawT, 3);
@@ -2965,6 +3054,7 @@
     window.addEventListener('plcFaultModeChanged', (e) => {
       checkToleranceStatus();
       const mode = e && e.detail ? e.detail.mode : 'NONE';
+      window._activeFaultMode = mode;
       const labels = {
         NONE: '정상 모드 복귀 (고장 주입 해제)',
         PLC_TIMEOUT: '고장 주입 활성화: PLC ↔ Vision PC 통신 타임아웃 (Step 6~8)',

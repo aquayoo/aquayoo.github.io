@@ -204,6 +204,37 @@
       </div>
     </div>
 
+    <!-- 1-2. 스캐너 후면 4-LED 실시간 모니터 -->
+    <div class="bg-slate-900 border border-slate-700 p-2 rounded-xl mb-2.5 text-white">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] font-extrabold text-slate-200 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 후면 4-LED (3D 연동)
+        </span>
+        <button onclick="triggerScannerBootSeq()" class="text-[9.5px] bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 px-1.5 py-0.5 rounded font-bold transition" title="전원 인가 시 부팅 4단계 시연">▶ 부팅 시연</button>
+      </div>
+      <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+        <div class="flex items-center gap-3">
+          <div class="flex flex-col items-center gap-0.5">
+            <span id="hud-led-pwr" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_7px_#22c55e]"></span>
+            <span class="text-[8.5px] font-mono font-bold text-slate-400">PWR</span>
+          </div>
+          <div class="flex flex-col items-center gap-0.5">
+            <span id="hud-led-trx" class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+            <span class="text-[8.5px] font-mono font-bold text-slate-400">TRX</span>
+          </div>
+          <div class="flex flex-col items-center gap-0.5">
+            <span id="hud-led-lnk" class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+            <span class="text-[8.5px] font-mono font-bold text-slate-400">LNK</span>
+          </div>
+          <div class="flex flex-col items-center gap-0.5">
+            <span id="hud-led-sta" class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_7px_#f59e0b]"></span>
+            <span class="text-[8.5px] font-mono font-bold text-slate-400">STA</span>
+          </div>
+        </div>
+        <span id="hud-led-state" class="text-[9.5px] font-mono font-bold text-emerald-300 text-right leading-tight">정상 대기<br><span class="text-slate-400 font-normal">LNK 5초 점멸</span></span>
+      </div>
+    </div>
+
     <!-- 2. 패턴 투사 엔진 -->
     <div class="flex items-center justify-between pb-1 border-b border-slate-200 mb-2">
       <span class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
@@ -907,6 +938,30 @@
       scannerBody.position.set(65, -15, 0);
       scannerBody.castShadow = true;
       scannerToolGroup.add(scannerBody);
+
+      // 스캐너 후면 4개 상태 LED (좌→우: PWR, TRX, LNK, STA)
+      const ledBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(4, 18, 44),
+        new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.5, metalness: 0.3 })
+      );
+      ledBezel.position.set(22, -15, 132);
+      scannerToolGroup.add(ledBezel);
+
+      window.scannerRearLeds = {};
+      ['pwr', 'trx', 'lnk', 'sta'].forEach((key, idx) => {
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          emissive: 0x000000,
+          emissiveIntensity: 0.0,
+          roughness: 0.2,
+          metalness: 0.1
+        });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 16), mat);
+        // 후면(-X 방향)에서 보았을 때 좌→우: PWR(+Z 146) → TRX(137) → LNK(128) → STA(119)
+        bulb.position.set(19.8, -15, 146 - idx * 9);
+        scannerToolGroup.add(bulb);
+        window.scannerRearLeds[key] = mat;
+      });
 
       const projectorLens = new THREE.Mesh(
         new THREE.CylinderGeometry(28, 32, 24, 32),
@@ -2087,6 +2142,7 @@
       }
 
       document.getElementById('pattern-desc').innerHTML = patternDescriptions[currentStep - 1];
+      window._trxPulseUntil = performance.now() + 340;
       updateViewfinderCanvas();
     }
 
@@ -2225,9 +2281,84 @@
       renderer.render(scene, orthoCam);
     }
 
+    // 스캐너 후면 4-LED 실시간 상태 연동 (3D 메쉬 + HUD)
+    let scannerBootStartMs = 0;
+    window._trxPulseUntil = 0;
+
+    function triggerScannerBootSeq() {
+      if (isSinglePassScanning) stopSinglePassScan();
+      scannerBootStartMs = performance.now();
+    }
+
+    function applyScannerLedState(pwr, trx, lnk, sta, stateHtml) {
+      const set3D = (key, mode) => {
+        const mat = window.scannerRearLeds && window.scannerRearLeds[key];
+        if (!mat) return;
+        if (mode === 'g') {
+          mat.color.setHex(0x22c55e); mat.emissive.setHex(0x22c55e); mat.emissiveIntensity = 1.8;
+        } else if (mode === 'y') {
+          mat.color.setHex(0xf59e0b); mat.emissive.setHex(0xf59e0b); mat.emissiveIntensity = 1.8;
+        } else {
+          mat.color.setHex(0x1e293b); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0.0;
+        }
+      };
+      const setHud = (id, mode) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (mode === 'g') {
+          el.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_7px_#22c55e]';
+        } else if (mode === 'y') {
+          el.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_7px_#f59e0b]';
+        } else {
+          el.className = 'w-2.5 h-2.5 rounded-full bg-slate-700';
+        }
+      };
+      set3D('pwr', pwr); set3D('trx', trx); set3D('lnk', lnk); set3D('sta', sta);
+      setHud('hud-led-pwr', pwr); setHud('hud-led-trx', trx); setHud('hud-led-lnk', lnk); setHud('hud-led-sta', sta);
+      const stEl = document.getElementById('hud-led-state');
+      if (stEl && stEl.dataset.lastHtml !== stateHtml) {
+        stEl.innerHTML = stateHtml;
+        stEl.dataset.lastHtml = stateHtml;
+      }
+    }
+
+    function updateScannerRearLeds() {
+      const now = performance.now();
+      // 부팅 4단계 시연 중 (총 3.6초)
+      if (scannerBootStartMs > 0) {
+        const elapsed = now - scannerBootStartMs;
+        if (elapsed < 900) {
+          applyScannerLedState('', 'y', '', '', '<span class="text-amber-300">부팅 01단계</span><br><span class="text-slate-400 font-normal">TRX 노란불</span>');
+          return;
+        } else if (elapsed < 1800) {
+          applyScannerLedState('', 'g', '', '', '<span class="text-emerald-300">부팅 02단계</span><br><span class="text-slate-400 font-normal">TRX 초록불</span>');
+          return;
+        } else if (elapsed < 2800) {
+          applyScannerLedState('g', '', 'g', 'y', '<span class="text-sky-300">부팅 03단계</span><br><span class="text-slate-400 font-normal">PWR·LNK/STA</span>');
+          return;
+        } else {
+          scannerBootStartMs = 0;
+        }
+      }
+
+      // 3번 LNK: 5초 간격 히트비트 (5초 주기 중 0.9초 ON)
+      const lnkOn = (now % 5000) < 900 ? 'g' : '';
+
+      // 2번 TRX: 10패턴 스캔 중 고속 점멸 또는 수동 패턴 전환 시 펄스 점등
+      if (isSinglePassScanning) {
+        const trxBlink = (Math.floor(now / 140) % 2 === 0) ? 'g' : '';
+        applyScannerLedState('g', trxBlink, lnkOn, 'y', '<span class="text-emerald-300">스캔 작업 중</span><br><span class="text-amber-300 font-normal">TRX 점멸</span>');
+      } else if (now < window._trxPulseUntil) {
+        applyScannerLedState('g', 'g', lnkOn, 'y', '<span class="text-emerald-300">패턴 투사</span><br><span class="text-emerald-200 font-normal">TRX ON</span>');
+      } else {
+        applyScannerLedState('g', '', lnkOn, 'y', '정상 대기<br><span class="text-slate-400 font-normal">LNK 5초 점멸</span>');
+      }
+    }
+
     function animate() {
       requestAnimationFrame(animate);
       controls.update();
+      updateScannerRearLeds();
 
       if (intersectionMarker) {
         const s = 1 + Math.sin(Date.now() * 0.006) * 0.15;
