@@ -564,25 +564,35 @@
       global.PlcCommAddon.replay();
     });
 
+    function syncFaultUi() {
+      const sel = document.getElementById('plcFaultSelect');
+      const guide = document.getElementById('plcFaultGuide');
+      if (sel) {
+        sel.value = faultMode;
+        sel.style.borderColor = faultMode === 'NONE' ? '#cbd5e1' : '#ef4444';
+        sel.style.background = faultMode === 'NONE' ? '#f8fafc' : '#fef2f2';
+        sel.style.color = faultMode === 'NONE' ? '#0f172a' : '#991b1b';
+      }
+      if (guide) {
+        if (faultMode !== 'NONE' && FAULT_GUIDES[faultMode]) {
+          guide.textContent = FAULT_GUIDES[faultMode];
+          guide.style.display = 'block';
+        } else {
+          guide.style.display = 'none';
+        }
+      }
+    }
+
     const faultSel = document.getElementById('plcFaultSelect');
-    const faultGuide = document.getElementById('plcFaultGuide');
     if (faultSel) {
       faultSel.addEventListener('change', (e) => {
         faultMode = e.target.value || 'NONE';
-        if (faultGuide) {
-          if (faultMode !== 'NONE' && FAULT_GUIDES[faultMode]) {
-            faultGuide.textContent = FAULT_GUIDES[faultMode];
-            faultGuide.style.display = 'block';
-          } else {
-            faultGuide.style.display = 'none';
-          }
-        }
-        faultSel.style.borderColor = faultMode === 'NONE' ? '#cbd5e1' : '#ef4444';
-        faultSel.style.background = faultMode === 'NONE' ? '#f8fafc' : '#fef2f2';
-        faultSel.style.color = faultMode === 'NONE' ? '#0f172a' : '#991b1b';
+        syncFaultUi();
+        global.dispatchEvent(new CustomEvent('plcFaultModeChanged', { detail: { mode: faultMode } }));
         global.PlcCommAddon.replay();
       });
     }
+    syncFaultUi();
 
     renderIo({ PWR_ON: true });
   }
@@ -801,7 +811,22 @@
     setFaultMode(mode) {
       faultMode = mode || 'NONE';
       const sel = document.getElementById('plcFaultSelect');
-      if (sel) sel.value = faultMode;
+      const guide = document.getElementById('plcFaultGuide');
+      if (sel) {
+        sel.value = faultMode;
+        sel.style.borderColor = faultMode === 'NONE' ? '#cbd5e1' : '#ef4444';
+        sel.style.background = faultMode === 'NONE' ? '#f8fafc' : '#fef2f2';
+        sel.style.color = faultMode === 'NONE' ? '#0f172a' : '#991b1b';
+      }
+      if (guide) {
+        if (faultMode !== 'NONE' && FAULT_GUIDES[faultMode]) {
+          guide.textContent = FAULT_GUIDES[faultMode];
+          guide.style.display = 'block';
+        } else {
+          guide.style.display = 'none';
+        }
+      }
+      global.dispatchEvent(new CustomEvent('plcFaultModeChanged', { detail: { mode: faultMode } }));
       this.replay();
     },
     onStepStart(stepIdx, isNg, shift) {
