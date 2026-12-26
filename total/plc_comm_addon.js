@@ -1,7 +1,8 @@
 /**
- * ATM / 3D Vision System Simulator V1.5 (Dec.25) - PLC / Robot Controller / Vision / Scanner Addon
+ * ATM / 3D Vision System Simulator V2.0 (Dec.25) - PLC / Robot Controller / Vision / Scanner Addon
  *
- * V1.5 개선:
+ * V2.0 개선:
+ *  - AITZ 3DU 후면 4-LED(PWR·TRX·LNK·STA) 실시간 연동 대응 및 Scanner Beam Mod. IP(192.168.81.10) 서브넷 정합
  *  - Fixed(Eye-to-Hand) 및 Hand(Robot-Mounted · Eye-in-Hand) 듀얼 모드 공용 지원 (`init(scene, { mode: 'fix' | 'hand' })`)
  *  - Hand 모드: Vision PC → 바닥 → 로봇 -X 하넥스 → 로봇 팔(J1~J6) 동적 드레스팩 케이블 추종 구현
  *  - 실제 3D 케이블 거리 비례 신호 펄스 속도 보정 (긴 케이블에서도 신호 흐름을 또렷하게 인지)
@@ -58,7 +59,7 @@
     { name: 'Robot',               ip: '10.10.10.61'   },
     { name: 'Vision PC',           ip: '192.168.81.100'},
     { name: 'Scanner (Camera)',    ip: '192.168.81.135'},
-    { name: 'Scanner (Beam Mod.)', ip: '192.168.1.10'  }
+    { name: 'Scanner (Beam Mod.)', ip: '192.168.81.10' }
   ];
 
   const IO_DEFS = [
@@ -599,7 +600,7 @@
       <div id="plcAddonHeader" style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#0f172a;color:#fff;cursor:pointer;">
         <div style="display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;">
           <span id="plcAddonLampDot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>
-          <span>${simMode === 'hand' ? 'PLC 통신 (Hand) · V1.5' : 'PLC 통신 · V1.5'}</span>
+          <span>${simMode === 'hand' ? 'PLC 통신 (Hand) · V2.0' : 'PLC 통신 · V2.0'}</span>
         </div>
         <span id="plcAddonToggleIcon" style="font-size:10px;color:#94a3b8;">▾</span>
       </div>
@@ -890,7 +891,7 @@
   }
 
   global.PlcCommAddon = {
-    VERSION: 'V1.5 (Dec.25)',
+    VERSION: 'V2.0 (Dec.25)',
     FIXED_IPS,
     init(scene, options) {
       sceneRef = scene;

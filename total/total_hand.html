@@ -282,10 +282,10 @@
             </div>
             <div class="space-y-1 pt-0.5">
               <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J1:</span><input id="joint1" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(0,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal1" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
-              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J2:</span><input id="joint2" type="range" min="-60" max="135" value="45" step="1" oninput="setJointAngle(1,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal2" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+45°</span></div>
-              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J3:</span><input id="joint3" type="range" min="-160" max="60" value="-85" step="1" oninput="setJointAngle(2,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal3" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">-85°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J2:</span><input id="joint2" type="range" min="-60" max="135" value="120" step="1" oninput="setJointAngle(1,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal2" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+120°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J3:</span><input id="joint3" type="range" min="-160" max="60" value="-120" step="1" oninput="setJointAngle(2,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal3" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">-120°</span></div>
               <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J4:</span><input id="joint4" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(3,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal4" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
-              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J5:</span><input id="joint5" type="range" min="-125" max="125" value="40" step="1" oninput="setJointAngle(4,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal5" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+40°</span></div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J5:</span><input id="joint5" type="range" min="-125" max="125" value="0" step="1" oninput="setJointAngle(4,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal5" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
               <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J6:</span><input id="joint6" type="range" min="-360" max="360" value="0" step="1" oninput="setJointAngle(5,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal6" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
             </div>
           </div>
@@ -626,7 +626,7 @@
 
     let scene, camera, renderer, controls;
     let baseAxes, masterGroup, sheetGroup, robotGroup, robotArmGroup;
-    let jointPivots = [], robotJointAngles = [0, 45, -85, 0, 40, 0], manualJointMode = false;
+    let jointPivots = [], robotJointAngles = [0, 120, -120, 0, 0, 0], manualJointMode = false;
     const ROBOT_DH = { d1: 1.50, a1: 0.35, L2: 3.75, L3: 3.90, toolX: 0.24, toolY: 0.96 };
 
     // Point A, B, C 관련 인스턴스 (마스터 UF5 및 변위 시트 UF6)
@@ -1960,6 +1960,14 @@
       });
     }
 
+    function computeHomePosFromDH() {
+      const q2 = THREE.MathUtils.degToRad(120);
+      const q3 = THREE.MathUtils.degToRad(-120);
+      const x = ROBOT_DH.a1 + ROBOT_DH.L2 * Math.cos(q2) + (ROBOT_DH.L3 + ROBOT_DH.toolX) * Math.cos(q2 + q3);
+      const y = ROBOT_DH.d1 + ROBOT_DH.L2 * Math.sin(q2) + (ROBOT_DH.L3 + ROBOT_DH.toolX) * Math.sin(q2 + q3) - ROBOT_DH.toolY;
+      return baseOriginPos.clone().add(new THREE.Vector3(x, y, 0));
+    }
+
     function applyJointAngles() {
       if (jointPivots.length < 6) return;
       const rads = robotJointAngles.map(deg => THREE.MathUtils.degToRad(deg));
@@ -1971,18 +1979,27 @@
         scene.updateMatrixWorld(true);
         const j6Obj = jointPivots[5];
         const tipPos = new THREE.Vector3(0, -ROBOT_DH.toolY, 0).applyMatrix4(j6Obj.matrixWorld);
-        const bx = tipPos.x - baseOriginPos.x, by = tipPos.z - baseOriginPos.z, bz = tipPos.y - baseOriginPos.y;
+        const bx = tipPos.x - baseOriginPos.x, by = baseOriginPos.z - tipPos.z, bz = tipPos.y - baseOriginPos.y;
         const coordEl = document.getElementById('toolCoord');
         if (coordEl) coordEl.innerText = `X:${bx.toFixed(2)} Y:${by.toFixed(2)} Z:${bz.toFixed(2)}`;
       }
     }
 
-    function toggleRobotTracking() {
-      manualJointMode = !manualJointMode;
+    function setManualJointMode(enabled, refreshStep = false) {
+      manualJointMode = !!enabled;
       const btn = document.getElementById('trackModeBtn'), dot = document.getElementById('ikStatusDot');
-      if (btn) { btn.textContent = manualJointMode ? '수동 조그' : '추종 ON'; btn.className = manualJointMode ? 'px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[11px] font-bold transition' : 'px-2 py-0.5 bg-teal-600 hover:bg-teal-700 text-white rounded text-[11px] font-bold transition'; }
+      if (btn) {
+        btn.textContent = manualJointMode ? '수동 조그' : '추종 ON';
+        btn.className = manualJointMode
+          ? 'px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[11px] font-bold transition'
+          : 'px-2 py-0.5 bg-teal-600 hover:bg-teal-700 text-white rounded text-[11px] font-bold transition';
+      }
       if (dot) dot.className = manualJointMode ? 'w-2 h-2 rounded-full bg-rose-500' : 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-      if (!manualJointMode) applyStepTransforms(isAnimating ? animProgress : 1);
+      if (refreshStep && !manualJointMode) applyStepTransforms(isAnimating ? animProgress : 1);
+    }
+
+    function toggleRobotTracking() {
+      setManualJointMode(!manualJointMode, true);
     }
 
     function setJointAngle(index, value) {
@@ -2091,7 +2108,7 @@
 
     function randomizeAll() {
       if (isAutoPlaying) stopAutoPlay();
-      manualJointMode = false;
+      setManualJointMode(false);
       demoModeType = null;
       updateButtonActiveStates();
       
@@ -2129,7 +2146,7 @@
       document.getElementById('pt_len').value = 1.4; document.getElementById('pt_ang').value = 30; document.getElementById('ptb_z').value = 0.2;
       document.getElementById('uf6_dx').value = 0.00; document.getElementById('uf6_dy').value = 0.00; document.getElementById('uf6_dz').value = 0.00;
       document.getElementById('uf6_rx').value = 0; document.getElementById('uf6_ry').value = 0; document.getElementById('uf6_rz').value = 0;
-      manualJointMode = false; setUF5Rotation(0); onVectorChange();
+      setManualJointMode(false); setUF5Rotation(0); onVectorChange();
       clearPacketLogs("Parameters Reloaded to Defaults.");
       lastLoggedStep = -1; resetTrajectoryTrail(); resetMoveMotionTrails(); goToStep(0); setCameraView('iso');
     }
@@ -2156,7 +2173,7 @@
     function startCinematicDemo(type) {
       if (isAutoPlaying) stopAutoPlay();
       demoModeType = type;
-      manualJointMode = false;
+      setManualJointMode(false);
       setUF5Rotation(0);
       updateButtonActiveStates();
 
@@ -2434,15 +2451,17 @@
       const arrowProgress = (currentStep === 5) ? t : 1.0;
       updateDisplacementDashedLines(masterPointAWorld, sheetPointAWorld, masterPointBWorld, sheetPointBWorld, masterPointCWorld, sheetPointCWorld, showDispArrows, arrowProgress);
 
-      const homePos = baseOriginPos.clone().add(new THREE.Vector3(2.0, 2.8, -0.7));
+      const homePos = computeHomePosFromDH();
+      const readyAnchor = baseOriginPos.clone().add(new THREE.Vector3(2.0, 2.8, -0.7));
       const oldSheetOverPos = masterOrigin.clone().add(new THREE.Vector3(0.8, 1.4, -0.6).applyAxisAngle(new THREE.Vector3(0, 1, 0), masterRadY));
-      const readyPos = new THREE.Vector3().lerpVectors(homePos, oldSheetOverPos, 0.5); readyPos.y += 0.25;
+      const readyPos = new THREE.Vector3().lerpVectors(readyAnchor, oldSheetOverPos, 0.5); readyPos.y += 0.25;
       
       const aboveA_1m = masterPointAWorld.clone().add(new THREE.Vector3(0, 0.9, 0));
       const aboveB_1m = masterPointBWorld.clone().add(new THREE.Vector3(0, 0.9, 0));
       const aboveC_1m = masterPointCWorld.clone().add(new THREE.Vector3(0, 0.8, 0));
 
       let targetPos = new THREE.Vector3(), targetQuat = new THREE.Quaternion();
+      const qHome = new THREE.Quaternion();
       const qMasterRadY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), masterRadY);
 
       const cycleBanner = document.getElementById('cycleCompleteBanner'), bannerBox = document.getElementById('cycleBannerBox'), bannerIcon = document.getElementById('cycleBannerIcon'), bannerSub = document.getElementById('cycleBannerSub'), bannerTitle = document.getElementById('cycleBannerTitle');
@@ -2484,12 +2503,12 @@
       }
 
       if (currentStep <= 1) {
-        targetPos.copy(homePos); targetQuat.copy(qMasterRadY);
+        targetPos.copy(homePos); targetQuat.copy(qHome);
         if (lockOnBeam) lockOnBeam.material.opacity = 0.0;
         document.getElementById('targetCoord').innerText = (currentStep === 0) ? "시스템 홈 대기 (Home)" : "UF5 마스터 기준 생성";
         document.getElementById('pointA_UF').innerText = "미지정"; document.getElementById('pointB_UF').innerText = "미지정"; document.getElementById('pointC_UF').innerText = "미지정";
       } else if (currentStep === 2) {
-        interpolateMove(homePos, readyPos, t, { mode: 'P_SWING', swingHeight: 1.0, swingOut: 0.8 }, targetPos); targetQuat.copy(qMasterRadY);
+        interpolateMove(homePos, readyPos, t, { mode: 'P_SWING', swingHeight: 0.8, swingOut: 0.6 }, targetPos); targetQuat.copy(qHome).slerp(qMasterRadY, t);
         if (lockOnBeam) lockOnBeam.material.opacity = 0.0;
         document.getElementById('targetCoord').innerText = "중간 준비 위치 진입 중 (MOVE P)...";
         document.getElementById('pointA_UF').innerText = "미지정"; document.getElementById('pointB_UF').innerText = "미지정"; document.getElementById('pointC_UF').innerText = "미지정";
@@ -2620,8 +2639,8 @@
         document.getElementById('pointC_UF').innerText = "C'(U6) 일치";
       } else if (currentStep === 9) {
         const startPos = !isAnimating ? homePos : readyPos;
-        interpolateMove(startPos, homePos, t, { mode: 'P_SWING', swingHeight: 1.0, swingOut: 0.8 }, targetPos);
-        targetQuat.copy(qMasterRadY);
+        interpolateMove(startPos, homePos, t, { mode: 'P_SWING', swingHeight: 0.8, swingOut: 0.6 }, targetPos);
+        if (!isAnimating) targetQuat.copy(qHome); else targetQuat.copy(qMasterRadY).slerp(qHome, t);
         lockOnBeam.material.opacity = 0;
         document.getElementById('targetCoord').innerText = isToleranceError ? "🛑 The work Fails! (안전 홈 복귀 완료)" : "🏁 Cycle Completed !! (입체 실링 비드 완제품 유지)";
         document.getElementById('pointA_UF').innerText = isToleranceError ? "NG 종료" : "정상 완료";
@@ -2631,8 +2650,10 @@
 
       robotGroup.position.copy(targetPos); robotGroup.quaternion.copy(targetQuat);
       updateRobotFullModel(targetPos, targetQuat);
-      const bx = targetPos.x - baseOriginPos.x, by = baseOriginPos.z - targetPos.z, bz = targetPos.y - baseOriginPos.y;
-      document.getElementById('toolCoord').innerText = `X:${bx.toFixed(2)} Y:${by.toFixed(2)} Z:${bz.toFixed(2)}`;
+      if (!manualJointMode) {
+        const bx = targetPos.x - baseOriginPos.x, by = baseOriginPos.z - targetPos.z, bz = targetPos.y - baseOriginPos.y;
+        document.getElementById('toolCoord').innerText = `X:${bx.toFixed(2)} Y:${by.toFixed(2)} Z:${bz.toFixed(2)}`;
+      }
       updateJobViewerHighlight();
       updateICPMiniView(t);
       updateDiffDashboard();
@@ -2780,7 +2801,7 @@
       if (!options.fromAutoPlay && isAutoPlaying) stopAutoPlay();
       if (typeof activeStepAnimationId !== 'undefined' && activeStepAnimationId !== null) { cancelAnimationFrame(activeStepAnimationId); activeStepAnimationId = null; }
       isAnimating = false; animProgress = 1;
-      manualJointMode = false;
+      setManualJointMode(false);
       const tol = checkToleranceStatus();
 
       if (tol.isOver && (idx === 7 || idx === 8)) {
