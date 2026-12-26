@@ -91,6 +91,46 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0) scale(1);
     }
+
+    /* 태블릿·소형 화면 반응형 드로어 지원 */
+    .mobile-drawer-btns { display: none; }
+    @media (max-width: 1180px) {
+      .mobile-drawer-btns { display: flex; align-items: center; gap: 6px; }
+      #camPresetBar {
+        left: 10px !important;
+        right: 10px !important;
+        max-width: calc(100% - 20px);
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      #leftControlPanel {
+        top: 56px !important;
+        max-height: calc(100% - 66px) !important;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        z-index: 35 !important;
+      }
+      #rightControlPanel {
+        top: 56px !important;
+        max-height: calc(100% - 66px) !important;
+        max-width: calc(100vw - 24px);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        z-index: 35 !important;
+      }
+      #leftControlPanel.drawer-hidden {
+        transform: translateX(-115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #rightControlPanel.drawer-hidden {
+        transform: translateX(115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #bottomOverlayBar {
+        left: 10px !important;
+        right: 10px !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen w-screen flex flex-col justify-between p-2 overflow-hidden">
@@ -106,7 +146,13 @@
       </h1>
     </div>
     
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5">
+      <!-- 태블릿·소형 화면 전용 패널 토글 버튼 (1180px 이하에서만 표시) -->
+      <div class="mobile-drawer-btns">
+        <button id="btnDrawerLeft" type="button" onclick="toggleResponsiveDrawer('left')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 border border-slate-300 text-xs font-extrabold transition">☰ 공정·제어</button>
+        <button id="btnDrawerRight" type="button" onclick="toggleResponsiveDrawer('right')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 border border-slate-300 text-xs font-extrabold transition">⚙ 파라미터</button>
+      </div>
+
       <!-- 상태 모니터 뱃지: PT C 신설 -->
       <div class="hidden lg:flex items-center gap-3 text-xs font-mono bg-slate-50 px-3.5 py-1 rounded-lg border border-slate-200">
         <div><span class="text-slate-500 font-bold">TCP:</span> <span id="toolCoord" class="font-extrabold text-slate-900">대기 중</span></div>
@@ -139,7 +185,7 @@
       </div>
 
       <!-- 상단 카메라 뷰 프리셋 & FOV 슬라이더 -->
-      <div class="absolute top-2.5 left-[222px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm">
+      <div id="camPresetBar" class="absolute top-2.5 left-[222px] flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-300 text-xs z-10 shadow-sm">
         <button id="camBtn_iso" onclick="setCameraView('iso')" class="cam-preset-btn active-cam px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">입체(ISO)</button>
         <button id="camBtn_top" onclick="setCameraView('top')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">평면도(Top)</button>
         <button id="camBtn_front" onclick="setCameraView('front')" class="cam-preset-btn px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 rounded-lg transition font-bold border border-slate-200">정면(Front)</button>
@@ -171,7 +217,7 @@
       </div>
 
       <!-- 좌측 영역: 10단계 시나리오 제어 + 6축 관절 조정 -->
-      <div class="absolute top-2.5 left-2.5 w-[208px] z-20 flex flex-col gap-2 max-h-[96%] overflow-y-auto pr-0.5">
+      <div id="leftControlPanel" class="absolute top-2.5 left-2.5 w-[208px] z-20 flex flex-col gap-2 max-h-[96%] overflow-y-auto pr-0.5">
         <div class="bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-slate-300 text-xs flex flex-col gap-1.5">
           <div class="flex items-center justify-between border-b border-slate-200 pb-1">
             <div class="flex items-center gap-1.5 font-black text-slate-900 text-xs whitespace-nowrap"><span class="text-blue-600">📋</span><span>공정 단계 제어</span></div>
@@ -230,17 +276,17 @@
           </div>
           <div class="space-y-1 pt-0.5">
             <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J1:</span><input id="joint1" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(0,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal1" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J2:</span><input id="joint2" type="range" min="-60" max="135" value="45" step="1" oninput="setJointAngle(1,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal2" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+45°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J3:</span><input id="joint3" type="range" min="-160" max="60" value="-85" step="1" oninput="setJointAngle(2,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal3" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">-85°</span></div>
+            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J2:</span><input id="joint2" type="range" min="-60" max="135" value="120" step="1" oninput="setJointAngle(1,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal2" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+120°</span></div>
+            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J3:</span><input id="joint3" type="range" min="-160" max="60" value="-120" step="1" oninput="setJointAngle(2,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal3" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">-120°</span></div>
             <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-red-600 font-extrabold text-[11px]">J4:</span><input id="joint4" type="range" min="-180" max="180" value="0" step="1" oninput="setJointAngle(3,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal4" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
-            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J5:</span><input id="joint5" type="range" min="-125" max="125" value="40" step="1" oninput="setJointAngle(4,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal5" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">+40°</span></div>
+            <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-green-600 font-extrabold text-[11px]">J5:</span><input id="joint5" type="range" min="-125" max="125" value="0" step="1" oninput="setJointAngle(4,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal5" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
             <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200"><span class="w-5 font-mono text-blue-600 font-extrabold text-[11px]">J6:</span><input id="joint6" type="range" min="-360" max="360" value="0" step="1" oninput="setJointAngle(5,this.value)" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer"><span id="jointVal6" class="w-8 font-mono text-right text-slate-900 font-bold text-[11px]">0°</span></div>
           </div>
         </div>
       </div>
 
       <!-- 우측 영역: 파라미터 패널 + TP JOB + 진단 LED ICP 미니뷰 -->
-      <div class="absolute top-2.5 right-2.5 w-[316px] z-20 flex flex-col gap-2 max-h-[96%] overflow-y-auto pl-0.5">
+      <div id="rightControlPanel" class="absolute top-2.5 right-2.5 w-[316px] z-20 flex flex-col gap-2 max-h-[96%] overflow-y-auto pl-0.5">
         
         <!-- 1. UF5 ORG 및 3점 설정 패널 -->
         <div id="paramPanel" class="bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-slate-300 text-xs shrink-0">
@@ -457,7 +503,7 @@
       </div>
 
       <!-- 하단 플로팅 바: TCP/IP 로그 터미널 + 6-DOF 대시보드 -->
-      <div class="absolute bottom-[14px] left-[222px] right-[326px] z-20 flex items-stretch gap-2 pointer-events-none">
+      <div id="bottomOverlayBar" class="absolute bottom-[14px] left-[222px] right-[326px] z-20 flex items-stretch gap-2 pointer-events-none">
         <div id="packetTerminal" class="pointer-events-auto flex-1 min-w-0 h-[136px] bg-white/95 backdrop-blur-md rounded-xl border border-slate-300 shadow-xl flex flex-col overflow-hidden text-xs">
           <div class="bg-slate-800 px-3 py-1.5 border-b border-slate-700 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
@@ -465,6 +511,13 @@
               <span class="font-mono font-extrabold text-[11px] text-white tracking-tight">TCP/IP PACKET LOG <span class="text-slate-300 font-normal">(Hi6 ⇄ AITZ 3DU)</span></span>
             </div>
             <div class="flex items-center gap-2">
+              <div id="scannerLedHud" onclick="triggerScannerBootSeq()" title="AITZ 3DU 후면 4-LED 실시간 연동 (클릭 시 부팅 4단계 시연)" class="hidden sm:flex items-center gap-1.5 bg-slate-950/90 border border-slate-600/80 rounded px-2 py-0.5 cursor-pointer hover:border-sky-400 transition">
+                <span class="text-[8.5px] font-mono text-slate-400 font-bold mr-0.5">3DU</span>
+                <span class="flex items-center gap-0.5"><span id="hudLedPwr" class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e]"></span><span class="text-[8px] font-mono text-slate-300">PWR</span></span>
+                <span class="flex items-center gap-0.5"><span id="hudLedTrx" class="w-2 h-2 rounded-full bg-slate-700"></span><span class="text-[8px] font-mono text-slate-300">TRX</span></span>
+                <span class="flex items-center gap-0.5"><span id="hudLedLnk" class="w-2 h-2 rounded-full bg-slate-700"></span><span class="text-[8px] font-mono text-slate-300">LNK</span></span>
+                <span class="flex items-center gap-0.5"><span id="hudLedSta" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span><span class="text-[8px] font-mono text-slate-300">STA</span></span>
+              </div>
               <span id="tolStatusBadge" class="px-2 py-0.5 bg-emerald-950/90 text-emerald-300 border border-emerald-500/60 rounded text-[10px] font-mono font-bold">TOL: OK</span>
               <button onclick="clearPacketLogs()" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded text-[10px] font-mono font-bold border border-slate-600 shadow-2xs transition">CLEAR</button>
             </div>
@@ -566,7 +619,7 @@
 
     let scene, camera, renderer, controls;
     let baseAxes, masterGroup, sheetGroup, robotGroup, robotArmGroup;
-    let jointPivots = [], robotJointAngles = [0, 45, -85, 0, 40, 0], manualJointMode = false;
+    let jointPivots = [], robotJointAngles = [0, 120, -120, 0, 0, 0], manualJointMode = false;
     const ROBOT_DH = { d1: 1.50, a1: 0.35, L2: 3.75, L3: 3.90, toolX: 0.24, toolY: 0.56 };
 
     // Point A, B, C 관련 인스턴스 (마스터 UF5 및 변위 시트 UF6)
@@ -1523,6 +1576,36 @@
       const atmLogoFront = createATMFrontLogoMesh(); atmLogoFront.position.set(0.45, 0.14, bodyDepth / 2 + 0.022); scannerCore.add(atmLogoFront);
       const atmLogoTop = createATMFrontLogoMesh(); atmLogoTop.rotation.x = -Math.PI / 2; atmLogoTop.position.set(0.45, hTop + 0.06, 0); scannerCore.add(atmLogoTop);
 
+      // 후면 디테일: 커넥터 2개(좌:통신, 우:전원) + 상태 LED 4개(후면 기준 좌→우: PWR, TRX, LNK, STA)
+      const connMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
+      [-0.08, 0.10].forEach(cx => {
+        const conn = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 16), connMat);
+        conn.rotation.x = Math.PI / 2;
+        conn.position.set(cx, -0.02, -bodyDepth / 2 - 0.032);
+        scannerCore.add(conn);
+      });
+      const rearLedBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.12, 0.025),
+        new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.45, metalness: 0.3 })
+      );
+      rearLedBezel.position.set(-0.42, -0.02, -bodyDepth / 2 - 0.022);
+      scannerCore.add(rearLedBezel);
+
+      window.scannerRearLeds = {};
+      ['pwr', 'trx', 'lnk', 'sta'].forEach((key, idx) => {
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          emissive: 0x000000,
+          emissiveIntensity: 0.0,
+          roughness: 0.2,
+          metalness: 0.1
+        });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 14), mat);
+        bulb.position.set(-0.27 - idx * 0.10, -0.02, -bodyDepth / 2 - 0.036);
+        scannerCore.add(bulb);
+        window.scannerRearLeds[key] = mat;
+      });
+
       const buildAngledFilterUnit = (posX, tiltAngleRad, isCamera) => {
         const u = new THREE.Group(); u.position.set(posX, hBot - 0.018, 0); u.rotation.z = tiltAngleRad;
         u.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.036, 0.34), new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.6, roughness: 0.35 })));
@@ -1851,6 +1934,14 @@
       });
     }
 
+    function computeHomePosFromDH() {
+      const q2 = THREE.MathUtils.degToRad(120);
+      const q3 = THREE.MathUtils.degToRad(-120);
+      const x = ROBOT_DH.a1 + ROBOT_DH.L2 * Math.cos(q2) + (ROBOT_DH.L3 + ROBOT_DH.toolX) * Math.cos(q2 + q3);
+      const y = ROBOT_DH.d1 + ROBOT_DH.L2 * Math.sin(q2) + (ROBOT_DH.L3 + ROBOT_DH.toolX) * Math.sin(q2 + q3) - ROBOT_DH.toolY;
+      return baseOriginPos.clone().add(new THREE.Vector3(x, y, 0));
+    }
+
     function applyJointAngles() {
       if (jointPivots.length < 6) return;
       const rads = robotJointAngles.map(deg => THREE.MathUtils.degToRad(deg));
@@ -1862,18 +1953,27 @@
         scene.updateMatrixWorld(true);
         const j6Obj = jointPivots[5];
         const tipPos = new THREE.Vector3(0, -ROBOT_DH.toolY, 0).applyMatrix4(j6Obj.matrixWorld);
-        const bx = tipPos.x - baseOriginPos.x, by = tipPos.z - baseOriginPos.z, bz = tipPos.y - baseOriginPos.y;
+        const bx = tipPos.x - baseOriginPos.x, by = baseOriginPos.z - tipPos.z, bz = tipPos.y - baseOriginPos.y;
         const coordEl = document.getElementById('toolCoord');
         if (coordEl) coordEl.innerText = `X:${bx.toFixed(2)} Y:${by.toFixed(2)} Z:${bz.toFixed(2)}`;
       }
     }
 
-    function toggleRobotTracking() {
-      manualJointMode = !manualJointMode;
+    function setManualJointMode(enabled, refreshStep = false) {
+      manualJointMode = !!enabled;
       const btn = document.getElementById('trackModeBtn'), dot = document.getElementById('ikStatusDot');
-      if (btn) { btn.textContent = manualJointMode ? '수동 조그' : '추종 ON'; btn.className = manualJointMode ? 'px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[11px] font-bold transition' : 'px-2 py-0.5 bg-teal-600 hover:bg-teal-700 text-white rounded text-[11px] font-bold transition'; }
+      if (btn) {
+        btn.textContent = manualJointMode ? '수동 조그' : '추종 ON';
+        btn.className = manualJointMode
+          ? 'px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[11px] font-bold transition'
+          : 'px-2 py-0.5 bg-teal-600 hover:bg-teal-700 text-white rounded text-[11px] font-bold transition';
+      }
       if (dot) dot.className = manualJointMode ? 'w-2 h-2 rounded-full bg-rose-500' : 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-      if (!manualJointMode) applyStepTransforms(isAnimating ? animProgress : 1);
+      if (refreshStep && !manualJointMode) applyStepTransforms(isAnimating ? animProgress : 1);
+    }
+
+    function toggleRobotTracking() {
+      setManualJointMode(!manualJointMode, true);
     }
 
     function setJointAngle(index, value) {
@@ -1987,7 +2087,7 @@
 
     function randomizeAll() {
       if (isAutoPlaying) stopAutoPlay();
-      manualJointMode = false;
+      setManualJointMode(false);
       demoModeType = null;
       updateButtonActiveStates();
       
@@ -2025,7 +2125,7 @@
       document.getElementById('pt_len').value = 1.4; document.getElementById('pt_ang').value = 30; document.getElementById('ptb_z').value = 0.2;
       document.getElementById('uf6_dx').value = 0.00; document.getElementById('uf6_dy').value = 0.00; document.getElementById('uf6_dz').value = 0.00;
       document.getElementById('uf6_rx').value = 0; document.getElementById('uf6_ry').value = 0; document.getElementById('uf6_rz').value = 0;
-      manualJointMode = false; setUF5Rotation(0); onVectorChange();
+      setManualJointMode(false); setUF5Rotation(0); onVectorChange();
       clearPacketLogs("Parameters Reloaded to Defaults.");
       lastLoggedStep = -1; resetTrajectoryTrail(); resetMoveMotionTrails(); goToStep(0); setCameraView('iso');
     }
@@ -2052,7 +2152,7 @@
     function startCinematicDemo(type) {
       if (isAutoPlaying) stopAutoPlay();
       demoModeType = type;
-      manualJointMode = false;
+      setManualJointMode(false);
       setUF5Rotation(0);
       updateButtonActiveStates();
 
@@ -2322,15 +2422,17 @@
       const arrowProgress = (currentStep === 5) ? t : 1.0;
       updateDisplacementDashedLines(masterPointAWorld, sheetPointAWorld, masterPointBWorld, sheetPointBWorld, masterPointCWorld, sheetPointCWorld, showDispArrows, arrowProgress);
 
-      const homePos = baseOriginPos.clone().add(new THREE.Vector3(2.0, 2.8, -0.7));
+      const homePos = computeHomePosFromDH();
+      const readyAnchor = baseOriginPos.clone().add(new THREE.Vector3(2.0, 2.8, -0.7));
       const oldSheetOverPos = masterOrigin.clone().add(new THREE.Vector3(0.8, 1.4, -0.6).applyAxisAngle(new THREE.Vector3(0, 1, 0), masterRadY));
-      const readyPos = new THREE.Vector3().lerpVectors(homePos, oldSheetOverPos, 0.5); readyPos.y += 0.25;
+      const readyPos = new THREE.Vector3().lerpVectors(readyAnchor, oldSheetOverPos, 0.5); readyPos.y += 0.25;
       
       const aboveA_1m = masterPointAWorld.clone().add(new THREE.Vector3(0, 0.9, 0));
       const aboveB_1m = masterPointBWorld.clone().add(new THREE.Vector3(0, 0.9, 0));
       const aboveC_1m = masterPointCWorld.clone().add(new THREE.Vector3(0, 0.8, 0));
 
       let targetPos = new THREE.Vector3(), targetQuat = new THREE.Quaternion();
+      const qHome = new THREE.Quaternion();
       const qMasterRadY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), masterRadY);
 
       const cycleBanner = document.getElementById('cycleCompleteBanner'), bannerBox = document.getElementById('cycleBannerBox'), bannerIcon = document.getElementById('cycleBannerIcon'), bannerSub = document.getElementById('cycleBannerSub'), bannerTitle = document.getElementById('cycleBannerTitle');
@@ -2372,12 +2474,12 @@
       }
 
       if (currentStep <= 1) {
-        targetPos.copy(homePos); targetQuat.copy(qMasterRadY);
+        targetPos.copy(homePos); targetQuat.copy(qHome);
         if (lockOnBeam) lockOnBeam.material.opacity = 0.0;
         document.getElementById('targetCoord').innerText = (currentStep === 0) ? "시스템 홈 대기 (Home)" : "UF5 마스터 기준 생성";
         document.getElementById('pointA_UF').innerText = "미지정"; document.getElementById('pointB_UF').innerText = "미지정"; document.getElementById('pointC_UF').innerText = "미지정";
       } else if (currentStep === 2) {
-        interpolateMove(homePos, readyPos, t, { mode: 'P_SWING', swingHeight: 1.0, swingOut: 0.8 }, targetPos); targetQuat.copy(qMasterRadY);
+        interpolateMove(homePos, readyPos, t, { mode: 'P_SWING', swingHeight: 0.8, swingOut: 0.6 }, targetPos); targetQuat.copy(qHome).slerp(qMasterRadY, t);
         if (lockOnBeam) lockOnBeam.material.opacity = 0.0;
         document.getElementById('targetCoord').innerText = "중간 준비 위치 진입 중 (MOVE P)...";
         document.getElementById('pointA_UF').innerText = "미지정"; document.getElementById('pointB_UF').innerText = "미지정"; document.getElementById('pointC_UF').innerText = "미지정";
@@ -2477,8 +2579,8 @@
         document.getElementById('pointC_UF').innerText = "C'(U6) 일치";
       } else if (currentStep === 9) {
         const startPos = !isAnimating ? homePos : readyPos;
-        interpolateMove(startPos, homePos, t, { mode: 'P_SWING', swingHeight: 1.0, swingOut: 0.8 }, targetPos);
-        targetQuat.copy(qMasterRadY);
+        interpolateMove(startPos, homePos, t, { mode: 'P_SWING', swingHeight: 0.8, swingOut: 0.6 }, targetPos);
+        if (!isAnimating) targetQuat.copy(qHome); else targetQuat.copy(qMasterRadY).slerp(qHome, t);
         lockOnBeam.material.opacity = 0;
         document.getElementById('targetCoord').innerText = isToleranceError ? "🛑 The work Fails! (안전 홈 복귀 완료)" : "🏁 Cycle Completed !! (입체 실링 비드 완제품 유지)";
         document.getElementById('pointA_UF').innerText = isToleranceError ? "NG 종료" : "정상 완료";
@@ -2488,8 +2590,10 @@
 
       robotGroup.position.copy(targetPos); robotGroup.quaternion.copy(targetQuat);
       updateRobotFullModel(targetPos, targetQuat);
-      const bx = targetPos.x - baseOriginPos.x, by = baseOriginPos.z - targetPos.z, bz = targetPos.y - baseOriginPos.y;
-      document.getElementById('toolCoord').innerText = `X:${bx.toFixed(2)} Y:${by.toFixed(2)} Z:${bz.toFixed(2)}`;
+      if (!manualJointMode) {
+        const bx = targetPos.x - baseOriginPos.x, by = baseOriginPos.z - targetPos.z, bz = targetPos.y - baseOriginPos.y;
+        document.getElementById('toolCoord').innerText = `X:${bx.toFixed(2)} Y:${by.toFixed(2)} Z:${bz.toFixed(2)}`;
+      }
       updateJobViewerHighlight();
       updateICPMiniView(t);
       updateDiffDashboard();
@@ -2631,7 +2735,7 @@
       if (!options.fromAutoPlay && isAutoPlaying) stopAutoPlay();
       if (typeof activeStepAnimationId !== 'undefined' && activeStepAnimationId !== null) { cancelAnimationFrame(activeStepAnimationId); activeStepAnimationId = null; }
       isAnimating = false; animProgress = 1;
-      manualJointMode = false;
+      setManualJointMode(false);
       const tol = checkToleranceStatus();
 
       if (tol.isOver && (idx === 7 || idx === 8)) {
@@ -2777,8 +2881,56 @@
       }
     }
 
+    // AITZ 3DU 후면 4-LED 실시간 상태 연동 (3D 메쉬 + 하단 HUD)
+    let scannerBootStartMs = 0;
+
+    function triggerScannerBootSeq() {
+      scannerBootStartMs = performance.now();
+      appendPacketLog('SYS', '[3DU LED] 전원 인가 부팅 4단계 시연: TRX(노랑)→TRX(초록)→PWR·LNK/STA→정상대기');
+    }
+
+    function applyScannerLedState(pwr, trx, lnk, sta) {
+      const set3D = (key, mode) => {
+        const mat = window.scannerRearLeds && window.scannerRearLeds[key];
+        if (!mat) return;
+        if (mode === 'g') {
+          mat.color.setHex(0x22c55e); mat.emissive.setHex(0x22c55e); mat.emissiveIntensity = 2.0;
+        } else if (mode === 'y') {
+          mat.color.setHex(0xf59e0b); mat.emissive.setHex(0xf59e0b); mat.emissiveIntensity = 2.0;
+        } else {
+          mat.color.setHex(0x1e293b); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0.0;
+        }
+      };
+      const setHud = (id, mode) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (mode === 'g') el.className = 'w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e]';
+        else if (mode === 'y') el.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]';
+        else el.className = 'w-2 h-2 rounded-full bg-slate-700';
+      };
+      set3D('pwr', pwr); set3D('trx', trx); set3D('lnk', lnk); set3D('sta', sta);
+      setHud('hudLedPwr', pwr); setHud('hudLedTrx', trx); setHud('hudLedLnk', lnk); setHud('hudLedSta', sta);
+    }
+
+    function updateScannerRearLeds() {
+      const now = performance.now();
+      if (scannerBootStartMs > 0) {
+        const elapsed = now - scannerBootStartMs;
+        if (elapsed < 900) { applyScannerLedState('', 'y', '', ''); return; }
+        if (elapsed < 1800) { applyScannerLedState('', 'g', '', ''); return; }
+        if (elapsed < 2800) { applyScannerLedState('g', '', 'g', 'y'); return; }
+        scannerBootStartMs = 0;
+      }
+
+      const lnkOn = (now % 5000) < 900 ? 'g' : '';
+      const isScanningNow = (scanVisualGroup && scanVisualGroup.visible) || isEasterEggScanRunning;
+      const trxOn = isScanningNow ? ((Math.floor(now / 140) % 2 === 0) ? 'g' : '') : '';
+      applyScannerLedState('g', trxOn, lnkOn, 'y');
+    }
+
     function animate() {
       requestAnimationFrame(animate);
+      updateScannerRearLeds();
       if (camTransition.active && camera && controls) {
         const rawT = Math.min(1.0, (performance.now() - camTransition.startTime) / camTransition.duration);
         const easeT = 1.0 - Math.pow(1.0 - rawT, 3);
@@ -2892,6 +3044,71 @@
     }
 
     window.onload = function() { init3D(); onVectorChange(); setupEasterEggListeners(); };
+  </script>
+  <script>
+    (function initResponsiveDrawers() {
+      const leftEl = document.getElementById('leftControlPanel');
+      const rightEl = document.getElementById('rightControlPanel');
+      const btnLeft = document.getElementById('btnDrawerLeft');
+      const btnRight = document.getElementById('btnDrawerRight');
+
+      function syncDrawerButtons() {
+        if (!leftEl || !rightEl) return;
+        const leftOpen = !leftEl.classList.contains('drawer-hidden');
+        const rightOpen = !rightEl.classList.contains('drawer-hidden');
+        if (btnLeft) {
+          btnLeft.style.background = leftOpen ? '#2563eb' : '';
+          btnLeft.style.color = leftOpen ? '#ffffff' : '';
+        }
+        if (btnRight) {
+          btnRight.style.background = rightOpen ? '#2563eb' : '';
+          btnRight.style.color = rightOpen ? '#ffffff' : '';
+        }
+      }
+
+      window.toggleResponsiveDrawer = function (side) {
+        if (!leftEl || !rightEl) return;
+        if (side === 'left') {
+          const willOpen = leftEl.classList.contains('drawer-hidden');
+          leftEl.classList.toggle('drawer-hidden', !willOpen);
+          if (willOpen && window.innerWidth <= 900) rightEl.classList.add('drawer-hidden');
+        } else if (side === 'right') {
+          const willOpen = rightEl.classList.contains('drawer-hidden');
+          rightEl.classList.toggle('drawer-hidden', !willOpen);
+          if (willOpen && window.innerWidth <= 900) leftEl.classList.add('drawer-hidden');
+        }
+        syncDrawerButtons();
+      };
+
+      function applyInitialResponsiveState() {
+        if (!leftEl || !rightEl) return;
+        if (window.innerWidth <= 1180) {
+          leftEl.classList.add('drawer-hidden');
+          rightEl.classList.add('drawer-hidden');
+        } else {
+          leftEl.classList.remove('drawer-hidden');
+          rightEl.classList.remove('drawer-hidden');
+        }
+        syncDrawerButtons();
+      }
+
+      let lastCompact = window.innerWidth <= 1180;
+      applyInitialResponsiveState();
+      window.addEventListener('resize', () => {
+        const isCompact = window.innerWidth <= 1180;
+        if (isCompact !== lastCompact) {
+          lastCompact = isCompact;
+          if (isCompact) {
+            leftEl.classList.add('drawer-hidden');
+            rightEl.classList.add('drawer-hidden');
+          } else {
+            leftEl.classList.remove('drawer-hidden');
+            rightEl.classList.remove('drawer-hidden');
+          }
+          syncDrawerButtons();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
