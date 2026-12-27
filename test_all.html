@@ -915,54 +915,70 @@
             <text x="142" y="56" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="800">[  ?  ] : 0.28</text>
             <text x="142" y="74" text-anchor="middle" fill="#cbd5e1" font-size="9">오차 평균 (0에 가까울수록 / 낮을수록 우수)</text>
             <rect x="280" y="36" width="236" height="48" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6"/>
-            <text x="398" y="56" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="800">Overlap (OVL) : 96.4 %</text>
+            <text x="398" y="56" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="800">Overlay (OVL) : 96.4 %</text>
             <text x="398" y="74" text-anchor="middle" fill="#cbd5e1" font-size="9">형상 매칭률 (100%에 가까울수록 / 높을수록 우수)</text>
           </svg>`,
 
         calcFov: `
-          <svg viewBox="0 0 540 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FOV 계산 광학 비례 도식">
-            <rect x="6" y="6" width="528" height="116" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-            <!-- 센서 -->
-            <line x1="64" y1="36" x2="64" y2="92" stroke="#2563eb" stroke-width="4"/>
+          <svg viewBox="0 0 540 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FOV 계산 광학 비례 도식">
+            <rect x="6" y="6" width="528" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- 광축 (중심선) -->
+            <line x1="68" y1="64" x2="428" y2="64" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+            <!-- 광선 (정확히 렌즈 중심 x=188, y=64에서 교차) -->
+            <line x1="68" y1="44" x2="428" y2="104" stroke="#475569" stroke-width="1.5"/>
+            <line x1="68" y1="84" x2="428" y2="24" stroke="#475569" stroke-width="1.5"/>
+            <!-- 센서 (x=68, y=44..84) -->
+            <line x1="68" y1="44" x2="68" y2="84" stroke="#2563eb" stroke-width="4"/>
             <text x="38" y="60" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="800">센서 W</text>
             <text x="38" y="74" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="800">7.2 mm</text>
-            <!-- 렌즈 -->
-            <ellipse cx="152" cy="64" rx="6" ry="26" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
-            <text x="152" y="106" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="800">렌즈</text>
-            <!-- 광선 -->
-            <line x1="64" y1="36" x2="430" y2="108" stroke="#64748b" stroke-width="1.4"/>
-            <line x1="64" y1="92" x2="430" y2="20" stroke="#64748b" stroke-width="1.4"/>
-            <!-- f 치수 -->
-            <line x1="64" y1="22" x2="152" y2="22" stroke="#0f172a" stroke-width="1.3"/>
-            <text x="108" y="18" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">f = 15 mm</text>
-            <!-- WD 치수 -->
-            <line x1="152" y1="22" x2="430" y2="22" stroke="#0d9488" stroke-width="1.6"/>
-            <text x="291" y="18" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="800">WD = 1400 mm</text>
-            <!-- FOV 타겟 -->
-            <line x1="430" y1="20" x2="430" y2="108" stroke="#dc2626" stroke-width="4"/>
-            <text x="482" y="58" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="800">FOV Width</text>
-            <text x="482" y="75" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="900">= ? mm</text>
-            <text x="291" y="114" text-anchor="middle" fill="#475569" font-size="8.8" font-weight="700">비례식 :  FOV : WD = 센서 크기 : 초점거리(f)</text>
+            <!-- 렌즈 (광선 교차점 x=188, y=64 중심 배치) -->
+            <ellipse cx="188" cy="64" rx="6" ry="26" fill="rgba(186,230,253,0.75)" stroke="#0284c7" stroke-width="1.8"/>
+            <circle cx="188" cy="64" r="2.4" fill="#0369a1"/>
+            <text x="188" y="103" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="800">렌즈 중심</text>
+            <!-- 치수선 f (68..188) & WD (188..428) -->
+            <line x1="68" y1="18" x2="68" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="188" y1="18" x2="188" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="428" y1="18" x2="428" y2="26" stroke="#0d9488" stroke-width="1.2"/>
+            <line x1="68" y1="22" x2="188" y2="22" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="128" y="17" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">f = 15 mm</text>
+            <line x1="188" y1="22" x2="428" y2="22" stroke="#0d9488" stroke-width="1.7"/>
+            <text x="308" y="17" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="800">WD = 1400 mm</text>
+            <!-- FOV 타겟 (x=428, y=24..104) -->
+            <line x1="428" y1="24" x2="428" y2="104" stroke="#dc2626" stroke-width="4"/>
+            <text x="480" y="58" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="800">FOV Width</text>
+            <text x="480" y="75" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="900">= ? mm</text>
+            <text x="290" y="119" text-anchor="middle" fill="#475569" font-size="8.8" font-weight="700">비례식 :  FOV : WD = 센서 크기 : 초점거리(f)</text>
           </svg>`,
 
         calcWd: `
-          <svg viewBox="0 0 540 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WD 역산 광학 비례 도식">
-            <rect x="6" y="6" width="528" height="116" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-            <line x1="64" y1="38" x2="64" y2="90" stroke="#2563eb" stroke-width="4"/>
+          <svg viewBox="0 0 540 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WD 역산 광학 비례 도식">
+            <rect x="6" y="6" width="528" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- 광축 (중심선) -->
+            <line x1="68" y1="64" x2="428" y2="64" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+            <!-- 광선 (정확히 렌즈 중심 x=188, y=64에서 교차) -->
+            <line x1="68" y1="44" x2="428" y2="104" stroke="#475569" stroke-width="1.5"/>
+            <line x1="68" y1="84" x2="428" y2="24" stroke="#475569" stroke-width="1.5"/>
+            <!-- 센서 (x=68, y=44..84) -->
+            <line x1="68" y1="44" x2="68" y2="84" stroke="#2563eb" stroke-width="4"/>
             <text x="38" y="60" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="800">센서 H</text>
             <text x="38" y="74" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="800">5.4 mm</text>
-            <ellipse cx="152" cy="64" rx="6" ry="26" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
-            <text x="152" y="106" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="800">렌즈</text>
-            <line x1="64" y1="38" x2="430" y2="106" stroke="#64748b" stroke-width="1.4"/>
-            <line x1="64" y1="90" x2="430" y2="22" stroke="#64748b" stroke-width="1.4"/>
-            <line x1="64" y1="22" x2="152" y2="22" stroke="#0f172a" stroke-width="1.3"/>
-            <text x="108" y="18" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">f = 12 mm</text>
-            <line x1="152" y1="22" x2="430" y2="22" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <text x="291" y="18" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="900">WD = ? mm</text>
-            <line x1="430" y1="22" x2="430" y2="106" stroke="#0d9488" stroke-width="4"/>
-            <text x="482" y="58" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="800">목표 FOV H</text>
-            <text x="482" y="75" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="900">315 mm</text>
-            <text x="291" y="114" text-anchor="middle" fill="#475569" font-size="8.8" font-weight="700">비례식 :  FOV : WD = 센서 크기 : 초점거리(f)</text>
+            <!-- 렌즈 (광선 교차점 x=188, y=64 중심 배치) -->
+            <ellipse cx="188" cy="64" rx="6" ry="26" fill="rgba(186,230,253,0.75)" stroke="#0284c7" stroke-width="1.8"/>
+            <circle cx="188" cy="64" r="2.4" fill="#0369a1"/>
+            <text x="188" y="103" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="800">렌즈 중심</text>
+            <!-- 치수선 f (68..188) & WD (188..428) -->
+            <line x1="68" y1="18" x2="68" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="188" y1="18" x2="188" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="428" y1="18" x2="428" y2="26" stroke="#dc2626" stroke-width="1.2"/>
+            <line x1="68" y1="22" x2="188" y2="22" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="128" y="17" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">f = 12 mm</text>
+            <line x1="188" y1="22" x2="428" y2="22" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <text x="308" y="17" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="900">WD = ? mm</text>
+            <!-- 목표 FOV 타겟 (x=428, y=24..104) -->
+            <line x1="428" y1="24" x2="428" y2="104" stroke="#0d9488" stroke-width="4"/>
+            <text x="480" y="58" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="800">목표 FOV H</text>
+            <text x="480" y="75" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="900">315 mm</text>
+            <text x="290" y="119" text-anchor="middle" fill="#475569" font-size="8.8" font-weight="700">비례식 :  FOV : WD = 센서 크기 : 초점거리(f)</text>
           </svg>`,
 
         diagCase13: `
@@ -1250,12 +1266,12 @@
             no: 20, area: "core", module: "ICP 매칭", points: 5, kind: "text",
             visualKey: "fitnessBar",
             visualCaption: "그림 20. 3D 모델 정합 판정 모니터 지표 비교",
-            prompt: "3D 모델 정합 판정에서 Overlap(OVL, 형상 매칭률 %)은 높을수록 우수한 반면, 마스터 모델과 스캔 데이터 간의 오차 평균을 나타내어 0에 가까울수록(낮을수록) 정합이 우수함을 의미하는 현장 판정 지표의 영문 명칭을 쓰시오. (한글 표기 및 약어도 인정)",
+            prompt: "3D 모델 정합 판정에서 Overlay(OVL, 형상 매칭률 %)은 높을수록 우수한 반면, 마스터 모델과 스캔 데이터 간의 오차 평균을 나타내어 0에 가까울수록(낮을수록) 정합이 우수함을 의미하는 현장 판정 지표의 영문 명칭을 쓰시오. (한글 표기 및 약어도 인정)",
             placeholder: "영문 또는 한글 입력",
             accept: ["fitness", "fit", "피트니스", "피트니스스코어", "fitnessscore", "rmse"],
             answerDisplay: "Fitness (FIT / 피트니스)",
             acceptGuide: "Fitness / FIT / 피트니스 / Fitness Score / RMSE",
-            explain: "3D 정합의 2대 핵심 판정 지표는 Fitness(0~1, 오차 평균 → 낮을수록 적합)와 Overlap(0~100%, 형상 매칭률 → 높을수록 적합)입니다."
+            explain: "3D 정합의 2대 핵심 판정 지표는 Fitness(0~1, 오차 평균 → 낮을수록 적합)와 Overlay(0~100%, 형상 매칭률 → 높을수록 적합)입니다."
           },
           {
             no: 21, area: "core", module: "원점보정(Eye Calib)", points: 5, kind: "text",
