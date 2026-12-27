@@ -11,7 +11,7 @@
  *    - 실행 주체: "나"
  *    - 액세스 권한이 있는 사용자: "모든 사용자"
  * 5. [배포] 클릭 후 권한 승인(고급 -> 안전하지 않은 페이지로 이동 -> 허용)을 진행합니다.
- * 6. 생성된 "웹 앱 URL"을 복사하여 test_new.html / test_old.html 상단의 GAS_WEB_APP_URL 에 붙여넣습니다.
+ * 6. 생성된 "웹 앱 URL"을 복사하여 exam_engine.js 및 test_all.html 상단의 GAS_WEB_APP_URL 에 붙여넣습니다.
  */
 
 function doPost(e) {
@@ -20,10 +20,16 @@ function doPost(e) {
     var data = JSON.parse(raw);
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheetName = data.testType === 'old' ? '재교육_형성평가' : '신입사원_형성평가';
+    var testType = String(data.testType || 'new').trim().toLowerCase();
+
+    if (testType === 'all') {
+      return handleCompetencyPost_(ss, data);
+    }
+
+    var sheetName = testType === 'old' ? '재교육_형성평가' : '신입사원_형성평가';
     var sheet = ss.getSheetByName(sheetName);
 
-    var saqCount = data.testType === 'old' ? 4 : 10;
+    var saqCount = testType === 'old' ? 4 : 10;
 
     if (!sheet) {
       sheet = ss.insertSheet(sheetName);
@@ -88,6 +94,78 @@ function doPost(e) {
   }
 }
 
+function handleCompetencyPost_(ss, data) {
+  var sheetName = '역량강화_검사지';
+  var sheet = ss.getSheetByName(sheetName);
+  var mcqAnswers = data.mcqAnswers || [];
+  var saqAnswers = data.saqAnswers || [];
+  var mcqCount = Math.max(17, mcqAnswers.length);
+  var saqCount = Math.max(8, saqAnswers.length);
+
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    var headers = [
+      '제출일시',
+      '응시유형',
+      '소속',
+      '성명',
+      '응시방식',
+      '소요시간',
+      '핵심원리(/54)',
+      '현장적용(/33)',
+      '로그진단(/13)',
+      '객관식점수(/60)',
+      '주관식점수(/40)',
+      '총점(1차자동)',
+      '교육관보정점수',
+      '최종총점',
+      '비고'
+    ];
+    for (var i = 1; i <= mcqCount; i++) headers.push('객-' + i);
+    for (var j = 1; j <= saqCount; j++) headers.push('주-' + (mcqCount + j));
+
+    sheet.appendRow(headers);
+    var headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setFontWeight('bold');
+    headerRange.setBackground('#1e293b');
+    headerRange.setFontColor('#ffffff');
+    sheet.setFrozenRows(1);
+  }
+
+  var rowNum = sheet.getLastRow() + 1;
+  var area = data.areaScores || {};
+  var row = [
+    data.submittedAt || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'),
+    data.testTitle || 'ATM 직원 역량 강화 검사지',
+    data.affiliation || '',
+    data.name || '',
+    data.examMode || '온라인',
+    data.elapsedText || '',
+    Number(area.core || 0),
+    Number(area.field || 0),
+    Number(area.diag || 0),
+    Number(data.mcqScore || 0),
+    Number(data.saqScore || 0),
+    Number(data.totalScore || 0),
+    0, // 교육관 보정점수 (필요 시 직접 +/- 입력)
+    '=L' + rowNum + '+M' + rowNum, // 최종총점 자동 계산
+    data.note || ''
+  ];
+
+  for (var m = 0; m < mcqCount; m++) {
+    row.push(mcqAnswers[m] !== undefined && mcqAnswers[m] !== null ? String(mcqAnswers[m]) : '');
+  }
+  for (var s = 0; s < saqCount; s++) {
+    row.push(saqAnswers[s] !== undefined && saqAnswers[s] !== null ? String(saqAnswers[s]) : '');
+  }
+
+  sheet.appendRow(row);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', sheet: sheetName, row: rowNum }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function getOrCreateGateSheet_(ss) {
   var sheetName = '평가설정';
   var sheet = ss.getSheetByName(sheetName);
@@ -101,8 +179,22 @@ function getOrCreateGateSheet_(ss) {
     headerRange.setFontColor('#ffffff');
     sheet.setFrozenRows(1);
 
-    sheet.appendRow(['new', '신입사원 형성평가', 'OPEN', '1022', '교육관 안내 후 입장 코드를 입력하세요.']);
-    sheet.appendRow(['old', '사원 재교육 형성평가', 'OPEN', '1022', '교육관 안내 후 입장 코드를 입력하세요.']);
+    sheet.appendRow(['new', '신입사원 형성평가', 'OPEN', '8727', '교육관 안내 후 입장 코드를 입력하세요.']);
+    sheet.appendRow(['old', '사원 재교육 형성평가', 'OPEN', '8727', '교육관 안내 후 입장 코드를 입력하세요.']);
+    sheet.appendRow(['all', 'ATM 직원 역량 강화 검사지', 'OPEN', '8727', '교육관 안내 후 입장 코드를 입력하세요.']);
+  } else {
+    // 기존 시트에 'all' 행이 없으면 자동 추가
+    var values = sheet.getDataRange().getValues();
+    var hasAll = false;
+    for (var i = 1; i < values.length; i++) {
+      if (String(values[i][0] || '').trim().toLowerCase() === 'all') {
+        hasAll = true;
+        break;
+      }
+    }
+    if (!hasAll) {
+      sheet.appendRow(['all', 'ATM 직원 역량 강화 검사지', 'OPEN', '8727', '교육관 안내 후 입장 코드를 입력하세요.']);
+    }
   }
   return sheet;
 }

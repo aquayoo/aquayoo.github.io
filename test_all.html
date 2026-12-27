@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATM 직원 역량 강화 검사지 | ATM 직무 기술 교육 시스템</title>
+  <link rel="icon" type="image/png" href="image/atm_red.png" />
+  <link rel="stylesheet" href="exam_styles.css" />
+  <style>
+    /* ===== test_all.html 전용 확장 스타일 ===== */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-admin {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .btn-admin:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: #fbbf24;
+      color: #fef3c7;
+    }
+
+    .btn-teal {
+      background: var(--accent-teal);
+      color: #0b0f19;
+    }
+
+    .btn-teal:hover {
+      filter: brightness(1.08);
+    }
+
+    /* 첫 페이지 제일 상단 출제 기준일자 배너 */
+    .issue-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(45, 212, 191, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 0.85rem;
+      padding: 0.65rem 1.05rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    .issue-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .issue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--accent-green);
+      color: #0b1120;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.65rem;
+      border-radius: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .issue-text {
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .issue-meta {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* 영역 태그 */
+    .area-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .area-core {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .area-field {
+      color: #5eead4;
+      background: rgba(45, 212, 191, 0.14);
+      border-color: rgba(45, 212, 191, 0.38);
+    }
+
+    .area-diag {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    .q-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .q-mod-tag {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    /* 문항 시각 자료(SVG/이미지) 카드 */
+    .q-visual-card {
+      margin-top: 0.85rem;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+    }
+
+    .q-visual-card svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .q-visual-caption {
+      margin-top: 0.4rem;
+      font-size: 0.74rem;
+      color: #475569;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .q-visual-img {
+      display: block;
+      margin: 0 auto;
+      max-height: 92px;
+      width: auto;
+    }
+
+    /* 영역별 역량 분석 바 (결과 화면) */
+    .area-analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .area-stat-card {
+      background: var(--card-inner);
+      border: 1px solid var(--card-border);
+      border-radius: 0.8rem;
+      padding: 0.9rem 1rem;
+    }
+
+    .area-stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.45rem;
+      gap: 0.4rem;
+    }
+
+    .area-stat-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .area-stat-score {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .area-bar-track {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .area-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+    }
+
+    .res-explain {
+      display: block;
+      margin-top: 0.28rem;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    /* 교육관 전용 대시보드 & 모달 */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin: 1.25rem 0;
+    }
+
+    .admin-action-card {
+      background: var(--card-inner);
+      border: 1px solid var(--card-border);
+      border-radius: 0.9rem;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .admin-action-card h3 {
+      font-size: 0.98rem;
+      color: #f8fafc;
+    }
+
+    .admin-action-card p {
+      font-size: 0.81rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.1rem;
+      padding: 1.75rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-box h2 {
+      font-size: 1.2rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-box p {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+      margin-bottom: 1.1rem;
+    }
+
+    /* ===== 오프라인 시험지 / 정답지 A4 미리보기 & 인쇄 레이아웃 ===== */
+    .print-toolbar {
+      position: sticky;
+      top: 0.65rem;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--card-border);
+      border-radius: 0.9rem;
+      padding: 0.8rem 1.1rem;
+      margin-bottom: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .print-toolbar-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .print-toolbar-sub {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      display: block;
+      margin-top: 0.12rem;
+    }
+
+    .paper-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      min-height: 282mm;
+      background: #ffffff;
+      color: #111827;
+      padding: 11mm 13mm 11mm 13mm;
+      border-radius: 0.35rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 3.4mm;
+      font-size: 9.2pt;
+      line-height: 1.42;
+    }
+
+    .a4-top-issue-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #1e293b;
+      padding-bottom: 2mm;
+      font-size: 8.2pt;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .a4-issue-badge {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 1px 8px;
+      border-radius: 3px;
+      font-size: 8pt;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .a4-title-block {
+      text-align: center;
+      padding: 1.5mm 0 1mm;
+    }
+
+    .a4-title-block h1 {
+      font-size: 16.5pt;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5mm;
+    }
+
+    .a4-title-block p {
+      font-size: 8.4pt;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    /* 1쪽 상단 정보 기입표 */
+    .a4-info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 8.8pt;
+    }
+
+    .a4-info-table th,
+    .a4-info-table td {
+      border: 1.2px solid #1e293b;
+      padding: 2.3mm 2.5mm;
+      vertical-align: middle;
+    }
+
+    .a4-info-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+      text-align: center;
+      width: 13%;
+    }
+
+    .a4-info-table td {
+      text-align: center;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    /* 매 페이지(2쪽~끝쪽) 최상단 1줄 응시자 이름 표 */
+    .a4-running-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 8.4pt;
+      margin-bottom: 1mm;
+    }
+
+    .a4-running-table th,
+    .a4-running-table td {
+      border: 1.1px solid #1e293b;
+      padding: 1.5mm 2.5mm;
+      vertical-align: middle;
+    }
+
+    .a4-running-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+      text-align: center;
+      width: 16%;
+    }
+
+    .a4-running-table td.name-blank {
+      width: 34%;
+    }
+
+    .a4-running-table td.doc-label {
+      width: 38%;
+      text-align: center;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .a4-running-table td.page-num {
+      width: 12%;
+      text-align: center;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .a4-guide-box {
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      border-radius: 4px;
+      padding: 2mm 3mm;
+      font-size: 7.9pt;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .a4-sec-bar {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 8.8pt;
+      font-weight: 800;
+      padding: 1.5mm 3mm;
+      border-radius: 3px;
+      letter-spacing: -0.01em;
+    }
+
+    .a4-q-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2.6mm 3.2mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .a4-q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.4mm;
+      gap: 2mm;
+    }
+
+    .a4-q-num {
+      font-weight: 900;
+      font-size: 9pt;
+      color: #0f172a;
+    }
+
+    .a4-q-meta {
+      font-size: 7.5pt;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .a4-q-prompt {
+      font-size: 8.9pt;
+      color: #111827;
+      line-height: 1.44;
+      margin-bottom: 1.6mm;
+      word-break: keep-all;
+    }
+
+    .a4-q-visual {
+      margin: 1.4mm 0 1.8mm;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1.6mm 2.2mm;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .a4-q-visual svg {
+      max-width: 100%;
+      max-height: 31mm;
+      width: auto;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .a4-q-visual img {
+      max-height: 18mm;
+      width: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .a4-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9mm;
+      padding-left: 1.5mm;
+      font-size: 8.5pt;
+      color: #1e293b;
+    }
+
+    .a4-opts.two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9mm 3mm;
+    }
+
+    .a4-saq-box {
+      margin-top: 2mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3mm;
+      border: 1px dashed #64748b;
+      border-radius: 4px;
+      padding: 2mm 3mm;
+      background: #f8fafc;
+      font-size: 8.5pt;
+    }
+
+    .a4-saq-calc-space {
+      margin-top: 1.8mm;
+      border: 1px dotted #94a3b8;
+      border-radius: 4px;
+      padding: 1.8mm 2.8mm;
+      min-height: 15mm;
+      font-size: 7.8pt;
+      color: #64748b;
+    }
+
+    .a4-saq-line {
+      flex: 1;
+      border-bottom: 1.2px solid #0f172a;
+      height: 5.5mm;
+    }
+
+    .a4-footer {
+      margin-top: auto;
+      padding-top: 1.5mm;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.4pt;
+      color: #64748b;
+    }
+
+    /* 정답지 및 해설서 전용 테이블 */
+    .key-summary-table,
+    .key-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+
+    .key-summary-table th,
+    .key-summary-table td,
+    .key-detail-table th,
+    .key-detail-table td {
+      border: 1px solid #334155;
+      padding: 1.4mm 1.8mm;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .key-summary-table th,
+    .key-detail-table th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .key-summary-table td {
+      text-align: center;
+    }
+
+    .key-detail-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .key-ans-strong {
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .key-accept-note {
+      display: block;
+      font-size: 7.2pt;
+      color: #475569;
+      margin-top: 0.6mm;
+    }
+
+    @media (max-width: 860px) {
+      .area-analysis-grid,
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+      .a4-sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 1rem;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm 11mm 10mm 11mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .exam-shell {
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .no-print,
+      .portal-top,
+      .print-toolbar,
+      .sync-banner,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .paper-stack {
+        gap: 0 !important;
+        display: block !important;
+      }
+      .a4-sheet {
+        width: 100% !important;
+        min-height: 274mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .area-stat-card {
+        background: #f8fafc !important;
+        border: 1px solid #64748b !important;
+      }
+      .area-stat-name,
+      .area-stat-score,
+      .res-explain {
+        color: #000000 !important;
+      }
+      .issue-banner {
+        background: #f1f5f9 !important;
+        border: 1px solid #334155 !important;
+      }
+      .issue-text,
+      .issue-meta {
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="exam-shell">
+    <header class="portal-top no-print">
+      <a href="index.html">
+        <img src="./image/atm_red.png" alt="ATM 로고" class="portal-logo" />
+      </a>
+      <div class="top-actions">
+        <button type="button" class="btn btn-admin" id="btnTopAdmin">🔐 교육관 전용 (PDF · 정답지)</button>
+        <a href="index.html" class="btn btn-ghost">← 교육 포털(메인)</a>
+      </div>
+    </header>
+
+    <main id="examApp"></main>
+  </div>
+
+  <div id="adminModalRoot"></div>
+
+  <script>
+    (function () {
+      // ============================================================
+      // 1. 기본 설정 (Google Apps Script / 관리자 코드 / 시험 시간)
+      // ============================================================
+      const GAS_WEB_APP_URL =
+        "https://script.google.com/macros/s/AKfycbxYpDEHr2-m-Zn4-iD7hbt9-g-Ym8H3dcdMvND2Qg1r1cug_ZrY1w121N_yMs7-GvhbLg/exec";
+      const TEST_TYPE = "all";
+      const EXAM_TITLE = "ATM 직원 역량 강화 검사지";
+      const ISSUE_DATE_TAG = "Dec.27";
+      const ADMIN_CODE = "1022";
+      const EXAM_DURATION_SEC = 40 * 60; // 40분
+      const STORAGE_KEY = "atm_exam_state_all_v1";
+
+      const AREA_META = {
+        core:  { label: "Ⅰ. 핵심 원리", max: 54, cls: "area-core" },
+        field: { label: "Ⅱ. 현장 적용", max: 33, cls: "area-field" },
+        diag:  { label: "Ⅲ. 로그·알람 진단", max: 13, cls: "area-diag" }
+      };
+
+      // ============================================================
+      // 2. 문항용 선명한 벡터 도식(SVG) & 이미지 라이브러리
+      // ============================================================
+      const VISUALS = {
+        structuredLight: `
+          <svg viewBox="0 0 540 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="구조광 삼각측량 개념도">
+            <rect x="6" y="6" width="528" height="136" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="145" y="14" width="250" height="36" rx="6" fill="#0f172a"/>
+            <text x="270" y="29" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">AITZ 3D 스캔 센서 (Base Line)</text>
+            <rect x="162" y="34" width="76" height="12" rx="3" fill="#38bdf8"/>
+            <text x="200" y="43" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">프로젝터 1대</text>
+            <rect x="302" y="34" width="76" height="12" rx="3" fill="#2dd4bf"/>
+            <text x="340" y="43" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">카메라 1대</text>
+            <!-- 투사 빔 & 반사 빔 -->
+            <polygon points="200,50 220,112 315,112" fill="rgba(56,189,248,0.18)" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <line x1="270" y1="108" x2="340" y2="50" stroke="#0d9488" stroke-width="2"/>
+            <!-- 피사체 곡면 + 왜곡 패턴 -->
+            <path d="M180,122 Q270,84 360,122 L360,132 L180,132 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+            <line x1="224" y1="105" x2="224" y2="124" stroke="#0284c7" stroke-width="2"/>
+            <line x1="244" y1="98" x2="244" y2="124" stroke="#0284c7" stroke-width="2"/>
+            <line x1="264" y1="95" x2="264" y2="124" stroke="#0284c7" stroke-width="2"/>
+            <line x1="284" y1="98" x2="284" y2="124" stroke="#0284c7" stroke-width="2"/>
+            <line x1="304" y1="105" x2="304" y2="124" stroke="#0284c7" stroke-width="2"/>
+            <text x="95" y="88" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="700">① 빛 패턴 투사</text>
+            <text x="445" y="84" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="700">② 왜곡 패턴 촬영</text>
+            <text x="445" y="99" text-anchor="middle" fill="#334155" font-size="9.5" font-weight="700">→ 삼각측량 3D 복원</text>
+            <text x="270" y="130" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="700">피사체 표면</text>
+          </svg>`,
+
+        icpIcon: `<img src="image/test_icp_icon.png" alt="ICP 정합 아이콘" class="q-visual-img" />`,
+
+        matrixRT: `
+          <svg viewBox="0 0 500 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4x4 동차변환행렬 구조도">
+            <rect x="6" y="6" width="488" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="34" y="72" fill="#0f172a" font-size="13" font-weight="800">[R | T] =</text>
+            <!-- 대괄호 -->
+            <path d="M118,22 L110,22 L110,110 L118,110" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+            <path d="M322,22 L330,22 L330,110 L322,110" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+            <!-- R (3x3) -->
+            <rect x="122" y="24" width="136" height="62" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+            <text x="190" y="44" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">R (3 × 3)</text>
+            <text x="190" y="61" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="700">r11  r12  r13</text>
+            <text x="190" y="76" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="700">r21  r22  r23 / r31..r33</text>
+            <!-- T (3x1) -->
+            <rect x="266" y="24" width="52" height="62" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+            <text x="292" y="42" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">T</text>
+            <text x="292" y="57" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="700">ΔX</text>
+            <text x="292" y="70" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="700">ΔY</text>
+            <text x="292" y="82" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="700">ΔZ</text>
+            <!-- Bottom row -->
+            <rect x="122" y="90" width="196" height="18" rx="3" fill="#e2e8f0"/>
+            <text x="220" y="103" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">0         0         0         1</text>
+            <!-- 범례 -->
+            <rect x="348" y="30" width="12" height="12" rx="2" fill="#dbeafe" stroke="#2563eb"/>
+            <text x="366" y="40" fill="#0f172a" font-size="10" font-weight="700">좌상단 3×3 : 영역 R</text>
+            <rect x="348" y="56" width="12" height="12" rx="2" fill="#fef3c7" stroke="#d97706"/>
+            <text x="366" y="66" fill="#0f172a" font-size="10" font-weight="700">우측 3×1 : 영역 T</text>
+            <text x="348" y="96" fill="#475569" font-size="9.5" font-weight="600">하단 행 : 동차좌표 [0 0 0 1]</text>
+          </svg>`,
+
+        eyeCalib: `
+          <svg viewBox="0 0 540 144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="스캐너 위치 변동 Old에서 New 교정 개념도">
+            <rect x="6" y="6" width="528" height="132" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- Old Scanner -->
+            <rect x="78" y="20" width="126" height="32" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="141" y="34" text-anchor="middle" fill="#334155" font-size="9.5" font-weight="800">기준 스캐너 (Old)</text>
+            <text x="141" y="46" text-anchor="middle" fill="#64748b" font-size="8.5">기존 설치 위치</text>
+            <!-- 이동 화살표 -->
+            <line x1="212" y1="36" x2="316" y2="36" stroke="#ea580c" stroke-width="2.4"/>
+            <polygon points="316,31 328,36 316,41" fill="#ea580c"/>
+            <text x="268" y="26" text-anchor="middle" fill="#c2410c" font-size="9.5" font-weight="800">충격·교체 이동 [R|T]</text>
+            <!-- New Scanner -->
+            <rect x="334" y="20" width="132" height="32" rx="5" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+            <text x="400" y="34" text-anchor="middle" fill="#9a3412" font-size="9.5" font-weight="800">변경 스캐너 (New)</text>
+            <text x="400" y="46" text-anchor="middle" fill="#c2410c" font-size="8.5">위치 변동 상태</text>
+            <!-- 스캔 빔 -->
+            <line x1="141" y1="52" x2="248" y2="96" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <line x1="400" y1="52" x2="292" y2="96" stroke="#ea580c" stroke-width="1.8"/>
+            <!-- 고정 교정물 calib_plate -->
+            <rect x="195" y="96" width="150" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="270" y="110" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="800">고정 교정물 (calib_plate)</text>
+            <text x="270" y="122" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="700">지그 기준 원점 고정</text>
+          </svg>`,
+
+        fourPortNet: `
+          <svg viewBox="0 0 540 144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-Port 격리 네트워크 구성도">
+            <rect x="6" y="6" width="528" height="132" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="195" y="14" width="150" height="30" rx="6" fill="#0f172a"/>
+            <text x="270" y="33" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="800">Vision PC (4-Port NIC)</text>
+            <!-- 4 branches -->
+            <line x1="215" y1="44" x2="78" y2="74" stroke="#2563eb" stroke-width="1.8"/>
+            <line x1="250" y1="44" x2="206" y2="74" stroke="#0284c7" stroke-width="1.8"/>
+            <line x1="290" y1="44" x2="334" y2="74" stroke="#d97706" stroke-width="1.8"/>
+            <line x1="325" y1="44" x2="462" y2="74" stroke="#059669" stroke-width="1.8"/>
+            <!-- LAN1 -->
+            <rect x="20" y="74" width="116" height="54" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+            <text x="78" y="90" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="800">LAN 1 · 로봇</text>
+            <text x="78" y="105" text-anchor="middle" fill="#1e293b" font-size="8.5" font-weight="700">PC: 10.10.10.100</text>
+            <text x="78" y="119" text-anchor="middle" fill="#475569" font-size="8">Hi5a: 10.10.10.55</text>
+            <!-- LAN2 -->
+            <rect x="148" y="74" width="116" height="54" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+            <text x="206" y="90" text-anchor="middle" fill="#0369a1" font-size="9.5" font-weight="800">LAN 2 · PLC</text>
+            <text x="206" y="105" text-anchor="middle" fill="#1e293b" font-size="8.5" font-weight="700">PC: 192.168.0.111</text>
+            <text x="206" y="119" text-anchor="middle" fill="#475569" font-size="8">PLC: 192.168.0.1</text>
+            <!-- LAN3 -->
+            <rect x="276" y="74" width="116" height="54" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+            <text x="334" y="90" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="800">LAN 3 · S0 스캐너</text>
+            <text x="334" y="105" text-anchor="middle" fill="#1e293b" font-size="8.5" font-weight="700">PC: 192.168.81.100</text>
+            <text x="334" y="119" text-anchor="middle" fill="#475569" font-size="8">Cam .135 / Prj .10</text>
+            <!-- LAN4 -->
+            <rect x="404" y="74" width="116" height="54" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+            <text x="462" y="90" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="800">LAN 4 · S1 스캐너</text>
+            <text x="462" y="105" text-anchor="middle" fill="#1e293b" font-size="8.5" font-weight="700">PC: 192.168.82.100</text>
+            <text x="462" y="119" text-anchor="middle" fill="#475569" font-size="8">Cam .135 / Prj .10</text>
+          </svg>`,
+
+        frustumFov: `
+          <svg viewBox="0 0 540 144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D 스캐너 사각뿔대 공간 FOV 도식">
+            <rect x="6" y="6" width="528" height="132" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- 스캐너 -->
+            <rect x="24" y="54" width="76" height="36" rx="5" fill="#0f172a"/>
+            <text x="62" y="70" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="800">3D 스캐너</text>
+            <text x="62" y="83" text-anchor="middle" fill="#38bdf8" font-size="8" font-weight="700">렌즈 f / 센서</text>
+            <!-- 전체 광선 -->
+            <line x1="100" y1="72" x2="450" y2="18" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="100" y1="72" x2="450" y2="126" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <!-- 유효 측정 공간 MR (사다리꼴) -->
+            <polygon points="240,50 430,21 430,123 240,94" fill="rgba(45,212,191,0.22)" stroke="#0d9488" stroke-width="2"/>
+            <!-- 기준 WD 선 -->
+            <line x1="335" y1="36" x2="335" y2="108" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 2"/>
+            <text x="240" y="112" text-anchor="middle" fill="#0f766e" font-size="8.8" font-weight="800">Near</text>
+            <text x="335" y="123" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="800">기준 WD</text>
+            <text x="430" y="134" text-anchor="middle" fill="#0f766e" font-size="8.8" font-weight="800">Far</text>
+            <text x="335" y="76" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">유효 공간 FOV (MR)</text>
+            <!-- 거리 방향 화살표 -->
+            <line x1="106" y1="126" x2="234" y2="126" stroke="#334155" stroke-width="1.2"/>
+            <text x="170" y="122" text-anchor="middle" fill="#475569" font-size="8.5" font-weight="700">WD 증가 → FOV 확대</text>
+          </svg>`,
+
+        diagCase2: `
+          <svg viewBox="0 0 540 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="S0 4-LED 상태 및 LC4500 프로젝터 끊김 로그">
+            <rect x="6" y="6" width="528" height="120" rx="8" fill="#0f172a"/>
+            <!-- 4-LED 바 -->
+            <text x="24" y="27" fill="#94a3b8" font-size="9.5" font-weight="700">S0 (3DU 후면 4-LED 상태)</text>
+            <circle cx="210" cy="24" r="7" fill="#22c55e" stroke="#bbf7d0" stroke-width="1.5"/><text x="223" y="28" fill="#e2e8f0" font-size="9.5" font-weight="800">PWR (초록)</text>
+            <circle cx="300" cy="24" r="7" fill="#334155" stroke="#64748b" stroke-width="1.5"/><text x="313" y="28" fill="#94a3b8" font-size="9.5" font-weight="700">TRX (소등)</text>
+            <circle cx="386" cy="24" r="7" fill="#22c55e" stroke="#bbf7d0" stroke-width="1.5"/><text x="399" y="28" fill="#e2e8f0" font-size="9.5" font-weight="800">LNK (초록)</text>
+            <circle cx="472" cy="24" r="7" fill="#334155" stroke="#ef4444" stroke-width="1.8"/><text x="485" y="28" fill="#fca5a5" font-size="9.5" font-weight="800">STA (소등)</text>
+            <!-- 로그 창 -->
+            <rect x="20" y="42" width="500" height="72" rx="5" fill="#020617" stroke="#334155"/>
+            <text x="32" y="62" fill="#4ade80" font-size="9.5" font-family="monospace">[10:04:38.011] [INFO] Camera [U15-2287] EVENT_CONNECTED (192.168.81.135)</text>
+            <text x="32" y="82" fill="#f87171" font-size="9.5" font-family="monospace" font-weight="700">[10:04:40.142] [ERR ] [LC4500Bridge] EVENT_DISCONNECTED (192.168.81.10:12345)</text>
+            <text x="32" y="102" fill="#fbbf24" font-size="9.5" font-family="monospace">[10:04:40.500] [WARN] SCANNER[0] Projector Not Ready — Scan Aborted</text>
+          </svg>`,
+
+        diagCase8: `
+          <svg viewBox="0 0 540 126" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="S1 100Mbps 강등 경고 로그 및 4-LED">
+            <rect x="6" y="6" width="528" height="114" rx="8" fill="#0f172a"/>
+            <text x="24" y="27" fill="#94a3b8" font-size="9.5" font-weight="700">S1 (3DU 후면 4-LED 상태)</text>
+            <circle cx="210" cy="24" r="7" fill="#22c55e"/><text x="223" y="28" fill="#e2e8f0" font-size="9.5" font-weight="800">PWR (초록)</text>
+            <circle cx="300" cy="24" r="7" fill="#22c55e"/><text x="313" y="28" fill="#e2e8f0" font-size="9.5" font-weight="700">TRX (점멸)</text>
+            <circle cx="386" cy="24" r="7" fill="#facc15" stroke="#fef08a" stroke-width="1.8"/><text x="399" y="28" fill="#fde047" font-size="9.5" font-weight="800">LNK (노랑)</text>
+            <circle cx="472" cy="24" r="7" fill="#facc15"/><text x="485" y="28" fill="#e2e8f0" font-size="9.5" font-weight="700">STA (노랑)</text>
+            <rect x="20" y="42" width="500" height="66" rx="5" fill="#020617" stroke="#334155"/>
+            <text x="32" y="62" fill="#fbbf24" font-size="9.5" font-family="monospace" font-weight="700">[14:12:09.104] [WARN] SCANNER[1] Packet Loss 42% (NIC Link Speed: 100 Mbps)</text>
+            <text x="32" y="82" fill="#f87171" font-size="9.5" font-family="monospace">[14:12:11.420] [ERR ] SCANNER[1] Frame Drop / Incomplete 3D PointCloud</text>
+            <text x="32" y="99" fill="#94a3b8" font-size="9" font-family="monospace">CONFIG Check: LAN 4 (S1) Expected = 1.0 Gbps Full Duplex</text>
+          </svg>`,
+
+        fitnessBar: `
+          <svg viewBox="0 0 540 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D 정합 판정 모니터 바">
+            <rect x="6" y="6" width="528" height="92" rx="8" fill="#0f172a"/>
+            <text x="24" y="26" fill="#38bdf8" font-size="9.5" font-weight="800">3D MODEL MATCHING MONITOR (OK 판정 예시)</text>
+            <rect x="24" y="36" width="236" height="48" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+            <text x="142" y="56" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="800">[  ?  ] : 0.28</text>
+            <text x="142" y="74" text-anchor="middle" fill="#cbd5e1" font-size="9">오차 평균 (0에 가까울수록 / 낮을수록 우수)</text>
+            <rect x="280" y="36" width="236" height="48" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6"/>
+            <text x="398" y="56" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="800">Overlap (OVL) : 96.4 %</text>
+            <text x="398" y="74" text-anchor="middle" fill="#cbd5e1" font-size="9">형상 매칭률 (100%에 가까울수록 / 높을수록 우수)</text>
+          </svg>`,
+
+        calcFov: `
+          <svg viewBox="0 0 540 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FOV 계산 광학 비례 도식">
+            <rect x="6" y="6" width="528" height="116" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- 센서 -->
+            <line x1="64" y1="36" x2="64" y2="92" stroke="#2563eb" stroke-width="4"/>
+            <text x="38" y="60" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="800">센서 W</text>
+            <text x="38" y="74" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="800">7.2 mm</text>
+            <!-- 렌즈 -->
+            <ellipse cx="152" cy="64" rx="6" ry="26" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="152" y="106" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="800">렌즈</text>
+            <!-- 광선 -->
+            <line x1="64" y1="36" x2="430" y2="108" stroke="#64748b" stroke-width="1.4"/>
+            <line x1="64" y1="92" x2="430" y2="20" stroke="#64748b" stroke-width="1.4"/>
+            <!-- f 치수 -->
+            <line x1="64" y1="22" x2="152" y2="22" stroke="#0f172a" stroke-width="1.3"/>
+            <text x="108" y="18" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">f = 15 mm</text>
+            <!-- WD 치수 -->
+            <line x1="152" y1="22" x2="430" y2="22" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="291" y="18" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="800">WD = 1400 mm</text>
+            <!-- FOV 타겟 -->
+            <line x1="430" y1="20" x2="430" y2="108" stroke="#dc2626" stroke-width="4"/>
+            <text x="482" y="58" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="800">FOV Width</text>
+            <text x="482" y="75" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="900">= ? mm</text>
+            <text x="291" y="114" text-anchor="middle" fill="#475569" font-size="8.8" font-weight="700">비례식 :  FOV : WD = 센서 크기 : 초점거리(f)</text>
+          </svg>`,
+
+        calcWd: `
+          <svg viewBox="0 0 540 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WD 역산 광학 비례 도식">
+            <rect x="6" y="6" width="528" height="116" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <line x1="64" y1="38" x2="64" y2="90" stroke="#2563eb" stroke-width="4"/>
+            <text x="38" y="60" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="800">센서 H</text>
+            <text x="38" y="74" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="800">5.4 mm</text>
+            <ellipse cx="152" cy="64" rx="6" ry="26" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="152" y="106" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="800">렌즈</text>
+            <line x1="64" y1="38" x2="430" y2="106" stroke="#64748b" stroke-width="1.4"/>
+            <line x1="64" y1="90" x2="430" y2="22" stroke="#64748b" stroke-width="1.4"/>
+            <line x1="64" y1="22" x2="152" y2="22" stroke="#0f172a" stroke-width="1.3"/>
+            <text x="108" y="18" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">f = 12 mm</text>
+            <line x1="152" y1="22" x2="430" y2="22" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <text x="291" y="18" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="900">WD = ? mm</text>
+            <line x1="430" y1="22" x2="430" y2="106" stroke="#0d9488" stroke-width="4"/>
+            <text x="482" y="58" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="800">목표 FOV H</text>
+            <text x="482" y="75" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="900">315 mm</text>
+            <text x="291" y="114" text-anchor="middle" fill="#475569" font-size="8.8" font-weight="700">비례식 :  FOV : WD = 센서 크기 : 초점거리(f)</text>
+          </svg>`,
+
+        diagCase13: `
+          <svg viewBox="0 0 540 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="스캐너 동시 점유 충돌 로그 및 4-LED 정상">
+            <rect x="6" y="6" width="528" height="112" rx="8" fill="#0f172a"/>
+            <text x="24" y="27" fill="#94a3b8" font-size="9.5" font-weight="700">S0 (3DU 4-LED · 하드웨어 정상)</text>
+            <circle cx="222" cy="24" r="6.5" fill="#22c55e"/><text x="234" y="28" fill="#e2e8f0" font-size="9" font-weight="800">PWR 초록</text>
+            <circle cx="304" cy="24" r="6.5" fill="#22c55e"/><text x="316" y="28" fill="#e2e8f0" font-size="9" font-weight="800">TRX 점멸</text>
+            <circle cx="386" cy="24" r="6.5" fill="#22c55e"/><text x="398" y="28" fill="#e2e8f0" font-size="9" font-weight="800">LNK 초록</text>
+            <circle cx="468" cy="24" r="6.5" fill="#facc15"/><text x="480" y="28" fill="#e2e8f0" font-size="9" font-weight="800">STA 노랑</text>
+            <rect x="20" y="40" width="500" height="66" rx="5" fill="#020617" stroke="#334155"/>
+            <text x="32" y="60" fill="#f87171" font-size="9.5" font-family="monospace" font-weight="700">[09:21:14.082] [ERR ] SCANNER[0] Access Denied (Device Busy / Exclusive Lock)</text>
+            <text x="32" y="80" fill="#fbbf24" font-size="9.5" font-family="monospace">[09:21:14.115] [WARN] Another process is currently occupying camera 192.168.81.135</text>
+            <text x="32" y="98" fill="#94a3b8" font-size="9" font-family="monospace">상태: LAN 링크 정상 · 다른 세팅 전용 프로그램이 스캐너를 선점 중</text>
+          </svg>`
+      };
+
+      // ============================================================
+      // 3. 확정 25문항 데이터 (객관식 17문항=60점 + 단답형 주관식 8문항=40점)
+      //    - 핵심 원리 14문항 (54점): 객10(34) + 주4(20)
+      //    - 현장 적용  8문항 (33점): 객 5(18) + 주3(15)
+      //    - 로그 진단  3문항 (13점): 객 2( 8) + 주1( 5)
+      // ============================================================
+      const EXAM_DATA = {
+        mcq: [
+          {
+            no: 1, area: "core", module: "UF6 3D", points: 3,
+            prompt: "ATM 로봇 위치보정 시스템(uf6_pc)에서 최초 정상 위치의 마스터 부품을 기준으로 설정하는 유저좌표계 UF5와, 부품 변위가 발생했을 때 스캔 결과로 생성되는 UF6의 관계로 가장 올바른 것은?",
+            options: [
+              "UF5는 스캔마다 매 사이클 초기화되고, UF6는 고정된 마스터 기준이다.",
+              "UF5는 티칭 시 기준이 되는 마스터 유저좌표계이고, UF6는 변위 보정 행렬 [R:T]가 반영된 작업용 유저좌표계이다.",
+              "UF5는 로봇의 관절 각도(J1~J6) 좌표계이고, UF6는 카메라 픽셀 좌표계이다.",
+              "UF5와 UF6는 모두 로봇 Base 원점과 항상 동일한 위치에 고정된다.",
+              "UF5는 2D 카메라 전용 좌표계이고, UF6는 PLC 통신 전용 좌표계이다."
+            ],
+            answer: 2,
+            explain: "UF5는 최초 마스터 기준 원점(Org(U5))이며, UF6는 3D 비전 보정값 [R:T]가 반영되어 로봇이 실제 이동 기준으로 삼는 보정 좌표계(Org'(U6))입니다."
+          },
+          {
+            no: 2, area: "core", module: "UF6 3D", points: 4,
+            prompt: "로봇 위치보정 공정에서 기준 작업 경로를 정의할 때 점 A(U5), B(U5), C(U5)의 3점을 지정하여 3차원 실링 도포 궤적을 검증한다. 부품이 X·Y·Z 평행이동뿐 아니라 Rx·Ry·Rz 회전(기울어짐)까지 발생했을 때 로봇이 정확한 자세로 추종할 수 있는 가장 핵심적인 이유는?",
+            options: [
+              "3D 스캐너가 부품의 색상(RGB)을 분석해 로봇 속도를 늦추기 때문이다.",
+              "로봇 Base 좌표계의 원점을 작업자가 수동으로 이동시키기 때문이다.",
+              "3D 스캔 후 산출된 6자유도(6-DOF) 변환 행렬 [R:T]를 UF6에 반영하여 경로 전체를 공간 변환하기 때문이다.",
+              "로봇이 매 사이클마다 축좌표계(JOG) 수동 모드로 자동 전환되기 때문이다.",
+              "스캐너가 부품의 무게중심을 측정해 툴 길이를 자동 변경하기 때문이다."
+            ],
+            answer: 3,
+            explain: "부품이 틀어져 들어와도 3D 스캔으로 산출한 6-DOF(ΔX, ΔY, ΔZ, ΔRx, ΔRy, ΔRz) 변환 행렬 [R:T]를 UF6에 적용하면 A-B-C 궤적 전체가 부품 자세에 맞춰 함께 보정됩니다."
+          },
+          {
+            no: 3, area: "core", module: "공통좌표(CC)", points: 3,
+            prompt: "2대 이상의 로봇(예: 서로 다른 제조사 또는 설치 각도가 다른 로봇)이 하나의 공정에서 협업 작업할 때, 각 로봇의 좌표계가 혼잡하게 충돌하지 않도록 차체 기준으로 통합하여 생성하는 좌표계를 무엇이라 하는가?",
+            options: [
+              "축좌표계 (Joint Coordinate)",
+              "툴좌표계 (Tool Coordinate)",
+              "공통좌표계 (CC, Common Coordinate)",
+              "카메라 픽셀좌표계 (Pixel Coordinate)",
+              "관성좌표계 (Inertial Coordinate)"
+            ],
+            answer: 3,
+            explain: "다중 로봇 협업 시 로봇마다 Base 원점과 축 방향이 다르므로, 좌표 혼선을 막고 동일 기준으로 작업하기 위해 차체(TLH) 기준의 공통좌표계(CC, U10)를 생성합니다."
+          },
+          {
+            no: 4, area: "core", module: "공통좌표(CC)", points: 4,
+            prompt: "다중 스캐너 환경에서 손목 스캐너(3DU)의 캘리브레이션 기준을 상부 고정 스캐너(3DM)로 이관하는 캘리브레이션 트랜스퍼(3DU → 3DM) 작업 중, 데이터 정합 오류를 막기 위해 반드시 지켜야 할 현장 원칙으로 옳은 것은?",
+            options: [
+              "이관 도중 캘리브레이션 보드를 여러 번 이동시켜 평균 좌표를 구한다.",
+              "3DU와 3DM 스캔 및 데이터 이관 과정 중에는 보드를 절대 움직이지 않는다(NEVER MOVE).",
+              "3DM 스캐너의 전원을 차단한 상태에서 3DU 파일만 수동 복사한다.",
+              "보드의 기준 축을 무시하고 매번 임의의 각도로 회전시켜 촬영한다.",
+              "로봇 1호기와 2호기의 통신 IP를 동일한 주소로 맞춘다."
+            ],
+            answer: 2,
+            explain: "3DU → 3DM 캘리브레이션 트랜스퍼는 동일 위치의 보드를 기준으로 두 스캐너 좌표를 연결하는 과정이므로, 작업 중 보드가 조금이라도 움직이면(NEVER MOVE 위반) 기준점이 어긋납니다."
+          },
+          {
+            no: 5, area: "core", module: "공통좌표(CC)", points: 3,
+            prompt: "자동차 차체 기준 좌표계 'TLH'의 3축 대응으로 올바르게 연결된 것은?",
+            options: [
+              "T = Z축(상하), L = X축(전후), H = Y축(좌우)",
+              "T = X축(차량 진행 반대방향), L = Y축(조수석 방향), H = Z축(상방향)",
+              "T = Y축(좌우), L = Z축(상하), H = X축(전후)",
+              "T = 툴 길이, L = 렌즈 초점거리, H = 로봇 높이",
+              "T = 시간, L = 링크 속도, H = 수평 거리"
+            ],
+            answer: 2,
+            explain: "자동차 차체 좌표계 TLH는 +X = T(진행 반대), +Y = L(조수석 방향), +Z = H(상방향)으로 정의됩니다."
+          },
+          {
+            no: 6, area: "core", module: "구조광 3D Scan", points: 3,
+            visualKey: "structuredLight",
+            visualCaption: "그림 6. 카메라 1대와 프로젝터 1대를 이용한 비접촉 3D 형상 측정 원리",
+            prompt: "카메라 1대와 프로젝터 1대로 구성되어, 피사체 표면에 특정 빛 패턴을 투사하고 표면에 의해 왜곡된 패턴을 카메라로 촬영·삼각측량하여 3D 형상을 복원하는 ATM 3D 스캔 센서의 측정 방식은?",
+            options: [
+              "ToF (Time of Flight) 방식",
+              "초음파 반사 방식",
+              "구조광 (Structured Light) 방식",
+              "자기장 유도 방식",
+              "접촉식 3차원 측정(CMM) 방식"
+            ],
+            answer: 3,
+            explain: "AITZ 3D 스캔 센서는 프로젝터로 빛 패턴을 투사하고 카메라로 촬영해 삼각측량으로 3D 형상을 복원하는 구조광(Structured Light) 방식을 사용합니다."
+          },
+          {
+            no: 7, area: "core", module: "구조광 3D Scan", points: 3,
+            prompt: "AITZ 3DU 스캐너(기준 WD 700mm)의 출하 기본 3D FOV 유효 계측 거리(Zmin ~ Zmax) 범위로 올바른 것은?",
+            options: [
+              "100 ~ 300 mm",
+              "300 ~ 500 mm",
+              "500 ~ 900 mm",
+              "900 ~ 1,300 mm",
+              "1,200 ~ 1,800 mm"
+            ],
+            answer: 3,
+            explain: "3DU(기준 WD 700mm)의 유효 측정 범위(MR)는 500~900mm이며, 1,200~1,800mm는 장거리형 3DM(기준 WD 1,400mm)의 범위입니다."
+          },
+          {
+            no: 8, area: "core", module: "ICP 매칭", points: 3,
+            visualKey: "icpIcon",
+            visualCaption: "그림 8. ATM 3D 비전 핵심 정합 기능 아이콘",
+            prompt: "기존에 등록된 마스터 모델(REF.ply)과 3D 스캐너로 실시간 취득한 점군(Scene) 사이의 대응점을 반복적으로 찾아 가장 오차가 적게 정합시키는 ATM 비전 핵심 알고리즘의 명칭은?",
+            options: [
+              "FOV (Field of View)",
+              "DOF (Depth of Field)",
+              "ROI (Region of Interest)",
+              "ICP (Iterative Closest Point)",
+              "LPF (Low Pass Filter)"
+            ],
+            answer: 4,
+            explain: "마스터 모델과 스캔 데이터를 반복 정합하여 위치·자세 오차를 산출하는 ATM 비전의 핵심 알고리즘은 ICP(Iterative Closest Point)입니다."
+          },
+          {
+            no: 9, area: "core", module: "ICP 매칭", points: 4,
+            visualKey: "matrixRT",
+            visualCaption: "그림 9. 3D 모델 정합 산출물 4×4 동차변환행렬 [R|T] 구조",
+            prompt: "3D 모델 정합을 통해 산출되는 최종 4×4 동차변환행렬 [R|T]의 구성에 대한 설명으로 올바른 것은?",
+            options: [
+              "좌상단 3×3 영역(R)은 3축 회전 성분, 우측 3×1 열(T)은 X·Y·Z 평행이동 변위 성분을 나타낸다.",
+              "좌상단 3×3 영역(R)은 카메라 해상도, 우측 3×1 열(T)은 노출 시간을 나타낸다.",
+              "16개 숫자는 모두 스캐너의 IP 주소 대역을 의미한다.",
+              "회전 성분 없이 X·Y 평면 이동값 2개만 저장한다.",
+              "행렬의 모든 원소가 0으로 채워져야 정상 정합을 의미한다."
+            ],
+            answer: 1,
+            explain: "4×4 동차변환행렬 [R|T]는 좌상단 3×3 회전 행렬(R), 우측 3×1 변위 벡터(T: ΔX, ΔY, ΔZ), 최하단 [0, 0, 0, 1]로 구성됩니다."
+          },
+          {
+            no: 10, area: "core", module: "원점보정(Eye Calib)", points: 4,
+            visualKey: "eyeCalib",
+            visualCaption: "그림 10. 스캐너 설치 위치 변동(Old → New) 및 고정 교정물(calib_plate)",
+            prompt: "현장 운용 중 충격이나 장비 교체로 고정형 3D 스캐너의 설치 위치가 미세하게 변동(Old → New)되었다. 이때 전체 로봇 티칭을 처음부터 다시 하지 않고 신속하게 기준 좌표를 복구하기 위한 올바른 절차는?",
+            options: [
+              "부품을 매 사이클마다 작업자가 수동으로 옮겨 스캐너 중심에 맞춘다.",
+              "지그에 고정된 기준 교정물(calib_plate)을 새 위치의 스캐너로 스캔하여 Old→New 변환행렬 [R|T]를 산출하고 로봇 기준을 갱신한다.",
+              "PLC의 차종 비트를 모두 0으로 초기화한 뒤 재부팅한다.",
+              "카메라 렌즈 조리개를 F4.0에서 F16으로 변경한다.",
+              "기존 마스터 모델(.ply) 파일을 삭제하고 빈 파일로 교체한다."
+            ],
+            answer: 2,
+            explain: "스캐너 자체의 위치 변동(Old→New)은 고정 기준 교정물(calib_plate)을 스캔해 Old→New 변환행렬을 갱신함으로써 전체 재티칭 없이 신속히 복구합니다."
+          },
+          {
+            no: 11, area: "field", module: "PLC-Robot 통신", points: 3,
+            visualKey: "fourPortNet",
+            visualCaption: "그림 11. Vision PC 표준 4-Port 격리 네트워크 구성(LAN 1~4)",
+            prompt: "ATM 3D Vision PC의 표준 4-Port 네트워크 격리 구성(net_comm)에서 각 랜카드(LAN 1~4)의 IP 대역 설정 원칙으로 가장 올바른 것은?",
+            options: [
+              "LAN 1~4 모두 동일한 192.168.1.xxx 대역으로 통일해야 속도가 빠르다.",
+              "로봇(LAN1), PLC(LAN2), S0 스캐너(LAN3), S1 스캐너(LAN4)는 패킷 충돌과 라우팅 혼선을 막기 위해 서로 다른 서브넷 대역으로 격리한다.",
+              "스캐너 카메라와 프로젝터는 Vision PC와 3번째 옥텟(192.168.XXX.yyy)이 달라야 통신된다.",
+              "Vision PC와 스캐너 카메라는 동일한 IP 주소(192.168.81.135)를 중복 입력해야 한다.",
+              "사내 인터넷 망과 스캐너 포트를 같은 허브에 직결하는 것이 권장된다."
+            ],
+            answer: 2,
+            explain: "4-Port 격리 구성에서는 포트별로 서로 다른 서브넷 대역을 할당하고, 동일 포트 내 PC·카메라·프로젝터는 3번째 옥텟이 일치하며 마지막 옥텟은 서로 달라야 합니다."
+          },
+          {
+            no: 12, area: "field", module: "PLC-Robot 통신", points: 4,
+            prompt: "2대 스캐너(S0: 부품 Rack, S1: 차체 Body) 기반 11단계 공정 핸드셰이크에서, S0 부품 스캔은 정상이었으나 S1 차체 스캔 단계에서 오차 초과(NG)가 발생했을 때의 안전한 공정 대응으로 올바른 것은?",
+            options: [
+              "보정값 없이 기존 마스터 좌표로 차체에 강제 장착한다.",
+              "S0 보정값을 차체(S1)에 그대로 대입해 장착을 완료한다.",
+              "장착을 중단하고 NG 신호를 출력하며, 로봇은 파지 중인 부품을 안전 회수(반납/대기) 시퀀스로 처리한다.",
+              "PLC와의 통신을 즉시 강제 종료하고 Vision PC 전원을 내린다.",
+              "로봇 속도를 100%로 높여 오차를 무시하고 통과시킨다."
+            ],
+            answer: 3,
+            explain: "S0 오차 초과 시에는 Pick_NG(픽업 전 중단), S1 차체 오차 초과 시에는 이미 파지한 부품의 충돌을 막기 위해 장착 중단 및 부품 안전 회수(INSTALL_NG)로 처리합니다."
+          },
+          {
+            no: 13, area: "field", module: "PLC-Robot 통신", points: 4,
+            prompt: "ATMC Vision PC와 PLC 간 Word 데이터 통신(D300/D400 영역) 중, 핸드셰이크 비트(ON/OFF)는 정상 동작하는데 로봇으로 전달된 6-DOF 보정 좌표 수치만 수백 mm 이상 비정상적으로 튀는 현상이 발생했다. 가장 우선적으로 점검해야 할 통신 설정 항목은?",
+            options: [
+              "모니터 해상도(1920×1080) 설정",
+              "PLC 통신의 Byte / Word Swap(엔디안) 옵션 설정",
+              "카메라 렌즈 조리개(F-Stop) 고정 나사",
+              "Windows 바탕화면 절전 보호기 시간",
+              "마우스 더블클릭 속도 설정"
+            ],
+            answer: 2,
+            explain: "핸드셰이크 비트는 정상이나 6-DOF 보정 좌표 수치만 비정상적으로 크게 튄다면 PLC 기종 간 상위·하위 바이트 순서 차이인 Byte / Word Swap 설정을 최우선 점검해야 합니다."
+          },
+          {
+            no: 14, area: "field", module: "FOV-WD", points: 3,
+            visualKey: "frustumFov",
+            visualCaption: "그림 14. 3D 스캐너 사각뿔대 공간 FOV(유효 측정범위 MR) 개념",
+            prompt: "3D 스캐너(fov_mo)의 공간 FOV(사각뿔대, Frustum) 특성 및 렌즈 초점거리(f) 변화에 대한 설명으로 올바른 것은?",
+            options: [
+              "WD(작업 거리)가 멀어질수록 FOV(스캔 영역)는 좁아진다.",
+              "동일한 WD에서 렌즈 초점거리(f)가 짧은 광각 렌즈(예: 12mm)를 쓰면, 초점거리가 긴 렌즈(예: 15mm)보다 FOV가 넓어진다.",
+              "3D 스캐너는 Near 거리보다 가깝거나 Far 거리보다 멀어도 점군 정밀도가 동일하다.",
+              "AITZ 3DU(16) 모델은 실제 탑재 렌즈 초점거리가 24mm이다.",
+              "2D 카메라에서 조리개 F-값(예: F4 → F8)을 높일수록 피사계 심도(DOF)는 좁아진다."
+            ],
+            answer: 2,
+            explain: "공식 FOV = (WD × 센서 크기) / f 에 따라 WD가 클수록, 초점거리 f가 짧을수록 FOV가 넓어집니다. 3DU(16)/3DM(16)의 실제 탑재 렌즈는 f=15mm입니다."
+          },
+          {
+            no: 15, area: "field", module: "현장 필드 툴킷", points: 4,
+            prompt: "ATM 현장 시운전 및 유지보수 표준 수칙(field_kit)에 대한 설명 중 잘못된 것은?",
+            options: [
+              "스캐너 커넥터 해제 시 보드 쇼트 방지를 위해 반드시 [전원 → 통신] 순으로 분리하고, 체결 시에는 [통신 → 전원] 순으로 연결한다.",
+              "스캐너 전면 LPF(Low Pass Filter) 렌즈 오염 시 맨손이나 일반 휴지를 쓰지 않고 전용 렌즈 와이프로만 세척한다.",
+              "한국 60Hz 공장 조명 플리커 노이즈를 줄이기 위해 스캔 노출 시간(ScanExposure)을 8,333μs(또는 16,666μs) 배수로 권장한다.",
+              "야간 비가동 후 스캐너 동시 끊김을 막기 위해 Windows 랜카드(NIC) 속성에서 전원 관리(절전 기능) 체크를 해제한다.",
+              "13포즈 로봇 캘리브레이션 완료 후 변경했던 로봇 T번호(툴 길이)는 원래 값(0)으로 복원하지 않고 그대로 자동 운전한다."
+            ],
+            answer: 5,
+            explain: "13포즈 캘리브레이션 시 임시 변경한 로봇 T번호(툴 길이)는 완료 후 반드시 원래 값(0)으로 복원해야 실제 작업 궤적 오차를 막을 수 있습니다."
+          },
+          {
+            no: 16, area: "diag", module: "로그·알람 진단", points: 4,
+            visualKey: "diagCase2",
+            visualCaption: "그림 16. S0 3DU 후면 4-LED 상태 및 ATMC 로그 메시지",
+            prompt: "현장 ATMC 진단 화면에서 S0 스캐너가 위 그림과 같은 상태(PWR·LNK 초록, STA 소등 / 로그: [LC4500Bridge] EVENT_DISCONNECTED)를 보이고 있다. 이 장애의 정확한 원인과 현장 표준 복구 조치로 가장 올바른 것은?",
+            options: [
+              "LAN 케이블 단선 — RJ45 커넥터를 재체결한다.",
+              "프로젝터(LC4500) 펌웨어 다운/내부 보드 충돌 — PC 랙 후면 CP 전원을 20초 이상 차단해 완전 방전 후 재부팅한다.",
+              "차종 REF 모델(.ply) 누락 — 해당 차종 폴더에 .ply 파일을 복사한다.",
+              "로봇 HR-RPC 타임아웃 — 로봇 제어기 IP를 192.168.0.1로 변경한다.",
+              "LPF 렌즈 오염 — 전면 유리를 렌즈 와이프로 닦는다."
+            ],
+            answer: 2,
+            explain: "카메라는 연결(PWR·LNK 초록)되었으나 프로젝터(LC4500Bridge)가 끊기고 STA LED가 소등되면 프로젝터 보드 정지 상태입니다. CP 전원을 20초 이상 차단해 방전 후 재부팅해야 복구됩니다."
+          },
+          {
+            no: 17, area: "diag", module: "로그·알람 진단", points: 4,
+            visualKey: "diagCase8",
+            visualCaption: "그림 17. S1 3DU 후면 4-LED 상태 및 NIC 링크 속도 경고 로그",
+            prompt: "스캐너 연결은 유지되지만 3D 점군 데이터가 중간에 잘리거나 타임아웃이 빈발하여 로그와 4-LED를 확인한 결과, 위 그림과 같이 Packet Loss 42% (Link: 100 Mbps) 경고와 함께 S1 후면 LNK LED가 노란색으로 표시되었다. 가장 유력한 원인과 우선 조치로 옳은 것은?",
+            options: [
+              "LAN 케이블 8가닥 중 일부 심선 단선·접촉 불량으로 이더넷 속도가 1.0Gbps에서 100Mbps로 강등됨 → 케이블 교체/재체결 및 1.0Gbps 링크 복구 확인",
+              "스캐너 내부 온도가 20℃ 이하로 너무 낮음 → 히터를 가동해 예열",
+              "PLC 입력 어드레스 D300 오타 → D500으로 변경",
+              "로봇 툴 길이(T번호) 미복원 → 13포즈 캘리브레이션 재실시",
+              "Windows 관리자 비밀번호 만료 → 비밀번호를 1111로 초기화"
+            ],
+            answer: 1,
+            explain: "3D 스캐너는 1.0Gbps(1000Mbps) 링크가 필수입니다. LAN 8심선 중 1~2가닥만 단선되어도 100Mbps로 강등되어 대용량 3D 점군 전송 시 패킷 유실이 발생합니다."
+          }
+        ],
+
+        saq: [
+          {
+            no: 18, area: "core", module: "UF6 3D", points: 5, kind: "text",
+            prompt: "로봇 위치보정 공정에서 실링 노즐 등 로봇 끝단 공구의 실제 작업 기준점(툴 중심점)을 뜻하는 영문 3글자 약어(또는 한글 명칭)를 쓰시오.",
+            placeholder: "영문 약어 또는 한글 입력",
+            accept: ["tcp", "toolcenterpoint", "툴센터포인트", "툴중심점", "툴끝단점"],
+            answerDisplay: "TCP (툴센터포인트 / 툴중심점)",
+            acceptGuide: "TCP / Tool Center Point / 툴센터포인트 / 툴중심점",
+            explain: "로봇이 A(U5)→B(U5)→C(U5) 궤적을 따라 정밀 도포할 때 제어의 기준이 되는 공구 끝단점을 TCP(Tool Center Point)라고 합니다."
+          },
+          {
+            no: 19, area: "core", module: "구조광 3D Scan", points: 5, kind: "text",
+            prompt: "ATM 3D 스캔 센서로 피사체를 스캔하여 생성된 3D 이미지를 확대하면 수많은 작은 3차원 좌표(X, Y, Z) 점들의 집합으로 표현된다. 이 점들의 모임을 영문(첫 글자 P 포함) 또는 한글로 적으시오.",
+            placeholder: "영문 또는 한글 입력",
+            accept: ["pointcloud", "포인트클라우드", "점군", "점군데이터"],
+            answerDisplay: "PointCloud (포인트클라우드 / 점군)",
+            acceptGuide: "PointCloud / 포인트클라우드 / 점군 / 점군데이터",
+            explain: "3D 스캔 결과물은 수많은 3차원 점들의 집합인 PointCloud(포인트클라우드 / 점군)이며 범용 확장자로 .ply를 사용합니다."
+          },
+          {
+            no: 20, area: "core", module: "ICP 매칭", points: 5, kind: "text",
+            visualKey: "fitnessBar",
+            visualCaption: "그림 20. 3D 모델 정합 판정 모니터 지표 비교",
+            prompt: "3D 모델 정합 판정에서 Overlap(OVL, 형상 매칭률 %)은 높을수록 우수한 반면, 마스터 모델과 스캔 데이터 간의 오차 평균을 나타내어 0에 가까울수록(낮을수록) 정합이 우수함을 의미하는 현장 판정 지표의 영문 명칭을 쓰시오. (한글 표기 및 약어도 인정)",
+            placeholder: "영문 또는 한글 입력",
+            accept: ["fitness", "fit", "피트니스", "피트니스스코어", "fitnessscore", "rmse"],
+            answerDisplay: "Fitness (FIT / 피트니스)",
+            acceptGuide: "Fitness / FIT / 피트니스 / Fitness Score / RMSE",
+            explain: "3D 정합의 2대 핵심 판정 지표는 Fitness(0~1, 오차 평균 → 낮을수록 적합)와 Overlap(0~100%, 형상 매칭률 → 높을수록 적합)입니다."
+          },
+          {
+            no: 21, area: "core", module: "원점보정(Eye Calib)", points: 5, kind: "text",
+            visualKey: "eyeCalib",
+            visualCaption: "그림 21. 스캐너 위치 변동(Old → New) 교정 개념",
+            prompt: "스캐너 교체나 외란으로 기존에 설치된 3D 스캐너의 위치가 변경(Old → New)되었을 때, 고정된 교정물(calib_plate)을 스캔하여 스캐너의 기준 좌표를 신속하게 재정립하는 작업의 명칭을 한글 또는 영문으로 쓰시오.",
+            placeholder: "한글 또는 영문 입력",
+            accept: ["원점보정", "eyecalibration", "eyeorigincalibration", "아이캘리브레이션", "아이칼리브레이션", "스캐너원점보정"],
+            answerDisplay: "원점보정 (Eye Calibration)",
+            acceptGuide: "원점보정 / Eye Calibration / 아이캘리브레이션",
+            explain: "부품 위치 변동을 보정하는 것은 위치보정, 스캐너 자체의 위치 변동을 교정하는 것은 원점보정(Eye Calibration)입니다."
+          },
+          {
+            no: 22, area: "field", module: "FOV-WD (계산)", points: 5, kind: "number",
+            isCalc: true,
+            unit: "mm",
+            visualKey: "calcFov",
+            visualCaption: "그림 22. AITZ 3DM(16) FOV Width 계산 조건",
+            prompt: "AITZ 3DM(16) 3D 스캔 센서에 탑재된 카메라 센서의 Width(가로) 값은 7.2 mm, 실제 탑재된 렌즈의 초점거리(f)는 15 mm이다. 이 스캐너를 기준 작업 거리 WD = 1400 mm에 설치했을 때, 스캔되는 영역 FOV의 Width(가로) 값을 구하시오. (단위: mm, 계산기 사용 가능)",
+            placeholder: "숫자만 입력 (예: 672)",
+            expectedNumber: 672,
+            tolerance: 0.05,
+            answerDisplay: "672 mm",
+            acceptGuide: "672 (mm 표기 유무 무관, 소수점 .0 인정)",
+            explain: "풀이: FOV_W = (WD × 센서 W) ÷ f = (1400 × 7.2) ÷ 15 = 10080 ÷ 15 = 672 mm. 3DM(16)은 표기 16mm이나 실제 렌즈는 f=15mm입니다."
+          },
+          {
+            no: 23, area: "field", module: "FOV-WD (계산)", points: 5, kind: "number",
+            isCalc: true,
+            unit: "mm",
+            visualKey: "calcWd",
+            visualCaption: "그림 23. AITZ 3DU(12) 작업 거리 WD 역산 조건",
+            prompt: "AITZ 3DU(12) 3D 스캔 센서에 탑재된 카메라 센서의 Height(세로) 값은 5.4 mm, 렌즈의 초점거리(f)는 12 mm이다. 현장에서 세로 스캔 영역 FOV Height = 315 mm를 확보하고자 할 때, 스캐너와 피사체 사이에 필요한 작업 거리 WD 값을 구하시오. (단위: mm, 계산기 사용 가능)",
+            placeholder: "숫자만 입력 (예: 700)",
+            expectedNumber: 700,
+            tolerance: 0.05,
+            answerDisplay: "700 mm",
+            acceptGuide: "700 (mm 표기 유무 무관, 소수점 .0 인정)",
+            explain: "풀이: WD = (FOV_H × f) ÷ 센서 H = (315 × 12) ÷ 5.4 = 3780 ÷ 5.4 = 700 mm."
+          },
+          {
+            no: 24, area: "field", module: "현장 필드 툴킷", points: 5, kind: "text",
+            prompt: "Basler GigE Vision 3D 스캐너의 대용량 점군 데이터 전송 중 패킷 재전송 폭증 및 Pylon Grab Failed(0xE1000014) 타임아웃을 방지하기 위해, Windows 랜카드(NIC) 고급 설정에서 9014 Bytes(최대값)로 설정해야 하는 항목의 영문 또는 한글 명칭을 쓰시오.",
+            placeholder: "영문 또는 한글 입력",
+            accept: ["jumbopacket", "jumboframe", "점보패킷", "점보프레임"],
+            answerDisplay: "Jumbo Packet (Jumbo Frame / 점보 패킷)",
+            acceptGuide: "Jumbo Packet / Jumbo Frame / 점보 패킷 / 점보 프레임",
+            explain: "GigE Vision 고속 촬상 시 기본 MTU(1500 Bytes)는 패킷 분할 부하가 커 타임아웃을 유발하므로 NIC 고급 설정에서 Jumbo Packet(9014 Bytes) 설정이 필수입니다."
+          },
+          {
+            no: 25, area: "diag", module: "로그·알람 진단", points: 5, kind: "text",
+            visualKey: "diagCase13",
+            visualCaption: "그림 25. S0 4-LED 정상 상태 및 Access Denied(Device Busy) 충돌 로그",
+            prompt: "현장에서 스캐너 후면 4-LED와 네트워크는 모두 정상인데, 메인 ATMC 프로그램에서 SCANNER[0] Access Denied (Device Busy) 오류가 발생하며 연결이 거부되었다. 이처럼 메인 프로그램과 스캐너 통신 포트를 동시에 점유해 충돌을 일으키는 ATM 스캐너 세팅·캘리브레이션 전용 프로그램의 명칭을 영문 또는 한글로 쓰시오.",
+            placeholder: "영문 또는 한글 입력",
+            accept: ["abeoscan", "아베오스캔", "아베오스켄"],
+            answerDisplay: "AbeoSCAN (아베오스캔)",
+            acceptGuide: "AbeoSCAN / 아베오스캔",
+            explain: "3D 스캐너는 한 번에 하나의 소프트웨어만 통신 점유가 가능하므로, 스캐너 세팅 도구인 AbeoSCAN을 켜둔 채 메인 ATMC 프로그램을 실행하면 Device Busy 충돌이 발생합니다."
+          }
+        ]
+      };
+
+      // 오프라인 A4 페이지별 문항 번호 분할 (문항 중간 잘림 ZERO 보장)
+      const PRINT_PAGE_PLAN = [
+        { page: 1, items: [1, 2, 3] },
+        { page: 2, items: [4, 5, 6, 7] },
+        { page: 3, items: [8, 9, 10, 11] },
+        { page: 4, items: [12, 13, 14, 15] },
+        { page: 5, items: [16, 17, 18, 19] },
+        { page: 6, items: [20, 21, 22] },
+        { page: 7, items: [23, 24, 25] }
+      ];
+
+      // ============================================================
+      // 4. 유틸리티 & 정규화 채점 함수
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normText(v) {
+        return String(v || "")
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, "")
+          .replace(/[,.\-_()\[\]\/·]/g, "");
+      }
+
+      function extractNumber(v) {
+        const cleaned = String(v || "").replace(/,/g, "").trim();
+        const m = cleaned.match(/-?\d+(\.\d+)?/);
+        return m ? parseFloat(m[0]) : NaN;
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function formatKoreanDateTime(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        return `${y}-${m}-${day} ${hh}:${mm}:${ss}`;
+      }
+
+      function findQuestionByNo(no) {
+        return EXAM_DATA.mcq.find((q) => q.no === no) || EXAM_DATA.saq.find((q) => q.no === no);
+      }
+
+      function renderVisualOnline(q) {
+        if (!q.visualKey || !VISUALS[q.visualKey]) return "";
+        return `
+          <div class="q-visual-card">
+            ${VISUALS[q.visualKey]}
+            ${q.visualCaption ? `<div class="q-visual-caption">${escapeHtml(q.visualCaption)}</div>` : ""}
+          </div>
+        `;
+      }
+
+      function renderIssueBannerHtml() {
+        return `
+          <div class="issue-banner">
+            <div class="issue-banner-left">
+              <span class="issue-pill">출제 기준일 · ${ISSUE_DATE_TAG}</span>
+              <span class="issue-text">${EXAM_TITLE} (V1.0 · 온·오프라인 겸용)</span>
+            </div>
+            <span class="issue-meta">25문항 · 100점 만점 · 40분</span>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // 5. 앱 상태 관리
+      // ============================================================
+      const root = document.getElementById("examApp");
+      const modalRoot = document.getElementById("adminModalRoot");
+      let timerId = null;
+      let isAdminAuthed = false;
+      let prevViewBeforeAdmin = "gate";
+
+      let state = {
+        phase: "gate", // gate | intro | testing | result | admin | print_exam | print_key
+        affiliation: "",
+        name: "",
+        remainingSec: EXAM_DURATION_SEC,
+        startedAt: null,
+        submittedAt: null,
+        mcqAnswers: Array(EXAM_DATA.mcq.length).fill(null),
+        saqAnswers: Array(EXAM_DATA.saq.length).fill(""),
+        graded: null,
+        syncStatus: "idle",
+        syncMessage: ""
+      };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            phase: state.phase,
+            affiliation: state.affiliation,
+            name: state.name,
+            remainingSec: state.remainingSec,
+            startedAt: state.startedAt,
+            mcqAnswers: state.mcqAnswers,
+            saqAnswers: state.saqAnswers
+          }));
+        } catch (_) {}
+      }
+
+      function loadSavedTestingState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.phase === "testing") {
+            state.affiliation = parsed.affiliation || "";
+            state.name = parsed.name || "";
+            state.remainingSec = typeof parsed.remainingSec === "number" ? parsed.remainingSec : EXAM_DURATION_SEC;
+            state.startedAt = parsed.startedAt || null;
+            state.mcqAnswers = Array.isArray(parsed.mcqAnswers) && parsed.mcqAnswers.length === EXAM_DATA.mcq.length
+              ? parsed.mcqAnswers
+              : Array(EXAM_DATA.mcq.length).fill(null);
+            state.saqAnswers = Array.isArray(parsed.saqAnswers) && parsed.saqAnswers.length === EXAM_DATA.saq.length
+              ? parsed.saqAnswers
+              : Array(EXAM_DATA.saq.length).fill("");
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function clearSavedState() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+      }
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerId = setInterval(() => {
+          if (state.phase !== "testing") {
+            stopTimer();
+            return;
+          }
+          state.remainingSec -= 1;
+          saveState();
+          updateTimerUI();
+          if (state.remainingSec <= 0) {
+            stopTimer();
+            submitExam(true);
+          }
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        const el = document.getElementById("timerBadge");
+        if (!el) return;
+        el.textContent = `남은 시간 ${formatMMSS(state.remainingSec)}`;
+        el.classList.remove("warn", "danger");
+        if (state.remainingSec <= 60) el.classList.add("danger");
+        else if (state.remainingSec <= 300) el.classList.add("warn");
+      }
+
+      function countAnswered() {
+        let count = 0;
+        state.mcqAnswers.forEach((v) => {
+          if (v !== null && v !== undefined && v !== "") count += 1;
+        });
+        state.saqAnswers.forEach((v) => {
+          if (String(v || "").trim() !== "") count += 1;
+        });
+        return count;
+      }
+
+      function updateProgressUI() {
+        const el = document.getElementById("progressBadge");
+        if (!el) return;
+        const total = EXAM_DATA.mcq.length + EXAM_DATA.saq.length;
+        el.textContent = `응답 ${countAnswered()} / ${total}문항`;
+      }
+
+      // ============================================================
+      // 6. 자동 채점 엔진 (4단계 정규화 + 숫자 파서 + 영역별 집계)
+      // ============================================================
+      function gradeExam() {
+        const areaScores = { core: 0, field: 0, diag: 0 };
+        let mcqScore = 0;
+
+        const mcqDetails = EXAM_DATA.mcq.map((q, idx) => {
+          const userAns = state.mcqAnswers[idx];
+          const isCorrect = Number(userAns) === Number(q.answer);
+          const earned = isCorrect ? q.points : 0;
+          mcqScore += earned;
+          areaScores[q.area] += earned;
+          return {
+            no: q.no,
+            area: q.area,
+            module: q.module,
+            userAns: userAns ? `${userAns}번` : "(미입력)",
+            correctAns: `${q.answer}번`,
+            earned,
+            maxPoints: q.points,
+            status: isCorrect ? "correct" : "wrong",
+            explain: q.explain
+          };
+        });
+
+        let saqScore = 0;
+        const saqDetails = EXAM_DATA.saq.map((q, idx) => {
+          const rawAns = String(state.saqAnswers[idx] || "").trim();
+          let isCorrect = false;
+
+          if (rawAns) {
+            if (q.kind === "number") {
+              const num = extractNumber(rawAns);
+              if (!Number.isNaN(num) && Math.abs(num - q.expectedNumber) <= (q.tolerance || 0.05)) {
+                isCorrect = true;
+              }
+            } else {
+              const u = normText(rawAns);
+              if (q.accept.some((a) => normText(a) === u)) {
+                isCorrect = true;
+              }
+            }
+          }
+
+          const earned = isCorrect ? q.points : 0;
+          saqScore += earned;
+          areaScores[q.area] += earned;
+
+          return {
+            no: q.no,
+            area: q.area,
+            module: q.module,
+            userAns: rawAns || "(미입력)",
+            correctAns: q.answerDisplay,
+            earned,
+            maxPoints: q.points,
+            status: isCorrect ? "correct" : "wrong",
+            explain: q.explain
+          };
+        });
+
+        const totalScore = mcqScore + saqScore;
+        return {
+          mcqScore,
+          saqScore,
+          totalScore,
+          maxScore: 100,
+          areaScores,
+          mcqDetails,
+          saqDetails
+        };
+      }
+
+      async function syncToGoogleSheets(isAutoTimeout) {
+        const url = (GAS_WEB_APP_URL || "").trim();
+        if (!url) {
+          state.syncStatus = "unconfigured";
+          state.syncMessage = "Google Apps Script URL이 연결되지 않았습니다. 아래 [A4 결과지 인쇄 / PDF 저장]으로 보관해 주세요.";
+          renderResult();
+          return;
+        }
+
+        state.syncStatus = "sending";
+        state.syncMessage = "Google Sheets(ATM_Edu_Test_Result · 역량강화_검사지)에 결과를 전송 중입니다...";
+        renderResult();
+
+        const elapsedSec = Math.max(0, EXAM_DURATION_SEC - state.remainingSec);
+        const payload = {
+          submittedAt: state.submittedAt,
+          testType: TEST_TYPE,
+          testTitle: EXAM_TITLE,
+          affiliation: state.affiliation,
+          name: state.name,
+          examMode: "온라인",
+          elapsedText: formatMMSS(elapsedSec),
+          areaScores: state.graded.areaScores,
+          mcqScore: state.graded.mcqScore,
+          saqScore: state.graded.saqScore,
+          totalScore: state.graded.totalScore,
+          note: isAutoTimeout ? "시간 종료 자동 제출" : "정상 제출",
+          mcqAnswers: state.mcqAnswers.map((v) => (v ? String(v) : "")),
+          saqAnswers: state.saqAnswers.map((v) => String(v || "").trim())
+        };
+
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const text = await res.text();
+          let json = null;
+          try { json = JSON.parse(text); } catch (_) {}
+
+          if (res.ok && (!json || json.status === "ok")) {
+            state.syncStatus = "ok";
+            state.syncMessage = "Google Sheets(역량강화_검사지)에 영역별 점수와 답안이 자동 기록되었습니다.";
+          } else {
+            state.syncStatus = "error";
+            state.syncMessage = `전송 응답 오류: ${json && json.message ? json.message : res.status}`;
+          }
+        } catch (err) {
+          state.syncStatus = "error";
+          state.syncMessage = `네트워크 오류로 자동 전송에 실패했습니다. (${err.message})`;
+        }
+        renderResult();
+      }
+
+      function submitExam(isAutoTimeout) {
+        if (state.phase === "result") return;
+        if (!isAutoTimeout) {
+          const total = EXAM_DATA.mcq.length + EXAM_DATA.saq.length;
+          const answered = countAnswered();
+          const msg =
+            answered < total
+              ? `전체 ${total}문항 중 ${answered}문항만 입력되었습니다. 이대로 제출하시겠습니까?`
+              : "답안을 최종 제출하시겠습니까? 제출 후에는 수정할 수 없습니다.";
+          if (!window.confirm(msg)) return;
+        }
+        stopTimer();
+        state.submittedAt = formatKoreanDateTime(new Date());
+        state.graded = gradeExam();
+        state.phase = "result";
+        clearSavedState();
+        renderResult();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        syncToGoogleSheets(Boolean(isAutoTimeout));
+      }
+
+      // ============================================================
+      // 7. 입장 게이트 (Google Sheets PIN 8727) & 온라인 화면 렌더링
+      // ============================================================
+      function renderGateLoading() {
+        state.phase = "gate";
+        root.innerHTML = `
+          ${renderIssueBannerHtml()}
+          <div class="exam-card gate-card">
+            <div class="gate-icon">🔐</div>
+            <h1>${EXAM_TITLE}</h1>
+            <p class="gate-desc">Google Sheets 평가 접속 상태를 확인하고 있습니다. 잠시만 기다려 주세요...</p>
+          </div>
+        `;
+      }
+
+      function renderGateClosed(notice, isSetupNeeded) {
+        state.phase = "gate";
+        root.innerHTML = `
+          ${renderIssueBannerHtml()}
+          <div class="exam-card gate-card">
+            <div class="gate-icon">${isSetupNeeded ? "⚙️" : "🔒"}</div>
+            <span class="season-badge gate-badge-warn">${isSetupNeeded ? "시트 설정 확인 필요" : "평가 대기 / 종료"}</span>
+            <h1>${EXAM_TITLE}</h1>
+            <p class="gate-desc">${escapeHtml(notice || "현재 평가 진행 시간이 아닙니다. 교육관의 안내 후 다시 접속해 주세요.")}</p>
+            <div class="gate-actions">
+              <button type="button" class="btn btn-primary" id="btnGateRetry">🔄 상태 다시 확인</button>
+              <button type="button" class="btn btn-admin" id="btnGateAdmin">🔐 교육관 전용 (PDF 출력)</button>
+              <a href="index.html" class="btn btn-ghost">← 교육 포털(메인)</a>
+            </div>
+          </div>
+        `;
+        document.getElementById("btnGateRetry").addEventListener("click", checkExamGate);
+        document.getElementById("btnGateAdmin").addEventListener("click", openAdminAuthModal);
+      }
+
+      function renderGatePin(notice, errorMsg) {
+        state.phase = "gate";
+        root.innerHTML = `
+          ${renderIssueBannerHtml()}
+          <div class="exam-card gate-card">
+            <div class="gate-icon">🔑</div>
+            <span class="season-badge">입장 코드 확인</span>
+            <h1>${EXAM_TITLE}</h1>
+            <p class="gate-desc">${escapeHtml(notice || "교육관님이 안내한 입장 코드(PIN)를 입력해 주세요.")}</p>
+            <form id="gatePinForm" class="gate-form">
+              <input
+                type="password"
+                inputmode="numeric"
+                id="gatePinInput"
+                class="gate-input"
+                placeholder="입장 코드 입력"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="btnGateSubmit">입장하기 →</button>
+            </form>
+            ${errorMsg ? `<p class="gate-error">${escapeHtml(errorMsg)}</p>` : ""}
+            <div class="gate-actions">
+              <button type="button" class="btn btn-ghost" id="btnGateRefresh">🔄 상태 새로고침</button>
+              <button type="button" class="btn btn-admin" id="btnGateAdmin">🔐 교육관 전용 (PDF · 정답지)</button>
+            </div>
+          </div>
+        `;
+
+        const input = document.getElementById("gatePinInput");
+        if (input) input.focus();
+        document.getElementById("btnGateRefresh").addEventListener("click", checkExamGate);
+        document.getElementById("btnGateAdmin").addEventListener("click", openAdminAuthModal);
+
+        document.getElementById("gatePinForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const pin = String(input.value || "").trim();
+          if (!pin) return;
+
+          const btn = document.getElementById("btnGateSubmit");
+          btn.disabled = true;
+          btn.textContent = "확인 중...";
+
+          try {
+            const url = `${GAS_WEB_APP_URL}?action=verifyGate&testType=${encodeURIComponent(TEST_TYPE)}&pin=${encodeURIComponent(pin)}`;
+            const res = await fetch(url);
+            const json = await res.json();
+
+            if (json && json.allowed) {
+              const hasResume = loadSavedTestingState();
+              renderIntro(hasResume);
+              return;
+            }
+            if (json && json.status && json.status !== "OPEN") {
+              renderGateClosed(json.message, false);
+              return;
+            }
+            renderGatePin(notice, (json && json.message) || "입장 코드가 일치하지 않습니다.");
+          } catch (err) {
+            renderGatePin(notice, `서버 확인 중 오류가 발생했습니다. (${err.message})`);
+          }
+        });
+      }
+
+      async function checkExamGate() {
+        const baseUrl = (GAS_WEB_APP_URL || "").trim();
+        if (!baseUrl) {
+          renderIntro(loadSavedTestingState());
+          return;
+        }
+        renderGateLoading();
+        try {
+          const res = await fetch(`${baseUrl}?action=gateStatus&testType=${encodeURIComponent(TEST_TYPE)}`);
+          const json = await res.json();
+
+          if (!json || !json.gateSupported) {
+            renderGateClosed(
+              "Google Apps Script에 최신 게이트 코드가 반영되지 않았습니다. apps_script_ATM_Edu_Test_Result.gs를 업데이트 후 [새 배포]를 진행해 주세요.",
+              true
+            );
+            return;
+          }
+          if (json.status !== "OPEN") {
+            const isMissingRow = String(json.notice || "").includes("찾을 수 없습니다");
+            renderGateClosed(
+              isMissingRow
+                ? "Google Sheets [평가설정] 탭에 'all' 시험 항목이 아직 등록되지 않았습니다. 최신 Apps Script를 배포하거나 시트에 all / OPEN / 8727 행을 추가해 주세요. (오프라인 PDF 출력은 우측 상단 교육관 전용 버튼에서 즉시 이용 가능합니다.)"
+                : json.notice,
+              isMissingRow
+            );
+            return;
+          }
+          if (json.requirePin) {
+            renderGatePin(json.notice, "");
+          } else {
+            renderIntro(loadSavedTestingState());
+          }
+        } catch (err) {
+          renderGateClosed(
+            `평가 상태를 불러오지 못했습니다. 네트워크 연결을 확인 후 다시 시도해 주세요. (${err.message})`,
+            false
+          );
+        }
+      }
+
+      function renderIntro(hasResume) {
+        state.phase = "intro";
+        const resumeHtml = hasResume
+          ? `
+            <div class="resume-banner">
+              <div>
+                <strong>진행 중이던 검사 기록이 있습니다.</strong>
+                <span>(${escapeHtml(state.affiliation)} / ${escapeHtml(state.name)} · 남은 시간 ${formatMMSS(state.remainingSec)})</span>
+              </div>
+              <div class="resume-actions">
+                <button type="button" class="btn btn-primary" id="btnResume">이어서 응시하기</button>
+                <button type="button" class="btn btn-ghost" id="btnDiscard">새로 시작</button>
+              </div>
+            </div>
+          `
+          : "";
+
+        root.innerHTML = `
+          ${renderIssueBannerHtml()}
+          <div class="exam-card intro-card">
+            <div class="intro-head">
+              <span class="season-badge">SEASON 3 · 직무 역량 종합 평가</span>
+              <h1>${EXAM_TITLE}</h1>
+              <p class="intro-desc">핵심 원리(5종) · 현장 적용(통신/FOV·WD/필드툴킷) · 로그·알람 진단 실무 역량을 종합 평가합니다.</p>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-box"><span>문항 구성</span><strong>객관식 17 + 주관식 8 (총 25문항)</strong></div>
+              <div class="meta-box"><span>배점 (B안)</span><strong>객관식 60점(3~4점) + 주관식 40점(5점)</strong></div>
+              <div class="meta-box"><span>제한 시간</span><strong>40분 (시간 종료 시 자동 제출)</strong></div>
+              <div class="meta-box"><span>기록 · 출력</span><strong>Google Sheets 영역집계 + A4 인쇄</strong></div>
+            </div>
+
+            ${resumeHtml}
+
+            <details class="summary-box">
+              <summary>📘 응시 유의사항 및 단답형 주관식 작성 안내 (시작 전 필독)</summary>
+              <ol class="summary-list">
+                <li><strong>영역별 구성:</strong> Ⅰ. 핵심 원리(14문항·54점) / Ⅱ. 현장 적용(8문항·33점, FOV·WD 계산 필수 포함) / Ⅲ. 로그·알람 진단(3문항·13점).</li>
+                <li><strong>단답형 주관식 자동 채점:</strong> 영문 정답은 대소문자·공백에 무관하며, 한글 표기 및 표준 동의어도 함께 정답으로 인정됩니다.</li>
+                <li><strong>계산 문항(22·23번):</strong> 계산기 사용이 가능하며, 단위(<code>mm</code>)를 함께 적거나 숫자만 적어도 정상 채점됩니다.</li>
+                <li><strong>자동 임시저장:</strong> 답안은 브라우저에 자동 저장되며, 제한 시간(40분) 종료 시 자동 제출됩니다.</li>
+              </ol>
+            </details>
+
+            <form id="introForm" class="intro-form">
+              <div class="form-row">
+                <label for="inputAffiliation">소속 (팀명)</label>
+                <input type="text" id="inputAffiliation" placeholder="예: 기술1팀, 비전개발팀, 신입 교육 중 등" value="${escapeHtml(state.affiliation)}" required />
+              </div>
+              <div class="form-row">
+                <label for="inputName">응시자 이름</label>
+                <input type="text" id="inputName" placeholder="응시자 성명을 입력하세요" value="${escapeHtml(state.name)}" required />
+              </div>
+              <div class="intro-actions">
+                <a href="index.html" class="btn btn-ghost">← 포털로 돌아가기</a>
+                <button type="submit" class="btn btn-primary btn-lg">검사 시작 (40분 타이머 시작)</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const resumeBtn = document.getElementById("btnResume");
+        if (resumeBtn) {
+          resumeBtn.addEventListener("click", () => {
+            state.phase = "testing";
+            renderTesting();
+            startTimer();
+          });
+        }
+
+        const discardBtn = document.getElementById("btnDiscard");
+        if (discardBtn) {
+          discardBtn.addEventListener("click", () => {
+            clearSavedState();
+            state.mcqAnswers = Array(EXAM_DATA.mcq.length).fill(null);
+            state.saqAnswers = Array(EXAM_DATA.saq.length).fill("");
+            state.remainingSec = EXAM_DURATION_SEC;
+            renderIntro(false);
+          });
+        }
+
+        document.getElementById("introForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const aff = document.getElementById("inputAffiliation").value.trim();
+          const name = document.getElementById("inputName").value.trim();
+          if (!aff || !name) return;
+
+          state.phase = "testing";
+          state.affiliation = aff;
+          state.name = name;
+          state.remainingSec = EXAM_DURATION_SEC;
+          state.startedAt = formatKoreanDateTime(new Date());
+          state.mcqAnswers = Array(EXAM_DATA.mcq.length).fill(null);
+          state.saqAnswers = Array(EXAM_DATA.saq.length).fill("");
+          saveState();
+          renderTesting();
+          startTimer();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      function renderTesting() {
+        const mcqHtml = EXAM_DATA.mcq
+          .map((q, idx) => {
+            const selected = state.mcqAnswers[idx];
+            const am = AREA_META[q.area];
+            const optionsHtml = q.options
+              .map((opt, oi) => {
+                const num = oi + 1;
+                const checked = Number(selected) === num ? "checked" : "";
+                return `
+                  <label class="opt-item ${checked ? "selected" : ""}">
+                    <input type="radio" name="mcq_${idx}" value="${num}" ${checked} data-mcq-idx="${idx}" />
+                    <span class="opt-num">${num}</span>
+                    <span class="opt-text">${escapeHtml(opt)}</span>
+                  </label>
+                `;
+              })
+              .join("");
+
+            return `
+              <article class="q-card">
+                <div class="q-head">
+                  <div class="q-head-left">
+                    <span class="q-num">객관식 ${q.no}번</span>
+                    <span class="area-chip ${am.cls}">${am.label}</span>
+                    <span class="q-mod-tag">${escapeHtml(q.module)}</span>
+                  </div>
+                  <span class="q-pts">${q.points}점</span>
+                </div>
+                <div class="q-body">
+                  <p class="q-prompt">${escapeHtml(q.prompt)}</p>
+                  ${renderVisualOnline(q)}
+                </div>
+                <div class="opt-list">${optionsHtml}</div>
+              </article>
+            `;
+          })
+          .join("");
+
+        const saqHtml = EXAM_DATA.saq
+          .map((q, idx) => {
+            const val = String(state.saqAnswers[idx] || "");
+            const am = AREA_META[q.area];
+            return `
+              <article class="q-card">
+                <div class="q-head">
+                  <div class="q-head-left">
+                    <span class="q-num saq">주관식 ${q.no}번</span>
+                    <span class="area-chip ${am.cls}">${am.label}</span>
+                    <span class="q-mod-tag">${escapeHtml(q.module)}</span>
+                  </div>
+                  <span class="q-pts">${q.points}점</span>
+                </div>
+                <div class="q-body">
+                  <p class="q-prompt">${escapeHtml(q.prompt)}</p>
+                  ${renderVisualOnline(q)}
+                </div>
+                <div class="saq-input-wrap">
+                  <div class="unit-input">
+                    <input type="text" data-saq-idx="${idx}" value="${escapeHtml(val)}" placeholder="${escapeHtml(q.placeholder || "정답 입력")}" autocomplete="off" />
+                    ${q.unit ? `<span class="unit-tag">${escapeHtml(q.unit)}</span>` : ""}
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        root.innerHTML = `
+          ${renderIssueBannerHtml()}
+          <div class="sticky-bar">
+            <div class="sticky-info">
+              <strong>${EXAM_TITLE}</strong>
+              <span>${escapeHtml(state.affiliation)} · ${escapeHtml(state.name)}</span>
+            </div>
+            <div class="sticky-controls">
+              <span class="progress-badge" id="progressBadge"></span>
+              <span class="timer-badge" id="timerBadge"></span>
+              <button type="button" class="btn btn-primary" id="btnSubmitTop">제출하기</button>
+            </div>
+          </div>
+
+          <section class="exam-section">
+            <h2 class="section-title">[객관식] 문항 (1~17번 · 총 60점)</h2>
+            ${mcqHtml}
+          </section>
+
+          <section class="exam-section">
+            <h2 class="section-title">[단답형 주관식] 문항 (18~25번 · 각 5점 · 총 40점)</h2>
+            ${saqHtml}
+          </section>
+
+          <div class="bottom-submit-bar">
+            <button type="button" class="btn btn-primary btn-lg" id="btnSubmitBottom">답안 최종 제출하기</button>
+          </div>
+        `;
+
+        updateTimerUI();
+        updateProgressUI();
+
+        root.querySelectorAll("input[data-mcq-idx]").forEach((radio) => {
+          radio.addEventListener("change", (e) => {
+            const idx = Number(e.target.dataset.mcqIdx);
+            state.mcqAnswers[idx] = Number(e.target.value);
+            const list = e.target.closest(".opt-list");
+            list.querySelectorAll(".opt-item").forEach((el) => el.classList.remove("selected"));
+            e.target.closest(".opt-item").classList.add("selected");
+            saveState();
+            updateProgressUI();
+          });
+        });
+
+        root.querySelectorAll("input[data-saq-idx]").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const idx = Number(e.target.dataset.saqIdx);
+            state.saqAnswers[idx] = e.target.value;
+            saveState();
+            updateProgressUI();
+          });
+        });
+
+        document.getElementById("btnSubmitTop").addEventListener("click", () => submitExam(false));
+        document.getElementById("btnSubmitBottom").addEventListener("click", () => submitExam(false));
+      }
+
+      function statusBadge(st) {
+        if (st === "correct") return `<span class="res-badge ok">정답</span>`;
+        return `<span class="res-badge wrong">오답</span>`;
+      }
+
+      function renderResult() {
+        const g = state.graded;
+        const syncClass =
+          state.syncStatus === "ok"
+            ? "sync-ok"
+            : state.syncStatus === "sending"
+            ? "sync-wait"
+            : "sync-warn";
+
+        const retryBtn =
+          state.syncStatus === "error"
+            ? `<button type="button" class="btn btn-ghost" id="btnRetrySync">다시 전송</button>`
+            : "";
+
+        const areaCardsHtml = ["core", "field", "diag"]
+          .map((key) => {
+            const meta = AREA_META[key];
+            const got = g.areaScores[key];
+            const pct = Math.round((got / meta.max) * 100);
+            return `
+              <div class="area-stat-card">
+                <div class="area-stat-top">
+                  <span class="area-stat-name">${meta.label}</span>
+                  <span class="area-stat-score">${got} / ${meta.max}점 (${pct}%)</span>
+                </div>
+                <div class="area-bar-track">
+                  <div class="area-bar-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const renderRows = (list) =>
+          list
+            .map(
+              (d) => `
+              <tr>
+                <td><strong>${d.no}번</strong><br><span style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(d.module)}</span></td>
+                <td>${escapeHtml(d.userAns)}</td>
+                <td><strong>${escapeHtml(d.correctAns)}</strong><span class="res-explain">${escapeHtml(d.explain)}</span></td>
+                <td style="white-space:nowrap;">${d.earned} / ${d.maxPoints}</td>
+                <td style="white-space:nowrap;">${statusBadge(d.status)}</td>
+              </tr>
+            `
+            )
+            .join("");
+
+        root.innerHTML = `
+          ${renderIssueBannerHtml()}
+          <div class="exam-card result-card">
+            <div class="result-head">
+              <span class="season-badge">평가 완료</span>
+              <h1>${EXAM_TITLE} 결과표</h1>
+              <p class="result-sub">제출 일시: ${escapeHtml(state.submittedAt)} · 출제 기준일: ${ISSUE_DATE_TAG} · 실시 장소: ATM 교육센터</p>
+            </div>
+
+            <div class="sync-banner ${syncClass}">
+              <span>${escapeHtml(state.syncMessage)}</span>
+              ${retryBtn}
+            </div>
+
+            <div class="score-summary-grid">
+              <div class="score-box"><span>소속 / 응시자</span><strong>${escapeHtml(state.affiliation)} · ${escapeHtml(state.name)}</strong></div>
+              <div class="score-box"><span>객관식 점수</span><strong>${g.mcqScore} / 60점</strong></div>
+              <div class="score-box"><span>주관식 점수 (1차)</span><strong>${g.saqScore} / 40점</strong></div>
+              <div class="score-box total"><span>최종 총점</span><strong>${g.totalScore} / 100점</strong></div>
+            </div>
+
+            <div class="area-analysis-grid">${areaCardsHtml}</div>
+
+            <div class="result-actions no-print">
+              <button type="button" class="btn btn-primary" id="btnPrintA4">🖨️ A4 결과지 인쇄 / PDF 저장</button>
+              <a href="index.html" class="btn btn-ghost">← 포털로 돌아가기</a>
+            </div>
+
+            <div class="detail-tables">
+              <h3>객관식 채점 및 오답정리 (1~17번)</h3>
+              <table class="res-table">
+                <thead>
+                  <tr><th style="width:12%;">문항</th><th style="width:13%;">제출 답안</th><th>정답 및 간략 오답정리</th><th style="width:10%;">득점</th><th style="width:10%;">판정</th></tr>
+                </thead>
+                <tbody>${renderRows(g.mcqDetails)}</tbody>
+              </table>
+
+              <h3>단답형 주관식 채점 및 오답정리 (18~25번 · 1차 자동 채점)</h3>
+              <table class="res-table">
+                <thead>
+                  <tr><th style="width:12%;">문항</th><th style="width:16%;">제출 답안</th><th>모범 답안 및 간략 오답정리</th><th style="width:10%;">득점</th><th style="width:10%;">판정</th></tr>
+                </thead>
+                <tbody>${renderRows(g.saqDetails)}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btnPrintA4").addEventListener("click", () => window.print());
+        const retry = document.getElementById("btnRetrySync");
+        if (retry) retry.addEventListener("click", () => syncToGoogleSheets(false));
+      }
+
+      // ============================================================
+      // 8. 교육관 전용 관리자 패널 (접속코드 1022) + 오프라인 PDF 출력
+      // ============================================================
+      function openAdminAuthModal() {
+        if (isAdminAuthed) {
+          renderAdminPanel();
+          return;
+        }
+        prevViewBeforeAdmin = state.phase;
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="adminModalBackdrop">
+            <div class="modal-box">
+              <div style="font-size:2rem;margin-bottom:0.4rem;">🔐</div>
+              <h2>교육관 전용 인증</h2>
+              <p>오프라인 시험지 PDF 출력, 정답지 및 오답정리 해설서는 교육관 전용 코드(4자리) 입력 후 이용할 수 있습니다.</p>
+              <form id="adminAuthForm" class="gate-form">
+                <input
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="8"
+                  id="adminCodeInput"
+                  class="gate-input"
+                  placeholder="관리자 코드 4자리"
+                  autocomplete="off"
+                  required
+                />
+                <button type="submit" class="btn btn-admin">인증 →</button>
+              </form>
+              <p id="adminAuthErr" class="gate-error" style="display:none;"></p>
+              <button type="button" class="btn btn-ghost" id="btnCloseAdminModal">닫기</button>
+            </div>
+          </div>
+        `;
+
+        const inp = document.getElementById("adminCodeInput");
+        if (inp) inp.focus();
+
+        const closeModal = () => { modalRoot.innerHTML = ""; };
+        document.getElementById("btnCloseAdminModal").addEventListener("click", closeModal);
+        document.getElementById("adminModalBackdrop").addEventListener("click", (e) => {
+          if (e.target.id === "adminModalBackdrop") closeModal();
+        });
+
+        document.getElementById("adminAuthForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const code = String(inp.value || "").trim();
+          if (code === ADMIN_CODE) {
+            isAdminAuthed = true;
+            closeModal();
+            renderAdminPanel();
+          } else {
+            const err = document.getElementById("adminAuthErr");
+            err.textContent = "교육관 접속 코드가 일치하지 않습니다.";
+            err.style.display = "block";
+            inp.value = "";
+            inp.focus();
+          }
+        });
+      }
+
+      function renderAdminPanel() {
+        stopTimer();
+        state.phase = "admin";
+        root.innerHTML = `
+          ${renderIssueBannerHtml()}
+          <div class="exam-card">
+            <div class="intro-head">
+              <span class="season-badge" style="background:#f59e0b;">교육관 전용 관리자 모드 (인증 완료)</span>
+              <h1>${EXAM_TITLE} — 출력 · 채점 센터</h1>
+              <p class="intro-desc">오프라인 지필 평가용 시험지 PDF와 교육관 채점·복습용 정답지 및 오답정리 해설서를 A4 형식으로 바로 출력할 수 있습니다.</p>
+            </div>
+
+            <div class="admin-grid">
+              <div class="admin-action-card">
+                <h3>📄 오프라인 시험지 PDF</h3>
+                <p>1쪽 상단 <strong>실시일·소속·응시자 이름·점수</strong> 표와 2쪽~끝쪽 매 페이지 최상단 <strong>응시자 이름 1줄 표</strong>가 포함된 A4 7쪽 빈 검사지를 출력합니다.</p>
+                <button type="button" class="btn btn-primary" id="btnOpenPrintExam">시험지 미리보기 / PDF 출력 →</button>
+              </div>
+
+              <div class="admin-action-card">
+                <h3>📘 정답지 및 오답정리 해설서</h3>
+                <p>1~25번 빠른 채점용 정답 일람표, 주관식 <strong>영문·한글 인정 기준</strong>, 문항별 <strong>간략 오답정리</strong>, Google Sheets 기록 가이드를 출력합니다.</p>
+                <button type="button" class="btn btn-teal" id="btnOpenPrintKey">정답지·해설서 미리보기 / PDF →</button>
+              </div>
+
+              <div class="admin-action-card">
+                <h3>🧪 온라인 응시 화면 미리보기</h3>
+                <p>Google Sheets PIN 게이트 없이 온라인 응시 화면(40분 타이머·자동 채점·영역별 분석)을 교육관이 직접 점검합니다.</p>
+                <button type="button" class="btn btn-ghost" id="btnAdminPreviewOnline">온라인 검사 화면 열기 →</button>
+              </div>
+            </div>
+
+            <div class="summary-box" style="margin-bottom:0;">
+              <strong style="color:#38bdf8;font-size:0.88rem;display:block;margin-bottom:0.4rem;">⚙️ Google Sheets 연동 & 입장 코드 요약</strong>
+              <p style="font-size:0.82rem;color:#cbd5e1;line-height:1.6;">
+                • <strong>온라인 응시자 입장 코드(PIN):</strong> <code>8727</code> (Google Sheets <code>평가설정</code> 탭의 <code>all</code> 행에서 개폐/변경 관리)<br>
+                • <strong>교육관 전용 관리자 코드:</strong> <code>1022</code> (오프라인 시험지 · 정답지/해설서 출력)<br>
+                • <strong>결과 저장 시트명:</strong> <code>역량강화_검사지</code> (핵심원리 /54 · 현장적용 /33 · 로그진단 /13 영역별 점수 + 문항별 답안 자동 기록)
+              </p>
+            </div>
+
+            <div class="intro-actions" style="margin-top:1.1rem;">
+              <button type="button" class="btn btn-ghost" id="btnBackToGate">← 응시자 입장 화면으로</button>
+              <a href="index.html" class="btn btn-ghost">포털(메인)으로 돌아가기</a>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btnOpenPrintExam").addEventListener("click", renderOfflineExamPdfView);
+        document.getElementById("btnOpenPrintKey").addEventListener("click", renderAnswerKeyPdfView);
+        document.getElementById("btnAdminPreviewOnline").addEventListener("click", () => renderIntro(loadSavedTestingState()));
+        document.getElementById("btnBackToGate").addEventListener("click", checkExamGate);
+      }
+
+      // --- 8-1. 오프라인 시험지 (빈 검사지) A4 PDF 렌더링 ---
+      function renderOfflineQuestionHtml(q) {
+        const am = AREA_META[q.area];
+        const isSaq = q.no >= 18;
+        const visualHtml = q.visualKey && VISUALS[q.visualKey]
+          ? `<div class="a4-q-visual">${VISUALS[q.visualKey]}</div>`
+          : "";
+
+        let bodyHtml = "";
+        if (!isSaq) {
+          const shortOpts = q.options.every((o) => o.length <= 22);
+          const circles = ["①", "②", "③", "④", "⑤"];
+          bodyHtml = `
+            <div class="a4-opts ${shortOpts ? "two-col" : ""}">
+              ${q.options.map((opt, i) => `<div>${circles[i]} ${escapeHtml(opt)}</div>`).join("")}
+            </div>
+          `;
+        } else {
+          const calcBox = q.isCalc
+            ? `<div class="a4-saq-calc-space">※ 계산 풀이 공간 (공식: FOV : WD = 센서 크기 : 초점거리 f)</div>`
+            : "";
+          bodyHtml = `
+            ${calcBox}
+            <div class="a4-saq-box">
+              <strong style="white-space:nowrap;">정답 기입 :</strong>
+              <span class="a4-saq-line"></span>
+              ${q.unit ? `<strong style="white-space:nowrap;">${escapeHtml(q.unit)}</strong>` : ""}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="a4-q-item">
+            <div class="a4-q-top">
+              <span class="a4-q-num">${isSaq ? `[주관식 ${q.no}번]` : `${q.no}번.`}</span>
+              <span class="a4-q-meta">${am.label} · ${escapeHtml(q.module)} · <strong>${q.points}점</strong></span>
+            </div>
+            <div class="a4-q-prompt">${escapeHtml(q.prompt)}</div>
+            ${visualHtml}
+            ${bodyHtml}
+          </div>
+        `;
+      }
+
+      function renderOfflineExamPdfView() {
+        state.phase = "print_exam";
+        const totalPages = PRINT_PAGE_PLAN.length;
+
+        const pagesHtml = PRINT_PAGE_PLAN.map((plan) => {
+          let headerHtml = "";
+          if (plan.page === 1) {
+            headerHtml = `
+              <div class="a4-top-issue-row">
+                <span>(주)에이티엠 · ATM 직무 기술 교육 시스템</span>
+                <span class="a4-issue-badge">출제 기준일 : ${ISSUE_DATE_TAG}</span>
+              </div>
+              <div class="a4-title-block">
+                <h1>${EXAM_TITLE}</h1>
+                <p>제한 시간: 40분 · 총 25문항 (객관식 17문항 60점 + 단답형 주관식 8문항 40점) · 100점 만점</p>
+              </div>
+              <table class="a4-info-table">
+                <tbody>
+                  <tr>
+                    <th>실시일</th>
+                    <td style="width:20%;">202&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</td>
+                    <th>소속(팀명)</th>
+                    <td style="width:18%;"></td>
+                    <th>응시자 이름</th>
+                    <td style="width:17%;"></td>
+                    <th>점수</th>
+                    <td style="width:12%;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 100</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="a4-guide-box">
+                <strong>[응시 안내]</strong> ① 1~17번은 객관식(3~4점), 18~25번은 단답형 주관식(각 5점)입니다. ② 주관식은 영문·한글 모두 정답 인정되며, 22·23번 광학 계산 문항은 계산기 사용이 가능합니다. ③ 각 페이지 상단에 응시자 이름을 반드시 기입해 주세요.
+              </div>
+              <div class="a4-sec-bar">PART 1. 객관식 문항 (1~17번 · 총 60점)</div>
+            `;
+          } else {
+            headerHtml = `
+              <table class="a4-running-table">
+                <tbody>
+                  <tr>
+                    <th>응시자 이름</th>
+                    <td class="name-blank"></td>
+                    <td class="doc-label">${EXAM_TITLE} (${ISSUE_DATE_TAG})</td>
+                    <td class="page-num">${plan.page} / ${totalPages} 쪽</td>
+                  </tr>
+                </tbody>
+              </table>
+            `;
+          }
+
+          const itemsHtml = plan.items
+            .map((no) => {
+              const q = findQuestionByNo(no);
+              const saqDivider =
+                no === 18
+                  ? `<div class="a4-sec-bar" style="margin-top:1mm;">PART 2. 단답형 주관식 문항 (18~25번 · 각 5점 · 총 40점)</div>`
+                  : "";
+              return `${saqDivider}${renderOfflineQuestionHtml(q)}`;
+            })
+            .join("");
+
+          return `
+            <section class="a4-sheet">
+              ${headerHtml}
+              ${itemsHtml}
+              <div class="a4-footer">
+                <span>(주)에이티엠 산업용 로보틱스 &amp; 3D 비전 직무 역량 평가</span>
+                <span>출제 기준일 ${ISSUE_DATE_TAG} · ${plan.page} / ${totalPages}</span>
+              </div>
+            </section>
+          `;
+        }).join("");
+
+        root.innerHTML = `
+          <div class="print-toolbar no-print">
+            <div>
+              <span class="print-toolbar-title">📄 오프라인 시험지 PDF 미리보기 (총 ${totalPages}쪽 · A4 세로)</span>
+              <span class="print-toolbar-sub">인쇄 대화상자에서 [대상: PDF로 저장], [배경 그래픽: 체크], [머리글 및 바닥글: 해제]를 권장합니다.</span>
+            </div>
+            <div class="top-actions">
+              <button type="button" class="btn btn-primary" id="btnExecPrintExam">🖨️ 시험지 PDF 저장 / 인쇄</button>
+              <button type="button" class="btn btn-ghost" id="btnBackFromExamPrint">← 교육관 메뉴로</button>
+            </div>
+          </div>
+          <div class="paper-stack">${pagesHtml}</div>
+        `;
+
+        document.getElementById("btnExecPrintExam").addEventListener("click", () => window.print());
+        document.getElementById("btnBackFromExamPrint").addEventListener("click", renderAdminPanel);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // --- 8-2. 정답지 및 오답정리 해설서 A4 PDF 렌더링 ---
+      function renderAnswerKeyPdfView() {
+        state.phase = "print_key";
+        const allQuestions = [...EXAM_DATA.mcq, ...EXAM_DATA.saq];
+        const circles = ["①", "②", "③", "④", "⑤"];
+
+        // 빠른 채점용 5열 × 5행 일람표
+        const quickRows = [];
+        for (let r = 0; r < 5; r++) {
+          let tds = "";
+          for (let c = 0; c < 5; c++) {
+            const idx = r + c * 5;
+            const q = allQuestions[idx];
+            const shortAns = q.no <= 17 ? `${circles[q.answer - 1]} (${q.answer})` : q.answerDisplay.split("(")[0].trim();
+            tds += `
+              <td style="background:#f8fafc;font-weight:800;width:6%;">${q.no}</td>
+              <td style="font-weight:700;width:14%;">${escapeHtml(shortAns)} <span style="font-size:6.8pt;color:#64748b;">(${q.points})</span></td>
+            `;
+          }
+          quickRows.push(`<tr>${tds}</tr>`);
+        }
+
+        const buildDetailRows = (subset) =>
+          subset
+            .map((q) => {
+              const am = AREA_META[q.area];
+              const isSaq = q.no >= 18;
+              const ansHtml = isSaq
+                ? `<span class="key-ans-strong">${escapeHtml(q.answerDisplay)}</span><span class="key-accept-note">인정: ${escapeHtml(q.acceptGuide)}</span>`
+                : `<span class="key-ans-strong">${circles[q.answer - 1]} ${q.answer}번</span><span class="key-accept-note">${escapeHtml(q.options[q.answer - 1])}</span>`;
+              return `
+                <tr>
+                  <td style="text-align:center;font-weight:800;width:7%;">${q.no}번<br><span style="font-size:7pt;font-weight:700;color:#475569;">(${q.points}점)</span></td>
+                  <td style="width:16%;font-weight:700;">${am.label}<br><span style="font-size:7pt;color:#475569;">${escapeHtml(q.module)}</span></td>
+                  <td style="width:27%;">${ansHtml}</td>
+                  <td style="width:50%;line-height:1.45;">${escapeHtml(q.explain)}</td>
+                </tr>
+              `;
+            })
+            .join("");
+
+        const page1Items = allQuestions.slice(0, 8);
+        const page2Items = allQuestions.slice(8, 17);
+        const page3Items = allQuestions.slice(17, 25);
+
+        root.innerHTML = `
+          <div class="print-toolbar no-print">
+            <div>
+              <span class="print-toolbar-title">📘 정답지 및 오답정리 해설서 PDF 미리보기 (총 3쪽 · 교육관용)</span>
+              <span class="print-toolbar-sub">빠른 채점 일람표 + 문항별 영문/한글 채점 기준 + 간략 오답정리 해설이 포함되어 있습니다.</span>
+            </div>
+            <div class="top-actions">
+              <button type="button" class="btn btn-teal" id="btnExecPrintKey">🖨️ 정답지·해설서 PDF 저장 / 인쇄</button>
+              <button type="button" class="btn btn-ghost" id="btnBackFromKeyPrint">← 교육관 메뉴로</button>
+            </div>
+          </div>
+
+          <div class="paper-stack">
+            <!-- 해설서 1쪽 -->
+            <section class="a4-sheet">
+              <div class="a4-top-issue-row">
+                <span>[교육관 전용] 정답지 및 오답정리 해설서</span>
+                <span class="a4-issue-badge">출제 기준일 : ${ISSUE_DATE_TAG}</span>
+              </div>
+              <div class="a4-title-block">
+                <h1>${EXAM_TITLE} — 정답 및 해설서</h1>
+                <p>총 25문항 (객관식 17문항 60점 + 단답형 주관식 8문항 40점 = 100점) · 배점안 B</p>
+              </div>
+
+              <div class="a4-sec-bar">1. 빠른 채점용 정답 일람표 (1~25번)</div>
+              <table class="key-summary-table">
+                <thead>
+                  <tr><th>번호</th><th>정답(배점)</th><th>번호</th><th>정답(배점)</th><th>번호</th><th>정답(배점)</th><th>번호</th><th>정답(배점)</th><th>번호</th><th>정답(배점)</th></tr>
+                </thead>
+                <tbody>${quickRows.join("")}</tbody>
+              </table>
+
+              <div class="a4-guide-box">
+                <strong>[영역별 배점 &amp; Google Sheets 기록 안내]</strong>
+                Ⅰ. 핵심 원리(1~10, 18~21번): <strong>54점</strong> / Ⅱ. 현장 적용(11~15, 22~24번): <strong>33점</strong> / Ⅲ. 로그·알람 진단(16~17, 25번): <strong>13점</strong>.<br>
+                오프라인 지필 결과를 Google Sheets <code>역량강화_검사지</code> 시트에 수기 입력할 때는 온라인 자동 기록과 동일한 열(소속·성명·응시방식=오프라인·영역별 점수·총점)에 기입하면 통합 통계 분석이 가능합니다.
+              </div>
+
+              <div class="a4-sec-bar">2. 문항별 정답 및 간략 오답정리 (1~8번)</div>
+              <table class="key-detail-table">
+                <thead>
+                  <tr><th>문항</th><th>영역 / 모듈</th><th>정답 (인정 기준)</th><th>간략 오답정리 및 핵심 해설</th></tr>
+                </thead>
+                <tbody>${buildDetailRows(page1Items)}</tbody>
+              </table>
+
+              <div class="a4-footer">
+                <span>(주)에이티엠 · 교육관 전용 정답 및 오답정리 해설서</span>
+                <span>출제 기준일 ${ISSUE_DATE_TAG} · 1 / 3</span>
+              </div>
+            </section>
+
+            <!-- 해설서 2쪽 -->
+            <section class="a4-sheet">
+              <div class="a4-top-issue-row">
+                <span>[교육관 전용] ${EXAM_TITLE} — 정답 및 오답정리 해설서</span>
+                <span class="a4-issue-badge">${ISSUE_DATE_TAG} · 2 / 3 쪽</span>
+              </div>
+              <div class="a4-sec-bar">2. 문항별 정답 및 간략 오답정리 — 객관식 (9~17번)</div>
+              <table class="key-detail-table">
+                <thead>
+                  <tr><th>문항</th><th>영역 / 모듈</th><th>정답 (인정 기준)</th><th>간략 오답정리 및 핵심 해설</th></tr>
+                </thead>
+                <tbody>${buildDetailRows(page2Items)}</tbody>
+              </table>
+              <div class="a4-footer">
+                <span>(주)에이티엠 · 교육관 전용 정답 및 오답정리 해설서</span>
+                <span>출제 기준일 ${ISSUE_DATE_TAG} · 2 / 3</span>
+              </div>
+            </section>
+
+            <!-- 해설서 3쪽 -->
+            <section class="a4-sheet">
+              <div class="a4-top-issue-row">
+                <span>[교육관 전용] ${EXAM_TITLE} — 정답 및 오답정리 해설서</span>
+                <span class="a4-issue-badge">${ISSUE_DATE_TAG} · 3 / 3 쪽</span>
+              </div>
+              <div class="a4-sec-bar">3. 단답형 주관식 채점 기준 및 간략 오답정리 (18~25번 · 각 5점)</div>
+              <div class="a4-guide-box">
+                <strong>[단답형 주관식 채점 일관성 원칙]</strong>
+                ① 영문 정답은 대소문자·띄어쓰기·하이픈을 무시하고 채점합니다. ② 아래 표의 <strong>인정 범위(영문·한글·표준 약어)</strong>에 해당하는 답안은 동일하게 5점 정답 처리합니다. ③ 22·23번 계산 문제는 단위(<code>mm</code>) 유무에 관계없이 정확한 수치(<code>672</code>, <code>700</code>)를 정답 처리합니다.
+              </div>
+              <table class="key-detail-table">
+                <thead>
+                  <tr><th>문항</th><th>영역 / 모듈</th><th>정답 및 영문·한글 인정 기준</th><th>풀이 및 간략 오답정리</th></tr>
+                </thead>
+                <tbody>${buildDetailRows(page3Items)}</tbody>
+              </table>
+              <div class="a4-footer">
+                <span>(주)에이티엠 · 교육관 전용 정답 및 오답정리 해설서</span>
+                <span>출제 기준일 ${ISSUE_DATE_TAG} · 3 / 3</span>
+              </div>
+            </section>
+          </div>
+        `;
+
+        document.getElementById("btnExecPrintKey").addEventListener("click", () => window.print());
+        document.getElementById("btnBackFromKeyPrint").addEventListener("click", renderAdminPanel);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // ============================================================
+      // 9. 초기화 바인딩
+      // ============================================================
+      document.getElementById("btnTopAdmin").addEventListener("click", openAdminAuthModal);
+      checkExamGate();
+    })();
+  </script>
+</body>
+</html>
