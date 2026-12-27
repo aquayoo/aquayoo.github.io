@@ -3,7 +3,7 @@
 ATM 3D 비전·스캐너·로봇 교육용 인터랙티브 웹 시뮬레이터 및 매뉴얼 포털입니다.
 
 ## 포털 구성
-- `index.html` — 공개 교육 포털 (Hero 2종 + 2×2 Bento 대시보드, 전체 16종 · `field_kit` / `log_diag` BETA 2 공개)
+- `index.html` — 공개 교육 포털 (Hero 2종 + 2×2 Bento 대시보드, 전체 16종 · `log_diag` V2.0 정식 · `field_kit` BETA 2 공개)
 - `aquayoo.html` — 교육관 전용 포털 (Hero 2종 + 학습 흐름형 5·4·3·2 커리큘럼, 전체 16종 · QR/링크 복사 도구 포함)
 
 ## 주요 모듈
@@ -20,7 +20,7 @@ ATM 3D 비전·스캐너·로봇 교육용 인터랙티브 웹 시뮬레이터 �
 
 ### Season 2: 진단 · 현장 유틸리티
 - `log_analyzer.html` — 구조광 3D 스캐너 다중 로그 분석기
-- `log_diag.html` — ATMC 로그·알람 진단 훈련 (12종, 공개 포털 BETA 2)
+- `log_diag.html` — ATMC 로그·알람 진단 훈련 V2.0 (Dec.27 · 실무 에러 20종, AITZ 3DU 후면 4-LED, SVG 뷰포트 시각화, 공정 채점·A4 리포트)
 - `field_kit.html` — ATM 현장 툴킷 (IP·시운전·LED·6-DOF, 공개 포털 BETA 2)
 
 ### Season 3: 직무 형성평가

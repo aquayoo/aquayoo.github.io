@@ -1883,7 +1883,7 @@ window.manualDocs = [
       'PC 랙 후면 CP 차단기로 스캐너 전원을 재부팅할 때는 반드시 **20초 이상** 내린 후 다시 올려야 완전 방전·재부팅됩니다.',
       '정상 작동 중인 기본 SSD는 데이터 복구가 불가능할 수 있으므로 절대 임의로 분리하지 마세요.'
     ],
-    simLink: { label: 'ATMC 로그·알람 진단 시뮬레이터 실행', url: 'log_diag.html' },
+    simLink: { label: 'ATMC 로그·알람 진단 시뮬레이터 V2.0 (20종) 실행', url: 'log_diag.html' },
     subSimLink: { label: 'ATM 현장 툴킷 (긴급조치·LED)', url: 'field_kit.html' },
     quiz: [
       {
