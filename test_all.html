@@ -915,7 +915,7 @@
             <text x="142" y="56" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="800">[  ?  ] : 0.28</text>
             <text x="142" y="74" text-anchor="middle" fill="#cbd5e1" font-size="9">오차 평균 (0에 가까울수록 / 낮을수록 우수)</text>
             <rect x="280" y="36" width="236" height="48" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6"/>
-            <text x="398" y="56" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="800">Overlay (OVL) : 96.4 %</text>
+            <text x="398" y="56" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="800">Overlap (OVL) : 96.4 %</text>
             <text x="398" y="74" text-anchor="middle" fill="#cbd5e1" font-size="9">형상 매칭률 (100%에 가까울수록 / 높을수록 우수)</text>
           </svg>`,
 
@@ -1266,12 +1266,12 @@
             no: 20, area: "core", module: "ICP 매칭", points: 5, kind: "text",
             visualKey: "fitnessBar",
             visualCaption: "그림 20. 3D 모델 정합 판정 모니터 지표 비교",
-            prompt: "3D 모델 정합 판정에서 Overlay(OVL, 형상 매칭률 %)은 높을수록 우수한 반면, 마스터 모델과 스캔 데이터 간의 오차 평균을 나타내어 0에 가까울수록(낮을수록) 정합이 우수함을 의미하는 현장 판정 지표의 영문 명칭을 쓰시오. (한글 표기 및 약어도 인정)",
+            prompt: "3D 모델 정합 판정에서 Overlap(OVL, 형상 매칭률 %)은 높을수록 우수한 반면, 마스터 모델과 스캔 데이터 간의 오차 평균을 나타내어 0에 가까울수록(낮을수록) 정합이 우수함을 의미하는 현장 판정 지표의 영문 명칭을 쓰시오. (한글 표기 및 약어도 인정)",
             placeholder: "영문 또는 한글 입력",
             accept: ["fitness", "fit", "피트니스", "피트니스스코어", "fitnessscore", "rmse"],
             answerDisplay: "Fitness (FIT / 피트니스)",
             acceptGuide: "Fitness / FIT / 피트니스 / Fitness Score / RMSE",
-            explain: "3D 정합의 2대 핵심 판정 지표는 Fitness(0~1, 오차 평균 → 낮을수록 적합)와 Overlay(0~100%, 형상 매칭률 → 높을수록 적합)입니다."
+            explain: "3D 정합의 2대 핵심 판정 지표는 Fitness(0~1, 오차 평균 → 낮을수록 적합)와 Overlap(0~100%, 형상 매칭률 → 높을수록 적합)입니다."
           },
           {
             no: 21, area: "core", module: "원점보정(Eye Calib)", points: 5, kind: "text",
